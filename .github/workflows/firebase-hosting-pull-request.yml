@@ -13,6 +13,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Generate Angular production environment files
+        working-directory: angular-client
+        run: |
+          cat > src/environments/environment.prod.ts <<'EOF'
+          export const environment = {
+            production: true,
+            apiUrl: 'https://coursewagonapi.gradientgeeks.com/api',
+            apiBaseUrl: 'https://coursewagonapi.gradientgeeks.com/api',
+            courseApiUrl: 'https://coursewagonapi.gradientgeeks.com/api/courses',
+            authApiUrl: 'https://coursewagonapi.gradientgeeks.com/api/auth',
+            firebase: {
+              apiKey: '',
+              authDomain: 'coursewagon.firebaseapp.com',
+              projectId: 'coursewagon',
+              storageBucket: 'coursewagon.firebasestorage.app',
+              messagingSenderId: '623320490056',
+              appId: ''
+            }
+          };
+          EOF
+          cp src/environments/environment.prod.ts src/environments/environment.ts
       - run: npm ci --legacy-peer-deps && npm run build
         working-directory: angular-client
       - uses: FirebaseExtended/action-hosting-deploy@v0

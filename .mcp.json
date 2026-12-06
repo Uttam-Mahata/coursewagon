@@ -16,7 +16,7 @@
             "firecrawl-mcp"
           ],
           "env": {
-            "FIRECRAWL_API_KEY": "fc-b46e59caddab47b68ce156867fedf795"
+            "FIRECRAWL_API_KEY": "${FIRECRAWL_API_KEY}"
           }
         }
       }

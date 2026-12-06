@@ -67,7 +67,10 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-
+*.env
+*.env.*
+!**/.env.example
+/.claude/settings.local.json
 # Flask
 instance/
 .webassets-cache

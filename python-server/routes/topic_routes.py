@@ -33,7 +33,7 @@ class TopicUpdate(BaseModel):
     '/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/generate_topics',
     status_code=201)
 @limiter.limit(get_content_rate_limit("update_content"))
-async def generate_topics(
+def generate_topics(
     request: Request,
     response: Response,
     course_id: int,
@@ -59,7 +59,7 @@ async def generate_topics(
 @topic_router.get(
     '/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/topics')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_topics(
+def get_topics(
     request: Request,
     response: Response,
     course_id: int, 
@@ -75,7 +75,7 @@ async def get_topics(
     
 @topic_router.get('/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/topics/{topic_id}')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_topic(
+def get_topic(
     request: Request,
     response: Response,
     course_id: int, 
@@ -99,7 +99,7 @@ async def get_topic(
     '/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/topics',
     status_code=201)
 @limiter.limit(get_content_rate_limit("update_content"))
-async def create_topic(
+def create_topic(
     request: Request,
     response: Response,
     course_id: int,
@@ -129,7 +129,7 @@ async def create_topic(
 @topic_router.put(
     '/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/topics/{topic_id}')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def update_topic(
+def update_topic(
     request: Request,
     response: Response,
     course_id: int,
@@ -160,7 +160,7 @@ async def update_topic(
 @topic_router.delete(
     '/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/topics/{topic_id}')
 @limiter.limit(get_content_rate_limit("delete_content"))
-async def delete_topic(
+def delete_topic(
     request: Request,
     response: Response,
     course_id: int,

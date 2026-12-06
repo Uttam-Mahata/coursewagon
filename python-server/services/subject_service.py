@@ -12,6 +12,7 @@ import json
 from agents.curriculum_agents import SUBJECT_INSTRUCTION, get_subject_agent
 from agents.schemas import SubjectListOutput
 from utils.llm_provider import LLMProviderFactory
+from services.image_service import queue_subject_cover_image
 
 logger = logging.getLogger(__name__)
 
@@ -49,9 +50,8 @@ class SubjectService:
             if course.has_subjects:
                 self.subject_repo.delete_subjects_by_course_id(course_id)
             
-            image_generator = LLMProviderFactory.get_image_generator(api_key=api_key)
             created_subjects = []
-            
+
             for subject_name in response_data['subjects']:
                 subject = Subject(
                     course_id=course_id,
@@ -59,22 +59,14 @@ class SubjectService:
                 )
                 created_subject = self.subject_repo.add_subject(subject)
                 created_subjects.append(created_subject)
-                
-                # Try to generate an image for each subject
-                try:
-                    # Generate image
-                    image_bytes = image_generator.generate_subject_image(subject_name, course.name)
-                    
-                    if image_bytes:
-                        # Upload to Azure Storage
-                        image_path = f"courses/{course_id}/subjects/{created_subject.id}/cover"
-                        image_url = self.storage_helper.upload_image(image_bytes, image_path)
-                        
-                        # Update subject with image URL
-                        self.subject_repo.update_subject_image(created_subject.id, image_url)
-                except Exception as img_error:
-                    # Log but don't fail if image generation fails
-                    logger.error(f"Error generating subject image: {str(img_error)}")
+
+                queue_subject_cover_image(
+                    course_id=course_id,
+                    subject_id=created_subject.id,
+                    subject_name=subject_name,
+                    course_name=course.name,
+                    api_key=api_key,
+                )
             
             # Mark that the course has subjects
             self.course_repo.set_has_subjects(course_id, True)
@@ -117,24 +109,12 @@ class SubjectService:
             if not course.has_subjects:
                 self.course_repo.set_has_subjects(course_id, True)
                 
-            # Try to generate an image using environment API key
-            try:
-                # Initialize image generator
-                image_generator = LLMProviderFactory.get_image_generator()
-                
-                # Generate image
-                image_bytes = image_generator.generate_subject_image(name, course.name)
-                
-                if image_bytes:
-                    # Upload to Azure Storage
-                    image_path = f"courses/{course_id}/subjects/{subject.id}/cover"
-                    image_url = self.storage_helper.upload_image(image_bytes, image_path)
-                    
-                    # Update subject with image URL
-                    self.subject_repo.update_subject_image(subject.id, image_url)
-            except Exception as img_error:
-                # Log but don't fail if image generation fails
-                logger.error(f"Error generating subject image: {str(img_error)}")
+            queue_subject_cover_image(
+                course_id=course_id,
+                subject_id=subject.id,
+                subject_name=name,
+                course_name=course.name,
+            )
             
             # Invalidate caches
             invalidate_cache(f"subjects:course:{course_id}")

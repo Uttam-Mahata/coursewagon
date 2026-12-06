@@ -24,7 +24,7 @@ class TestimonialApproval(BaseModel):
 
 @testimonial_router.get('')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_approved_testimonials(request: Request, response: Response, db: Session = Depends(get_db)):
+def get_approved_testimonials(request: Request, response: Response, db: Session = Depends(get_db)):
     """Get all approved testimonials for public display"""
     try:
         testimonial_service = TestimonialService(db)
@@ -35,7 +35,7 @@ async def get_approved_testimonials(request: Request, response: Response, db: Se
 
 @testimonial_router.get('/my-testimonial')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_my_testimonial(
+def get_my_testimonial(
     request: Request,
     response: Response,
     current_user_id: int = Depends(get_current_user_id), 
@@ -56,7 +56,7 @@ async def get_my_testimonial(
 
 @testimonial_router.post('', status_code=201)
 @limiter.limit(get_content_rate_limit("update_content"))
-async def create_testimonial(
+def create_testimonial(
     request: Request,
     response: Response,
     testimonial_data: TestimonialCreate,
@@ -86,7 +86,7 @@ async def create_testimonial(
 
 @testimonial_router.put('/{testimonial_id}')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def update_testimonial(
+def update_testimonial(
     request: Request,
     response: Response,
     testimonial_id: int,
@@ -118,7 +118,7 @@ async def update_testimonial(
 
 @testimonial_router.delete('/{testimonial_id}')
 @limiter.limit(get_content_rate_limit("delete_content"))
-async def delete_testimonial(
+def delete_testimonial(
     request: Request,
     response: Response,
     testimonial_id: int,
@@ -145,7 +145,7 @@ async def delete_testimonial(
 # Admin routes
 @testimonial_router.get('/admin/all')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def admin_get_all_testimonials(
+def admin_get_all_testimonials(
     request: Request,
     response: Response,
     admin_user_id: int = Depends(get_current_admin_user_id),
@@ -161,7 +161,7 @@ async def admin_get_all_testimonials(
 
 @testimonial_router.put('/admin/{testimonial_id}/approve')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def admin_approve_testimonial(
+def admin_approve_testimonial(
     request: Request,
     response: Response,
     testimonial_id: int,

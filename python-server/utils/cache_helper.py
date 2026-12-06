@@ -1,6 +1,6 @@
 # utils/cache_helper.py
 """
-Redis-based caching utility with Upstash Redis (REST) as primary,
+Redis-based caching utility with sharded Upstash Redis (REST) as primary,
 falling back to standard Redis, then in-memory cache.
 """
 import os
@@ -20,41 +20,108 @@ logger = logging.getLogger(__name__)
 _memory_cache: dict = {}
 _memory_cache_timestamps: dict = {}
 
+SHARD_ENV_MAP = {
+    "default": ("UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"),
+    "content": ("UPSTASH_REDIS_CONTENT_URL", "UPSTASH_REDIS_CONTENT_TOKEN"),
+    "topics": ("UPSTASH_REDIS_TOPICS_URL", "UPSTASH_REDIS_TOPICS_TOKEN"),
+    "subjects": ("UPSTASH_REDIS_SUBJECTS_URL", "UPSTASH_REDIS_SUBJECTS_TOKEN"),
+    "courses": ("UPSTASH_REDIS_COURSES_URL", "UPSTASH_REDIS_COURSES_TOKEN"),
+}
+
+PREFIX_TO_SHARD = {
+    "content": "content",
+    "topics": "topics",
+    "topic": "topics",
+    "subjects": "subjects",
+    "subject": "subjects",
+    "chapters": "subjects",
+    "chapter": "subjects",
+    "courses": "courses",
+    "course": "courses",
+    "published_courses": "courses",
+    "popular_courses": "courses",
+    "course_preview": "courses",
+    "course_structure": "courses",
+    "reviews": "courses",
+}
+
 
 class CacheHelper:
     """
-    Cache helper — tries Upstash Redis (REST) first, then standard Redis,
-    then falls back to in-memory cache.
+    Cache helper — supports multiple sharded Upstash Redis (REST) instances
+    (content, topics, subjects, courses, default), falling back to standard
+    Redis, then in-memory cache.
     """
 
     def __init__(self):
         self.redis_client = None
+        self.shard_clients: dict[str, Any] = {}
         self.use_redis = False
+        self._is_upstash = False
         self._try_upstash() or self._try_standard_redis()
         if not self.use_redis:
             logger.info("Using in-memory cache (not persistent)")
 
     # ------------------------------------------------------------------
-    # Connection helpers
+    # Connection & sharding helpers
     # ------------------------------------------------------------------
 
+    @staticmethod
+    def _resolve_shard(key: str) -> str:
+        """Map a cache key or prefix to its configured shard name."""
+        head = key.split(":", 1)[0]
+        return PREFIX_TO_SHARD.get(head, "default")
+
+    def _get_client_for_key(self, key: str) -> Any:
+        shard = self._resolve_shard(key)
+        return self.shard_clients.get(shard) or self.shard_clients.get("default") or self.redis_client
+
+    def _unique_clients(self) -> list[Any]:
+        seen: set[int] = set()
+        clients = []
+        for client in [*self.shard_clients.values(), self.redis_client]:
+            if client is not None and id(client) not in seen:
+                seen.add(id(client))
+                clients.append(client)
+        return clients
+
     def _try_upstash(self) -> bool:
-        url = os.environ.get("UPSTASH_REDIS_REST_URL")
-        token = os.environ.get("UPSTASH_REDIS_REST_TOKEN")
-        if not url or not token:
-            return False
         try:
             from upstash_redis import Redis
-            client = Redis(url=url, token=token)
-            client.ping()
-            self.redis_client = client
-            self.use_redis = True
-            self._is_upstash = True
-            logger.info(f"Upstash Redis connected: {url}")
-            return True
-        except Exception as e:
-            logger.warning(f"Upstash Redis connection failed: {e}")
+        except ImportError:
             return False
+
+        pool_by_creds: dict[tuple[str, str], Any] = {}
+        connected_shards: dict[str, Any] = {}
+
+        for shard_name, (url_env, token_env) in SHARD_ENV_MAP.items():
+            url = os.environ.get(url_env)
+            token = os.environ.get(token_env)
+            if not url or not token:
+                continue
+
+            creds = (url, token)
+            if creds in pool_by_creds:
+                connected_shards[shard_name] = pool_by_creds[creds]
+                continue
+
+            try:
+                client = Redis(url=url, token=token)
+                client.ping()
+                pool_by_creds[creds] = client
+                connected_shards[shard_name] = client
+                logger.info(f"Upstash Redis [{shard_name}] connected: {url}")
+            except Exception as e:
+                logger.warning(f"Upstash Redis [{shard_name}] connection failed: {e}")
+
+        if not connected_shards:
+            return False
+
+        self.shard_clients = connected_shards
+        self.redis_client = connected_shards.get("default") or next(iter(connected_shards.values()))
+        self.use_redis = True
+        self._is_upstash = True
+        return True
 
     def _try_standard_redis(self) -> bool:
         try:
@@ -70,6 +137,7 @@ class CacheHelper:
             )
             client.ping()
             self.redis_client = client
+            self.shard_clients = {"default": client}
             self.use_redis = True
             self._is_upstash = False
             logger.info(f"Redis connected: {os.environ.get('REDIS_HOST', 'localhost')}")
@@ -82,7 +150,7 @@ class CacheHelper:
     # Serialization
     # ------------------------------------------------------------------
 
-    def _serialize(self, value: Any) -> str:
+    def _serialize(self, value: Any) -> Optional[str]:
         try:
             return json.dumps(value, default=str)
         except Exception as e:
@@ -102,8 +170,9 @@ class CacheHelper:
 
     def get(self, key: str) -> Optional[Any]:
         try:
-            if self.use_redis and self.redis_client:
-                value = self.redis_client.get(key)
+            client = self._get_client_for_key(key) if self.use_redis else None
+            if client is not None:
+                value = client.get(key)
                 if value is not None:
                     return self._deserialize(value)
             else:
@@ -119,12 +188,12 @@ class CacheHelper:
 
     def set(self, key: str, value: Any, ttl: int = 300) -> bool:
         try:
-            if self.use_redis and self.redis_client:
+            client = self._get_client_for_key(key) if self.use_redis else None
+            if client is not None:
                 serialized = self._serialize(value)
                 if serialized is None:
                     return False
-                # Both upstash_redis and redis-py accept set(key, value, ex=ttl)
-                self.redis_client.set(key, serialized, ex=ttl)
+                client.set(key, serialized, ex=ttl)
                 return True
             else:
                 _memory_cache[key] = value
@@ -136,8 +205,9 @@ class CacheHelper:
 
     def delete(self, key: str) -> bool:
         try:
-            if self.use_redis and self.redis_client:
-                self.redis_client.delete(key)
+            client = self._get_client_for_key(key) if self.use_redis else None
+            if client is not None:
+                client.delete(key)
             else:
                 _memory_cache.pop(key, None)
                 _memory_cache_timestamps.pop(key, None)
@@ -150,10 +220,27 @@ class CacheHelper:
         """Delete all keys matching a glob pattern (e.g. 'courses:*')."""
         count = 0
         try:
-            if self.use_redis and self.redis_client:
-                keys = self.redis_client.keys(pattern)
-                if keys:
-                    count = self.redis_client.delete(*keys)
+            if self.use_redis:
+                has_glob = any(ch in pattern for ch in ("*", "?", "["))
+                if not has_glob:
+                    client = self._get_client_for_key(pattern)
+                    if client is not None:
+                        return int(client.delete(pattern) or 0)
+                    return 0
+
+                # Extract literal prefix before first glob character to target a single shard if possible
+                prefix = pattern.split("*", 1)[0].split("?", 1)[0].split("[", 1)[0].rstrip(":")
+                if prefix:
+                    targets = [self._get_client_for_key(prefix)]
+                else:
+                    targets = self._unique_clients()
+
+                for client in targets:
+                    if client is None:
+                        continue
+                    keys = client.keys(pattern)
+                    if keys:
+                        count += int(client.delete(*keys) or 0)
             else:
                 to_delete = [k for k in _memory_cache if fnmatch.fnmatch(k, pattern)]
                 for k in to_delete:
@@ -166,8 +253,9 @@ class CacheHelper:
 
     def clear_all(self) -> bool:
         try:
-            if self.use_redis and self.redis_client:
-                self.redis_client.flushdb()
+            if self.use_redis:
+                for client in self._unique_clients():
+                    client.flushdb()
             else:
                 _memory_cache.clear()
                 _memory_cache_timestamps.clear()

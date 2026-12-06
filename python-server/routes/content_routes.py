@@ -37,7 +37,7 @@ class ContentUpdate(BaseModel):
     '/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/topics/{topic_id}/generate_content'
 )
 @limiter.limit(get_content_rate_limit("update_content"))
-async def generate_content(
+def generate_content(
     request: Request,
     response: Response,
     course_id: int,
@@ -66,7 +66,7 @@ async def generate_content(
     '/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/topics/{topic_id}/content'
 )
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_content(
+def get_content(
     request: Request,
     response: Response,
     course_id: int,
@@ -93,7 +93,7 @@ async def get_content(
     '/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/topics/{topic_id}/content'
 )
 @limiter.limit(get_content_rate_limit("update_content"))
-async def create_content_manual(
+def create_content_manual(
     request: Request,
     response: Response,
     course_id: int,
@@ -126,7 +126,7 @@ async def create_content_manual(
     '/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/topics/{topic_id}/content'
 )
 @limiter.limit(get_content_rate_limit("update_content"))
-async def update_content(
+def update_content(
     request: Request,
     response: Response,
     course_id: int,
@@ -159,7 +159,7 @@ async def update_content(
     '/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/topics/{topic_id}/content'
 )
 @limiter.limit(get_content_rate_limit("delete_content"))
-async def delete_content(
+def delete_content(
     request: Request,
     response: Response,
     course_id: int,
@@ -224,7 +224,7 @@ async def upload_video(
     '/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/topics/{topic_id}/video'
 )
 @limiter.limit(get_content_rate_limit("delete_content"))
-async def delete_video(
+def delete_video(
     request: Request,
     response: Response,
     course_id: int,

@@ -35,7 +35,7 @@ class CourseUpdate(BaseModel):
 
 @course_router.post('/add_course')
 @limiter.limit(get_content_rate_limit("create_course"))
-async def add_course(
+def add_course(
     request: Request,
     response: Response,
     course_data: CourseCreate,
@@ -58,7 +58,7 @@ async def add_course(
         raise HTTPException(status_code=500, detail=str(e))
 
 @course_router.get('/my-courses')
-async def get_my_courses(
+def get_my_courses(
     current_user_id: int = Depends(get_current_user_id),
     db: Session = Depends(get_db)
 ):
@@ -70,7 +70,7 @@ async def get_my_courses(
         raise HTTPException(status_code=500, detail=str(e))
 
 @course_router.get('/my-courses/statistics')
-async def get_my_courses_statistics(
+def get_my_courses_statistics(
     current_user_id: int = Depends(get_current_user_id),
     db: Session = Depends(get_db)
 ):
@@ -85,7 +85,7 @@ async def get_my_courses_statistics(
         raise HTTPException(status_code=500, detail=str(e))
 
 @course_router.get('/categories')
-async def get_available_categories(db: Session = Depends(get_db)):
+def get_available_categories(db: Session = Depends(get_db)):
     """Get list of all available course categories from published courses"""
     try:
         course_service = CourseService(db)
@@ -97,7 +97,7 @@ async def get_available_categories(db: Session = Depends(get_db)):
 
 @course_router.get('')
 @limiter.limit(get_public_rate_limit("get_courses"))
-async def get_courses(request: Request, response: Response, db: Session = Depends(get_db)):
+def get_courses(request: Request, response: Response, db: Session = Depends(get_db)):
     try:
         course_service = CourseService(db)
         courses = course_service.get_all_courses()
@@ -106,7 +106,7 @@ async def get_courses(request: Request, response: Response, db: Session = Depend
         raise HTTPException(status_code=500, detail=str(e))
 
 @course_router.get('/{course_id}')
-async def get_course(course_id: int, db: Session = Depends(get_db)):
+def get_course(course_id: int, db: Session = Depends(get_db)):
     try:
         course_service = CourseService(db)
         course = course_service.get_course_by_id(course_id)
@@ -119,7 +119,7 @@ async def get_course(course_id: int, db: Session = Depends(get_db)):
 
 @course_router.post('/create-manual')
 @limiter.limit(get_content_rate_limit("create_course"))
-async def create_course_manual(
+def create_course_manual(
     request: Request,
     response: Response,
     course_data: CourseCreateManual,
@@ -144,7 +144,7 @@ async def create_course_manual(
 
 @course_router.put('/{course_id}')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def update_course(
+def update_course(
     request: Request,
     response: Response,
     course_id: int,
@@ -171,7 +171,7 @@ async def update_course(
 
 @course_router.delete('/{course_id}')
 @limiter.limit(get_content_rate_limit("delete_content"))
-async def delete_course(
+def delete_course(
     request: Request,
     response: Response,
     course_id: int,

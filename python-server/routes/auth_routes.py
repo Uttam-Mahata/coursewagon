@@ -91,7 +91,7 @@ class ApiKeyUpdate(BaseModel):
 
 @auth_router.post('/refresh')
 @limiter.limit(get_auth_rate_limit("refresh_token"))
-async def refresh_token_endpoint(request: Request, response: Response, db: Session = Depends(get_db)):
+def refresh_token_endpoint(request: Request, response: Response, db: Session = Depends(get_db)):
     """
     Refresh access token using refresh token from HttpOnly cookie
     """
@@ -132,7 +132,7 @@ async def refresh_token_endpoint(request: Request, response: Response, db: Sessi
         raise HTTPException(status_code=500, detail='Token refresh failed')
 
 @auth_router.get('/profile')
-async def get_profile(
+def get_profile(
     current_user_id: int = Depends(get_current_user_id), 
     db: Session = Depends(get_db)
 ):
@@ -144,7 +144,7 @@ async def get_profile(
         raise HTTPException(status_code=500, detail='Internal server error')
 
 @auth_router.put('/profile')
-async def update_profile(
+def update_profile(
     profile_data: ProfileUpdate,
     current_user_id: int = Depends(get_current_user_id),
     db: Session = Depends(get_db)
@@ -164,7 +164,7 @@ async def update_profile(
 
 
 @auth_router.post('/api-key')
-async def set_api_key(
+def set_api_key(
     key_data: ApiKeyUpdate,
     current_user_id: int = Depends(get_current_user_id),
     db: Session = Depends(get_db)
@@ -184,7 +184,7 @@ async def set_api_key(
 
 
 @auth_router.delete('/api-key')
-async def delete_api_key(
+def delete_api_key(
     current_user_id: int = Depends(get_current_user_id),
     db: Session = Depends(get_db)
 ):
@@ -201,7 +201,7 @@ async def delete_api_key(
 
 
 @auth_router.post('/logout')
-async def logout(response: Response):
+def logout(response: Response):
     """Logout user by clearing auth cookies"""
     try:
         clear_auth_cookies(response)
@@ -211,7 +211,7 @@ async def logout(response: Response):
         raise HTTPException(status_code=500, detail='Logout failed')
 
 @auth_router.post('/google-auth')
-async def google_auth(
+def google_auth(
     google_data: GoogleAuth,
     response: Response,
     db: Session = Depends(get_db),

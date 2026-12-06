@@ -32,7 +32,7 @@ class SubjectUpdate(BaseModel):
 
 @subject_router.post('/{id}/generate_subjects', status_code=201)
 @limiter.limit(get_content_rate_limit("update_content"))
-async def generate_subjects(
+def generate_subjects(
     request: Request,
     response: Response,
     id: int,
@@ -55,7 +55,7 @@ async def generate_subjects(
 
 @subject_router.get('/{id}/subjects')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_subjects(
+def get_subjects(
     request: Request,
     response: Response,
     id: int,
@@ -69,7 +69,7 @@ async def get_subjects(
 
 @subject_router.get('/{course_id}/subjects/{subject_id}')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_subject(
+def get_subject(
     request: Request,
     response: Response,
     course_id: int,
@@ -92,7 +92,7 @@ async def get_subject(
 
 @subject_router.post('/{course_id}/subjects', status_code=201)
 @limiter.limit(get_content_rate_limit("update_content"))
-async def create_subject(
+def create_subject(
     request: Request,
     response: Response,
     course_id: int,
@@ -119,7 +119,7 @@ async def create_subject(
 
 @subject_router.put('/{course_id}/subjects/{subject_id}')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def update_subject(
+def update_subject(
     request: Request,
     response: Response,
     course_id: int,
@@ -147,7 +147,7 @@ async def update_subject(
 
 @subject_router.delete('/{course_id}/subjects/{subject_id}')
 @limiter.limit(get_content_rate_limit("delete_content"))
-async def delete_subject(
+def delete_subject(
     request: Request,
     response: Response,
     course_id: int,

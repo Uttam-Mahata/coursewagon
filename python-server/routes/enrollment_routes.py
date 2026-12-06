@@ -20,7 +20,7 @@ class EnrollRequest(BaseModel):
 
 @enrollment_router.post('/enroll')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def enroll_in_course(
+def enroll_in_course(
     request: Request,
     response: Response,
     enrollment_data: EnrollRequest,
@@ -40,7 +40,7 @@ async def enroll_in_course(
 
 @enrollment_router.delete('/unenroll/{course_id}')
 @limiter.limit(get_content_rate_limit("delete_content"))
-async def unenroll_from_course(
+def unenroll_from_course(
     request: Request,
     response: Response,
     course_id: int,
@@ -60,7 +60,7 @@ async def unenroll_from_course(
 
 @enrollment_router.get('/my-enrollments')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_my_enrollments(
+def get_my_enrollments(
     request: Request,
     response: Response,
     status: Optional[str] = Query(None, description="Filter by status: active, completed, dropped"),
@@ -78,7 +78,7 @@ async def get_my_enrollments(
 
 @enrollment_router.get('/check/{course_id}')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def check_enrollment(
+def check_enrollment(
     request: Request,
     response: Response,
     course_id: int,
@@ -96,7 +96,7 @@ async def check_enrollment(
 
 @enrollment_router.post('/check-batch')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def check_enrollments_batch(
+def check_enrollments_batch(
     request: Request,
     response: Response,
     course_ids: list[int],
@@ -114,7 +114,7 @@ async def check_enrollments_batch(
 
 @enrollment_router.get('/course/{course_id}')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_course_enrollments(
+def get_course_enrollments(
     request: Request,
     response: Response,
     course_id: int,
@@ -134,7 +134,7 @@ async def get_course_enrollments(
 
 @enrollment_router.put('/{enrollment_id}/update-progress')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def update_enrollment_progress(
+def update_enrollment_progress(
     request: Request,
     response: Response,
     enrollment_id: int,

@@ -34,7 +34,7 @@ class ImageUrlCheck(BaseModel):
 
 @image_router.post('/courses/{course_id}/generate')
 @limiter.limit(get_ai_rate_limit("generate_course_image"))
-async def generate_course_image(
+def generate_course_image(
     request: Request,
     response: Response,
     course_id: int,
@@ -59,7 +59,7 @@ async def generate_course_image(
 
 @image_router.post('/courses/{course_id}/subjects/{subject_id}/generate')
 @limiter.limit(get_ai_rate_limit("generate_subject_image"))
-async def generate_subject_image(
+def generate_subject_image(
     request: Request,
     response: Response,
     course_id: int,
@@ -85,7 +85,7 @@ async def generate_subject_image(
 
 @image_router.post('/courses/{course_id}/subjects/generate-all')
 @limiter.limit(get_ai_rate_limit("generate_image"))
-async def generate_all_subject_images(
+def generate_all_subject_images(
     request: Request,
     response: Response,
     course_id: int,
@@ -109,7 +109,7 @@ async def generate_all_subject_images(
         raise HTTPException(status_code=500, detail=str(e))
 
 @image_router.post('/check-url')
-async def check_image_url(
+def check_image_url(
     image_data: ImageUrlCheck,
     image_service: ImageService = Depends(get_image_service)
 ):

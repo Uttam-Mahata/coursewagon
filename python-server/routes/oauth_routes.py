@@ -74,7 +74,7 @@ def _frontend_error_redirect(message: str) -> RedirectResponse:
 
 
 @oauth_router.get("/google/login")
-async def google_oauth_login(return_url: Optional[str] = "/home"):
+def google_oauth_login(return_url: Optional[str] = "/home"):
     """Redirect the user to Google's OAuth 2.0 consent screen."""
     if not Config.GOOGLE_CLIENT_ID or not Config.GOOGLE_CLIENT_SECRET:
         raise HTTPException(status_code=500, detail="Google OAuth is not configured on the server.")
@@ -93,7 +93,7 @@ async def google_oauth_login(return_url: Optional[str] = "/home"):
 
 
 @oauth_router.get("/google/callback")
-async def google_oauth_callback(
+def google_oauth_callback(
     code: Optional[str] = None,
     state: Optional[str] = None,
     error: Optional[str] = None,

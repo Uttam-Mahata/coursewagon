@@ -32,7 +32,7 @@ class TopicComplete(BaseModel):
 # Course Discovery Routes
 @learning_router.get('/courses')
 @limiter.limit(get_public_rate_limit("get_courses"))
-async def browse_published_courses(
+def browse_published_courses(
     request: Request,
     response: Response,
     limit: int = Query(20, description="Number of courses to return"),
@@ -50,7 +50,7 @@ async def browse_published_courses(
 
 @learning_router.get('/courses/search')
 @limiter.limit(get_public_rate_limit("search"))
-async def search_courses(
+def search_courses(
     request: Request,
     response: Response,
     q: str = Query(..., description="Search query"),
@@ -68,7 +68,7 @@ async def search_courses(
 
 @learning_router.get('/courses/category/{category}')
 @limiter.limit(get_public_rate_limit("get_courses"))
-async def get_courses_by_category(
+def get_courses_by_category(
     request: Request,
     response: Response,
     category: str,
@@ -86,7 +86,7 @@ async def get_courses_by_category(
 
 @learning_router.get('/courses/popular')
 @limiter.limit(get_public_rate_limit("get_courses"))
-async def get_popular_courses(
+def get_popular_courses(
     request: Request,
     response: Response,
     limit: int = Query(10, description="Number of popular courses"),
@@ -103,7 +103,7 @@ async def get_popular_courses(
 
 @learning_router.get('/courses/{course_id}/preview')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_course_preview(
+def get_course_preview(
     request: Request,
     response: Response,
     course_id: int,
@@ -122,7 +122,7 @@ async def get_course_preview(
 
 @learning_router.get('/courses/{course_id}/structure')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_course_structure(
+def get_course_structure(
     request: Request,
     response: Response,
     course_id: int,
@@ -152,7 +152,7 @@ async def get_course_structure(
 # Progress Tracking Routes
 @learning_router.post('/progress/track')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def track_progress(
+def track_progress(
     request: Request,
     response: Response,
     progress_data: ProgressUpdate,
@@ -180,7 +180,7 @@ async def track_progress(
 
 @learning_router.post('/progress/complete-topic')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def mark_topic_complete(
+def mark_topic_complete(
     request: Request,
     response: Response,
     completion_data: TopicComplete,
@@ -204,7 +204,7 @@ async def mark_topic_complete(
 
 @learning_router.get('/progress/enrollment/{enrollment_id}')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_course_progress(
+def get_course_progress(
     request: Request,
     response: Response,
     enrollment_id: int,
@@ -224,7 +224,7 @@ async def get_course_progress(
 
 @learning_router.get('/progress/enrollment/{enrollment_id}/resume')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_resume_point(
+def get_resume_point(
     request: Request,
     response: Response,
     enrollment_id: int,
@@ -250,7 +250,7 @@ class PublishCourseRequest(BaseModel):
 
 @learning_router.post('/courses/{course_id}/publish')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def publish_course(
+def publish_course(
     request: Request,
     response: Response,
     course_id: int,
@@ -275,7 +275,7 @@ async def publish_course(
 
 @learning_router.post('/courses/{course_id}/unpublish')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def unpublish_course(
+def unpublish_course(
     request: Request,
     response: Response,
     course_id: int,

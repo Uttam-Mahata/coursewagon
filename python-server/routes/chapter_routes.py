@@ -32,7 +32,7 @@ class ChapterUpdate(BaseModel):
 
 @chapter_router.post('/{course_id}/subjects/{subject_id}/generate_chapters')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def generate_chapters(
+def generate_chapters(
     request: Request,
     response: Response,
     course_id: int,
@@ -56,7 +56,7 @@ async def generate_chapters(
 
 @chapter_router.get('/{course_id}/subjects/{subject_id}/chapters')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_chapters(
+def get_chapters(
     request: Request,
     response: Response,
     course_id: int, 
@@ -71,7 +71,7 @@ async def get_chapters(
 
 @chapter_router.get('/{course_id}/subjects/{subject_id}/chapters/{chapter_id}')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def get_chapter(
+def get_chapter(
     request: Request,
     response: Response,
     course_id: int, 
@@ -90,7 +90,7 @@ async def get_chapter(
 
 @chapter_router.post('/{course_id}/subjects/{subject_id}/chapters')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def create_chapter(
+def create_chapter(
     request: Request,
     response: Response,
     course_id: int,
@@ -116,7 +116,7 @@ async def create_chapter(
 
 @chapter_router.put('/{course_id}/subjects/{subject_id}/chapters/{chapter_id}')
 @limiter.limit(get_content_rate_limit("update_content"))
-async def update_chapter(
+def update_chapter(
     request: Request,
     response: Response,
     course_id: int,
@@ -143,7 +143,7 @@ async def update_chapter(
 
 @chapter_router.delete('/{course_id}/subjects/{subject_id}/chapters/{chapter_id}')
 @limiter.limit(get_content_rate_limit("delete_content"))
-async def delete_chapter(
+def delete_chapter(
     request: Request,
     response: Response,
     course_id: int,

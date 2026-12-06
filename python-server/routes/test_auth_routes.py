@@ -23,7 +23,7 @@ def get_email_service():
 
 @test_auth_router.post('/send-test-welcome-email')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def test_welcome_email(
+def test_welcome_email(
     request: Request,
     response: Response,
     email: str,
@@ -56,7 +56,7 @@ async def test_welcome_email(
 
 @test_auth_router.get('/email-config')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def test_email_config(request: Request, response: Response, email_service: EmailService = Depends(get_email_service)):
+def test_email_config(request: Request, response: Response, email_service: EmailService = Depends(get_email_service)):
     """Test endpoint to check email configuration"""
     try:
         config_status = {
@@ -77,7 +77,7 @@ async def test_email_config(request: Request, response: Response, email_service:
 
 @test_auth_router.post('/test-smtp-connection')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def test_smtp_connection(request: Request, response: Response, email_service: EmailService = Depends(get_email_service)):
+def test_smtp_connection(request: Request, response: Response, email_service: EmailService = Depends(get_email_service)):
     """Test SMTP connection"""
     try:
         result = email_service.test_smtp_connection()
@@ -89,7 +89,7 @@ async def test_smtp_connection(request: Request, response: Response, email_servi
 
 @test_auth_router.get('/firebase-auth-test')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def test_firebase_auth(request: Request, response: Response):
+def test_firebase_auth(request: Request, response: Response):
     """Test Firebase Admin authentication setup"""
     try:
         from services.firebase_admin_service import firebase_admin_service
@@ -123,7 +123,7 @@ async def test_firebase_auth(request: Request, response: Response):
 
 @test_auth_router.post('/verify-firebase-token')
 @limiter.limit(get_public_rate_limit("get_content"))
-async def test_verify_firebase_token(request: Request, response: Response, firebase_token: str):
+def test_verify_firebase_token(request: Request, response: Response, firebase_token: str):
     """Test Firebase token verification"""
     try:
         from services.firebase_admin_service import firebase_admin_service

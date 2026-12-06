@@ -135,3 +135,85 @@ class ImageService:
         except Exception as e:
             logger.error(f"Image URL check failed: {str(e)}")
             return {"valid": False, "error": str(e)}
+
+
+def _run_background_cover_image(
+    generate_fn,
+    storage_path: str,
+    save_url_fn,
+    cache_keys: list[str],
+    label: str,
+) -> None:
+    """Generate, upload, and persist a cover image using an isolated DB session."""
+    from extensions import SessionLocal
+    from utils.cache_helper import invalidate_cache
+
+    db = SessionLocal()
+    try:
+        image_bytes = generate_fn()
+        if not image_bytes:
+            logger.warning(f"Background image generation returned no bytes for {label}")
+            return
+
+        image_url = storage_helper.upload_image(image_bytes, storage_path)
+        save_url_fn(db, image_url)
+        db.commit()
+
+        for key in cache_keys:
+            invalidate_cache(key)
+        logger.info(f"Background cover image saved for {label}: {image_url}")
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Error in background image generation for {label}: {str(e)}")
+    finally:
+        db.close()
+
+
+def queue_course_cover_image(
+    course_id: int,
+    course_name: str,
+    course_description: str = "",
+    user_id: int = None,
+    api_key: str = None,
+) -> None:
+    """Queue course cover image generation and OCI upload in the background."""
+    from services.background_task_service import background_task_service
+
+    cache_keys = ["courses:all", f"course:{course_id}"]
+    if user_id is not None:
+        cache_keys.append(f"courses:user:{user_id}")
+
+    def _task():
+        generator = LLMProviderFactory.get_image_generator(api_key=api_key)
+        _run_background_cover_image(
+            generate_fn=lambda: generator.generate_course_image(course_name, course_description),
+            storage_path=f"courses/{course_id}/cover",
+            save_url_fn=lambda db, url: CourseRepository(db).update_course_image(course_id, url),
+            cache_keys=cache_keys,
+            label=f"course:{course_id}",
+        )
+
+    background_task_service.run_in_background(_task)
+
+
+def queue_subject_cover_image(
+    course_id: int,
+    subject_id: int,
+    subject_name: str,
+    course_name: str = "",
+    api_key: str = None,
+) -> None:
+    """Queue subject cover image generation and OCI upload in the background."""
+    from services.background_task_service import background_task_service
+
+    def _task():
+        generator = LLMProviderFactory.get_image_generator(api_key=api_key)
+        _run_background_cover_image(
+            generate_fn=lambda: generator.generate_subject_image(subject_name, course_name),
+            storage_path=f"courses/{course_id}/subjects/{subject_id}/cover",
+            save_url_fn=lambda db, url: SubjectRepository(db).update_subject_image(subject_id, url),
+            cache_keys=[f"subjects:course:{course_id}", f"course:{course_id}"],
+            label=f"subject:{subject_id}",
+        )
+
+    background_task_service.run_in_background(_task)

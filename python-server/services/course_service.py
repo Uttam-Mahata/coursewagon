@@ -11,6 +11,7 @@ import json
 from agents.curriculum_agents import COURSE_INSTRUCTION, get_course_agent
 from agents.schemas import CourseOutput
 from utils.llm_provider import LLMProviderFactory
+from services.image_service import queue_course_cover_image
 
 logger = logging.getLogger(__name__)
 
@@ -39,15 +40,13 @@ class CourseService:
             )
             created_course = self.course_repo.add_course(course)
 
-            try:
-                image_generator = LLMProviderFactory.get_image_generator(api_key=api_key)
-                image_bytes = image_generator.generate_course_image(created_course.name, created_course.description)
-                if image_bytes:
-                    image_path = f"courses/{created_course.id}/cover"
-                    image_url = self.storage_helper.upload_image(image_bytes, image_path)
-                    self.course_repo.update_course_image(created_course.id, image_url)
-            except Exception as img_error:
-                logger.error(f"Error generating course image: {str(img_error)}")
+            queue_course_cover_image(
+                course_id=created_course.id,
+                course_name=created_course.name,
+                course_description=created_course.description,
+                user_id=user_id,
+                api_key=api_key,
+            )
 
             invalidate_cache(f"courses:user:{user_id}")
             invalidate_cache("courses:all")
@@ -108,24 +107,12 @@ class CourseService:
             # Create the course
             course = self.course_repo.create_course(name, description, user_id)
             
-            # Try to generate an image using environment API key
-            try:
-                # Initialize image generator using configured provider
-                image_generator = LLMProviderFactory.get_image_generator()
-                
-                # Generate image
-                image_bytes = image_generator.generate_course_image(course.name, course.description)
-                
-                if image_bytes:
-                    # Upload to storage (GCS primary, Azure/Firebase fallback)
-                    image_path = f"courses/{course.id}/cover"
-                    image_url = self.storage_helper.upload_image(image_bytes, image_path)
-                    
-                    # Update course with image URL
-                    self.course_repo.update_course_image(course.id, image_url)
-            except Exception as img_error:
-                # Log but don't fail if image generation fails
-                logger.error(f"Error generating course image: {str(img_error)}")
+            queue_course_cover_image(
+                course_id=course.id,
+                course_name=course.name,
+                course_description=course.description,
+                user_id=user_id,
+            )
             
             # Invalidate course caches
             invalidate_cache(f"courses:user:{user_id}")
@@ -220,15 +207,13 @@ class CourseService:
             )
             created_course = self.course_repo.add_course(course)
             
-            try:
-                image_generator = LLMProviderFactory.get_image_generator(api_key=api_key)
-                image_bytes = image_generator.generate_course_image(created_course.name, created_course.description)
-                if image_bytes:
-                    image_path = f"courses/{created_course.id}/cover"
-                    image_url = self.storage_helper.upload_image(image_bytes, image_path)
-                    self.course_repo.update_course_image(created_course.id, image_url)
-            except Exception as img_error:
-                logger.error(f"Error generating course image: {str(img_error)}")
+            queue_course_cover_image(
+                course_id=created_course.id,
+                course_name=created_course.name,
+                course_description=created_course.description,
+                user_id=user_id,
+                api_key=api_key,
+            )
 
             return {"message": "Course created successfully from audio", "course_id": created_course.id}
 

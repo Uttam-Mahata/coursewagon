@@ -7,8 +7,14 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# Database configuration — Azure SQL (mssql+pymssql)
+# Database configuration (TiDB / MySQL via pymysql, or Azure SQL via mssql+pymssql)
 DATABASE_URL = os.environ.get('DATABASE_URL', 'mssql+pymssql://user:pass@localhost/dbname')
+
+_connect_args = {}
+if DATABASE_URL.startswith('mysql+pymysql'):
+    _ca_path = os.environ.get('DB_SSL_CA', '/etc/ssl/certs/ca-certificates.crt')
+    if os.path.exists(_ca_path):
+        _connect_args = {'ssl': {'ca': _ca_path}}
 
 engine = create_engine(
     DATABASE_URL,
@@ -17,6 +23,7 @@ engine = create_engine(
     pool_pre_ping=True,
     pool_recycle=3600,
     pool_timeout=30,
+    connect_args=_connect_args,
     echo=False,
 )
 

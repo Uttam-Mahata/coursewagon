@@ -4,7 +4,6 @@ import { BehaviorSubject, Observable, throwError, lastValueFrom } from 'rxjs';
 import { tap, catchError, finalize } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { Router } from '@angular/router';
-import { FirebaseAuthService } from '../firebase-auth.service';
 
 @Injectable({
   providedIn: 'root'
@@ -25,8 +24,7 @@ export class AuthService {
 
   constructor(
     private http: HttpClient,
-    private router: Router,
-    private firebaseAuthService: FirebaseAuthService
+    private router: Router
   ) {
     // Initialize from localStorage immediately (synchronous - no flash!)
     // Auth state is verified on protected routes via guards
@@ -79,10 +77,6 @@ export class AuthService {
   }
 
   logout(): void {
-    void this.firebaseAuthService.signOut().catch(error => {
-      console.error('Google sign-out error:', error);
-    });
-
     this.http.post(`${this.authUrl}/logout`, {}, { withCredentials: true }).pipe(
       finalize(() => {
         this.clearAuthData();

@@ -17,11 +17,12 @@ import { TopicService } from '../services/topic.service';
 import { ContentService } from '../services/content.service';
 import { MathRendererService } from '../services/math-renderer.service';
 import { ChartRendererService } from '../services/chart-renderer.service';
+import { LoadingSpinnerComponent } from '../shared/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-learning-view',
   standalone: true,
-  imports: [CommonModule, RouterModule, FontAwesomeModule, MarkdownModule],
+  imports: [CommonModule, RouterModule, FontAwesomeModule, MarkdownModule, LoadingSpinnerComponent],
   templateUrl: './learning-view.component.html',
   styleUrl: './learning-view.component.css'
 })

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 import logging
 import json
 from agents.curriculum_agents import get_course_agent
-from utils.async_helper import run_async_in_sync
+from utils.async_helper import run_async_in_sync, run_agent_with_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -19,25 +19,12 @@ class CourseService:
         self.course_repo = CourseRepository(db)
         self.storage_helper = storage_helper
 
-    def add_course(self, course_name, user_id):
+    def add_course(self, course_name, user_id, api_key: str = None):
         try:
-            # Use ADK Agent
-            agent = get_course_agent()
-            
+            agent = get_course_agent(api_key=api_key)
             prompt = f"Create a course based on this input: '{course_name}'"
-            
-            # Helper to run async agent synchronously
-            async def run_agent():
-                final_response = None
-                async for event in agent.run_async(prompt):
-                    if event.turn_complete:
-                         if event.content and event.content.parts:
-                             final_response = event.content.parts[0].text
-                return final_response
 
-            response_text = run_async_in_sync(run_agent())
-            
-            # The response_text should be JSON string.
+            response_text = run_agent_with_prompt(agent, prompt)
             response_data = json.loads(response_text)
 
             course = Course(
@@ -46,32 +33,22 @@ class CourseService:
                 user_id=user_id
             )
             created_course = self.course_repo.add_course(course)
-            
-            # Try to generate an image for the course
+
             try:
-                # Initialize image generator using environment variables
-                image_generator = GeminiImageGenerator()
-                
-                # Generate image
+                image_generator = GeminiImageGenerator(api_key=api_key)
                 image_bytes = image_generator.generate_course_image(created_course.name, created_course.description)
-                
                 if image_bytes:
-                    # Upload to storage (GCS primary, Azure/Firebase fallback)
                     image_path = f"courses/{created_course.id}/cover"
                     image_url = self.storage_helper.upload_image(image_bytes, image_path)
-                    
-                    # Update course with image URL
                     self.course_repo.update_course_image(created_course.id, image_url)
             except Exception as img_error:
-                # Log but don't fail if image generation fails
                 logger.error(f"Error generating course image: {str(img_error)}")
-            
-            # Invalidate course caches
+
             invalidate_cache(f"courses:user:{user_id}")
             invalidate_cache("courses:all")
-            
+
             return {"message": "Course created successfully", "course_id": created_course.id}
-                
+
         except Exception as e:
             logger.error(f"Error creating course: {str(e)}")
             raise Exception(f"Error creating course: {e}")
@@ -194,7 +171,7 @@ class CourseService:
             logger.error(f"Error deleting course: {str(e)}")
             raise Exception(f"Error deleting course: {str(e)}")
     
-    def add_course_from_audio(self, audio_file_path, user_id):
+    def add_course_from_audio(self, audio_file_path, user_id, api_key: str = None):
         """
         Create a course from audio description using Gemini Live Helper
         
@@ -211,9 +188,7 @@ class CourseService:
             # Use GeminiLiveHelper to process the audio and get course content
             from utils.gemini_live_helper import GeminiLiveHelper
             
-            gemini_live = GeminiLiveHelper()
-            
-            # Get transcribed text from audio using synchronous method
+            gemini_live = GeminiLiveHelper(api_key=api_key)
             transcribed_text = gemini_live.audio_to_text_sync(audio_file_path)
             
             if not transcribed_text:
@@ -221,20 +196,10 @@ class CourseService:
             
             logger.info(f"Transcribed text: {transcribed_text[:100]}...")
             
-            # Use ADK Agent
-            agent = get_course_agent()
+            agent = get_course_agent(api_key=api_key)
             prompt = f"Create a course based on this input: '{transcribed_text}'"
             
-            # Helper to run async agent synchronously
-            async def run_agent():
-                final_response = None
-                async for event in agent.run_async(prompt):
-                    if event.turn_complete:
-                         if event.content and event.content.parts:
-                             final_response = event.content.parts[0].text
-                return final_response
-
-            response_text = run_async_in_sync(run_agent())
+            response_text = run_agent_with_prompt(agent, prompt)
             
             response_data = json.loads(response_text)
             
@@ -245,25 +210,16 @@ class CourseService:
             )
             created_course = self.course_repo.add_course(course)
             
-            # Try to generate an image for the course
             try:
-                # Initialize image generator using environment variables
-                image_generator = GeminiImageGenerator()
-                
-                # Generate image
+                image_generator = GeminiImageGenerator(api_key=api_key)
                 image_bytes = image_generator.generate_course_image(created_course.name, created_course.description)
-                
                 if image_bytes:
-                    # Upload to storage (GCS primary, Azure/Firebase fallback)
                     image_path = f"courses/{created_course.id}/cover"
                     image_url = self.storage_helper.upload_image(image_bytes, image_path)
-                    
-                    # Update course with image URL
                     self.course_repo.update_course_image(created_course.id, image_url)
             except Exception as img_error:
-                # Log but don't fail if image generation fails
                 logger.error(f"Error generating course image: {str(img_error)}")
-            
+
             return {"message": "Course created successfully from audio", "course_id": created_course.id}
 
         except Exception as e:

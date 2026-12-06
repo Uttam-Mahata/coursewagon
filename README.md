@@ -12,7 +12,8 @@ CourseWagon is an enterprise-grade educational platform that leverages generativ
 - **Admin Dashboard**: Comprehensive admin panel for managing users, courses, and testimonials
 - **Mathematical Content Support**: Render mathematical equations using KaTeX and MathJax
 - **Diagram Support**: Create and display diagrams using Mermaid.js
-- **Email Notifications**: Automated email system for password resets and user notifications
+- **Google Sign-In**: Use a Google account to create a CourseWagon account or sign in through Firebase.
+- **Email Notifications**: Automated welcome emails and user notifications
 
 ##  Tech Stack
 

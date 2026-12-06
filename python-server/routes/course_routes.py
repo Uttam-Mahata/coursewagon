@@ -8,6 +8,7 @@ from repositories.user_repository import UserRepository
 from services.auth_service import AuthService
 from utils.gemini_live_helper import GeminiLiveHelper
 from utils.cache_helper import invalidate_cache
+from utils.byok_helper import get_required_api_key
 from utils.rate_limiter import limiter, get_content_rate_limit, get_public_rate_limit
 from extensions import get_db
 from sqlalchemy.orm import Session
@@ -39,6 +40,7 @@ async def add_course(
     response: Response,
     course_data: CourseCreate,
     current_user_id: int = Depends(get_current_user_id),
+    api_key: str = Depends(get_required_api_key),
     db: Session = Depends(get_db)
 ):
     if not course_data.name:
@@ -46,10 +48,11 @@ async def add_course(
 
     try:
         course_service = CourseService(db)
-        result = course_service.add_course(course_data.name, current_user_id)
-        # Invalidate admin dashboard cache
+        result = course_service.add_course(course_data.name, current_user_id, api_key=api_key)
         invalidate_cache("admin:*")
         return result
+    except HTTPException as he:
+        raise he
     except Exception as e:
         logger.error(f"Error creating course: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -196,6 +199,7 @@ async def add_course_audio(
     response: Response,
     audio: UploadFile = File(...),
     current_user_id: int = Depends(get_current_user_id),
+    api_key: str = Depends(get_required_api_key),
     db: Session = Depends(get_db)
 ):
     """
@@ -215,7 +219,7 @@ async def add_course_audio(
         try:
             # Use the new course service method for audio-based course creation
             course_service = CourseService(db)
-            result = course_service.add_course_from_audio(temp_audio_path, current_user_id)
+            result = course_service.add_course_from_audio(temp_audio_path, current_user_id, api_key=api_key)
             # Invalidate admin dashboard cache
             invalidate_cache("admin:*")
             return result
@@ -225,6 +229,8 @@ async def add_course_audio(
             if os.path.exists(temp_audio_path):
                 os.remove(temp_audio_path)
 
+    except HTTPException as he:
+        raise he
     except Exception as e:
         logger.error(f"Error creating course from audio: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))

@@ -1,14 +1,14 @@
 <!-- Hero Stats Header -->
-<div class="bg-gradient-to-br from-[#0F172A] to-slate-900 text-white py-12 px-6">
+<div class="bg-gradient-to-br from-slate-950 to-slate-900 text-white py-12 px-6">
   <div class="container mx-auto max-w-7xl">
-    <p class="text-[#0EA5E9] text-sm font-semibold mb-1 uppercase tracking-wider">Learner Dashboard</p>
+    <p class="text-accent-ink text-sm font-semibold mb-1 uppercase tracking-wider">Learner Dashboard</p>
     <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
       <h1 class="text-3xl font-extrabold">
         Welcome back!
       </h1>
       <button
         (click)="browseCourses()"
-        class="self-start md:self-auto flex items-center gap-2 bg-[#0EA5E9] hover:bg-[#2563EB] text-white px-5 py-2.5 rounded-xl font-semibold text-sm shadow-lg transition-colors duration-200">
+        class="self-start md:self-auto flex items-center gap-2 bg-accent hover:bg-accent-strong text-white px-5 py-2.5 rounded-xl font-semibold text-sm shadow-lg transition-colors duration-200">
         <fa-icon [icon]="faSearch"></fa-icon>
         Browse Courses
       </button>
@@ -20,8 +20,8 @@
       <!-- Total Courses -->
       <div class="bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-sm hover:bg-white/10 transition-colors">
         <div class="flex items-center justify-between mb-3">
-          <div class="h-10 w-10 rounded-xl bg-[#0EA5E9]/20 flex items-center justify-center">
-            <fa-icon [icon]="faBook" class="text-[#0EA5E9] text-lg"></fa-icon>
+          <div class="h-10 w-10 rounded-xl bg-accent/20 flex items-center justify-center">
+            <fa-icon [icon]="faBook" class="text-accent-ink text-lg"></fa-icon>
           </div>
           <span class="text-3xl font-extrabold text-white">{{ totalEnrollments }}</span>
         </div>
@@ -32,7 +32,7 @@
       <div class="bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-sm hover:bg-white/10 transition-colors">
         <div class="flex items-center justify-between mb-3">
           <div class="h-10 w-10 rounded-xl bg-amber-500/20 flex items-center justify-center">
-            <fa-icon [icon]="faBookOpen" class="text-[#FBBF24] text-lg"></fa-icon>
+            <fa-icon [icon]="faBookOpen" class="text-amber-ink text-lg"></fa-icon>
           </div>
           <span class="text-3xl font-extrabold text-white">{{ inProgressCourses }}</span>
         </div>
@@ -42,8 +42,8 @@
       <!-- Completed -->
       <div class="bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-sm hover:bg-white/10 transition-colors">
         <div class="flex items-center justify-between mb-3">
-          <div class="h-10 w-10 rounded-xl bg-[#10B981]/20 flex items-center justify-center">
-            <fa-icon [icon]="faTrophy" class="text-[#10B981] text-lg"></fa-icon>
+          <div class="h-10 w-10 rounded-xl bg-brand-emerald/20 flex items-center justify-center">
+            <fa-icon [icon]="faTrophy" class="text-emerald-ink text-lg"></fa-icon>
           </div>
           <span class="text-3xl font-extrabold text-white">{{ completedCourses }}</span>
         </div>
@@ -53,8 +53,8 @@
       <!-- Time Spent -->
       <div class="bg-white/5 border border-white/10 rounded-2xl p-5 backdrop-blur-sm hover:bg-white/10 transition-colors">
         <div class="flex items-center justify-between mb-3">
-          <div class="h-10 w-10 rounded-xl bg-[#F59E0B]/20 flex items-center justify-center">
-            <fa-icon [icon]="faClock" class="text-[#F59E0B] text-lg"></fa-icon>
+          <div class="h-10 w-10 rounded-xl bg-brand-amber-dark/20 flex items-center justify-center">
+            <fa-icon [icon]="faClock" class="text-amber-ink text-lg"></fa-icon>
           </div>
           <span class="text-3xl font-extrabold text-white">{{ formatTimeSpent(totalTimeSpent) }}</span>
         </div>
@@ -70,10 +70,7 @@
 
   <!-- Loading -->
   @if (loading) {
-    <div class="flex flex-col items-center justify-center py-24 gap-4">
-      <div class="animate-spin rounded-full h-14 w-14 border-t-4 border-b-4 border-[#0EA5E9]"></div>
-      <p class="text-slate-500 dark:text-slate-400 text-sm">Loading your courses&hellip;</p>
-    </div>
+    <app-loading-spinner size="md" label="Loading your courses…"></app-loading-spinner>
   }
 
   <!-- Error -->
@@ -96,7 +93,7 @@
       <section class="mb-10">
         <div class="flex items-center justify-between mb-5">
           <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <span class="inline-block h-5 w-1 rounded-full bg-gradient-to-b from-[#0EA5E9] to-[#2563EB]"></span>
+            <span class="inline-block h-5 w-1 rounded-full bg-gradient-to-b from-accent to-accent-strong"></span>
             Continue Learning
           </h2>
           <span class="text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
@@ -108,11 +105,9 @@
           @for (enrollment of activeEnrollments; track enrollment) {
             <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 overflow-hidden flex flex-col hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
 
-              <!-- Accent Stripe -->
-              <div class="h-1 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB]"></div>
 
               <!-- Course Image -->
-              <div class="h-40 bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] flex items-center justify-center overflow-hidden">
+              <div class="h-40 bg-gradient-to-br from-accent to-accent-strong flex items-center justify-center overflow-hidden">
                 @if (enrollment.course?.image_url) {
                   <img
                     [src]="enrollment.course.image_url"
@@ -142,7 +137,7 @@
                   </div>
                   <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-2">
                     <div
-                      class="bg-[#10B981] h-2 rounded-full transition-all duration-500"
+                      class="bg-brand-emerald h-2 rounded-full transition-all duration-500"
                       [style.width.%]="enrollment.progress_percentage || 0">
                     </div>
                   </div>
@@ -172,8 +167,8 @@
 
                 <!-- Already Reviewed -->
                 @if (enrollment.hasReviewed && enrollment.userReview) {
-                  <div class="mb-3 bg-[#10B981]/10 border border-[#10B981]/30 rounded-xl p-2.5 text-center">
-                    <p class="text-xs text-[#10B981] font-semibold flex items-center justify-center gap-1">
+                  <div class="mb-3 bg-brand-emerald/10 border border-brand-emerald/30 rounded-xl p-2.5 text-center">
+                    <p class="text-xs text-emerald-ink font-semibold flex items-center justify-center gap-1">
                       <fa-icon [icon]="faStar" class="text-amber-400"></fa-icon>
                       You rated this {{ enrollment.userReview.rating }}/5
                     </p>
@@ -183,7 +178,7 @@
                 <!-- Continue Button -->
                 <button
                   (click)="continueLearning(enrollment)"
-                  class="w-full mt-auto flex items-center justify-center gap-2 bg-[#0EA5E9] hover:bg-[#2563EB] text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors duration-200">
+                  class="w-full mt-auto flex items-center justify-center gap-2 bg-accent hover:bg-accent-strong text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors duration-200">
                   <fa-icon [icon]="faPlay"></fa-icon>
                   Continue Learning
                 </button>
@@ -199,7 +194,7 @@
       <section class="mb-10">
         <div class="flex items-center justify-between mb-5">
           <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <span class="inline-block h-5 w-1 rounded-full bg-gradient-to-b from-[#10B981] to-[#059669]"></span>
+            <span class="inline-block h-5 w-1 rounded-full bg-gradient-to-b from-brand-emerald to-brand-emerald-dark"></span>
             Completed Courses
           </h2>
           <span class="text-xs text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
@@ -236,7 +231,7 @@
                   <!-- Course Info -->
                   <td class="px-6 py-4">
                     <div class="flex items-center gap-4">
-                      <div class="h-11 w-11 shrink-0 rounded-xl bg-gradient-to-br from-[#10B981] to-[#059669] flex items-center justify-center overflow-hidden">
+                      <div class="h-11 w-11 shrink-0 rounded-xl bg-gradient-to-br from-brand-emerald to-brand-emerald-dark flex items-center justify-center overflow-hidden">
                         @if (enrollment.course?.image_url) {
                           <img
                             [src]="enrollment.course.image_url"
@@ -269,15 +264,15 @@
                   <!-- Review Status -->
                   <td class="px-6 py-4 text-center">
                     @if (enrollment.hasReviewed && enrollment.userReview) {
-                      <span class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-[#10B981] bg-[#10B981]/10 rounded-full">
-                        <fa-icon [icon]="faStar" class="text-[#FBBF24]"></fa-icon>
+                      <span class="inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-emerald-ink bg-brand-emerald/10 rounded-full">
+                        <fa-icon [icon]="faStar" class="text-amber-ink"></fa-icon>
                         {{ enrollment.userReview.rating }}/5
                       </span>
                     }
                     @if (enrollment.canReview && !enrollment.hasReviewed) {
                       <button
                         (click)="writeReview(enrollment.course_id); $event.stopPropagation()"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-[#0EA5E9] text-[#0EA5E9] hover:bg-[#0EA5E9] hover:text-white rounded-lg transition-colors duration-150">
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-accent text-accent-ink hover:bg-accent hover:text-white rounded-lg transition-colors duration-150">
                         <fa-icon [icon]="faPen"></fa-icon>
                         Write Review
                       </button>
@@ -291,7 +286,7 @@
                   <td class="px-6 py-4 text-center">
                     <button
                       (click)="viewCoursePreview(enrollment.course_id)"
-                      class="inline-flex items-center gap-2 border border-[#0EA5E9] text-[#0EA5E9] hover:bg-[#0EA5E9] hover:text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-150">
+                      class="inline-flex items-center gap-2 border border-accent text-accent-ink hover:bg-accent hover:text-white px-4 py-1.5 rounded-xl text-xs font-semibold transition-colors duration-150">
                       <fa-icon [icon]="faBookOpen"></fa-icon>
                       View
                     </button>
@@ -308,7 +303,7 @@
             <div class="bg-white dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/50 rounded-2xl p-4 shadow-sm">
 
               <div class="flex items-center gap-3 mb-4">
-                <div class="h-11 w-11 shrink-0 rounded-xl bg-gradient-to-br from-[#10B981] to-[#059669] flex items-center justify-center overflow-hidden">
+                <div class="h-11 w-11 shrink-0 rounded-xl bg-gradient-to-br from-brand-emerald to-brand-emerald-dark flex items-center justify-center overflow-hidden">
                   @if (enrollment.course?.image_url) {
                     <img
                       [src]="enrollment.course.image_url"
@@ -338,15 +333,15 @@
                 <div class="flex justify-between items-center">
                   <span class="text-xs text-slate-500 dark:text-slate-400">Review</span>
                   @if (enrollment.hasReviewed && enrollment.userReview) {
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold text-[#10B981] bg-[#10B981]/10 rounded-full">
-                      <fa-icon [icon]="faStar" class="text-[#FBBF24]"></fa-icon>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 text-xs font-semibold text-emerald-ink bg-brand-emerald/10 rounded-full">
+                      <fa-icon [icon]="faStar" class="text-amber-ink"></fa-icon>
                       {{ enrollment.userReview.rating }}/5
                     </span>
                   }
                   @if (enrollment.canReview && !enrollment.hasReviewed) {
                     <button
                       (click)="writeReview(enrollment.course_id); $event.stopPropagation()"
-                      class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold border border-[#0EA5E9] text-[#0EA5E9] hover:bg-[#0EA5E9] hover:text-white rounded-lg transition-colors duration-150">
+                      class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold border border-accent text-accent-ink hover:bg-accent hover:text-white rounded-lg transition-colors duration-150">
                       <fa-icon [icon]="faPen"></fa-icon>
                       Write Review
                     </button>
@@ -359,7 +354,7 @@
                 <!-- View Button -->
                 <button
                   (click)="viewCoursePreview(enrollment.course_id)"
-                  class="w-full flex items-center justify-center gap-2 border border-[#0EA5E9] text-[#0EA5E9] hover:bg-[#0EA5E9] hover:text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors duration-150">
+                  class="w-full flex items-center justify-center gap-2 border border-accent text-accent-ink hover:bg-accent hover:text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors duration-150">
                   <fa-icon [icon]="faBookOpen"></fa-icon>
                   View Course
                 </button>
@@ -382,7 +377,7 @@
         </p>
         <button
           (click)="browseCourses()"
-          class="flex items-center gap-2 bg-[#0EA5E9] hover:bg-[#2563EB] text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-md transition-colors duration-200">
+          class="flex items-center gap-2 bg-accent hover:bg-accent-strong text-white px-6 py-2.5 rounded-xl font-semibold text-sm shadow-md transition-colors duration-200">
           <fa-icon [icon]="faSearch"></fa-icon>
           Browse Available Courses
         </button>

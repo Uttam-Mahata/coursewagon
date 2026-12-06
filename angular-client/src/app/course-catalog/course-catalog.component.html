@@ -10,13 +10,13 @@
           [(ngModel)]="searchQuery"
           (keyup.enter)="searchCourses()"
           placeholder="Search courses..."
-          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0EA5E9] dark:focus:ring-[#0EA5E9] transition">
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-accent dark:focus:ring-accent transition">
       </div>
       <!-- Sort Select -->
       <select
         [(ngModel)]="selectedSort"
         (change)="onSortChange()"
-        class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0EA5E9] transition text-sm">
+        class="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent transition text-sm">
         @for (option of sortOptions; track option) {
           <option [value]="option.value">{{ option.label }}</option>
         }
@@ -24,7 +24,7 @@
       <!-- Search Button -->
       <button
         (click)="searchCourses()"
-        class="bg-[#0EA5E9] hover:bg-[#2563EB] text-white font-medium px-5 py-2.5 rounded-xl shadow-sm shadow-[#0EA5E9]/20 transition duration-200 text-sm">
+        class="bg-accent hover:bg-accent-strong text-white font-medium px-5 py-2.5 rounded-xl shadow-sm shadow-accent/20 transition duration-200 text-sm">
         Search
       </button>
       <!-- Filters Toggle -->
@@ -45,7 +45,7 @@
           <select
             [(ngModel)]="selectedCategory"
             (change)="onCategoryChange()"
-            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0EA5E9] transition text-sm">
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent transition text-sm">
             <option value="">All Categories</option>
             @for (category of categories; track category) {
               <option [value]="category">{{ category }}</option>
@@ -58,7 +58,7 @@
           <select
             [(ngModel)]="selectedDifficulty"
             (change)="onDifficultyChange()"
-            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0EA5E9] transition text-sm">
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent transition text-sm">
             <option value="">All Levels</option>
             @for (level of difficultyLevels; track level) {
               <option [value]="level">{{ level }}</option>
@@ -69,7 +69,7 @@
         <div class="md:col-span-2 flex justify-end">
           <button
             (click)="clearFilters()"
-            class="text-xs text-[#0EA5E9] hover:text-[#2563EB] font-semibold underline underline-offset-2 transition">
+            class="text-xs text-accent-ink hover:text-accent-ink font-semibold underline underline-offset-2 transition">
             Clear all filters
           </button>
         </div>
@@ -84,22 +84,15 @@
   <!-- Page Header -->
   <div class="mb-10">
     <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white flex items-center gap-3 mb-2">
-      <fa-icon [icon]="faBook" class="text-[#0EA5E9]"></fa-icon>
-      <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#0EA5E9] to-[#10B981]">Course Catalog</span>
+      <fa-icon [icon]="faBook" class="text-accent-ink"></fa-icon>
+      <span class="text-accent-ink">Course Catalog</span>
     </h1>
     <p class="text-slate-500 dark:text-slate-400 text-base">Discover AI-powered courses and start learning today.</p>
   </div>
 
   <!-- Loading State -->
   @if (loading) {
-    <div class="flex justify-center items-center py-24">
-      <div class="relative">
-        <div class="animate-spin rounded-full h-16 w-16 border-4 border-slate-200 dark:border-slate-700 border-t-[#0EA5E9]"></div>
-        <div class="absolute inset-0 flex items-center justify-center">
-          <div class="h-6 w-6 rounded-full bg-[#0EA5E9]/20 animate-pulse"></div>
-        </div>
-      </div>
-    </div>
+    <app-loading-spinner></app-loading-spinner>
   }
 
   <!-- Error State -->
@@ -134,10 +127,9 @@
               (click)="viewCoursePreview(course.id)">
 
               <!-- Top Accent -->
-              <div class="h-0.5 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB]"></div>
 
               <!-- Image Area -->
-              <div class="h-40 bg-gradient-to-br from-[#0EA5E9]/10 to-[#2563EB]/20 dark:from-slate-700 dark:to-slate-800 relative overflow-hidden">
+              <div class="h-40 bg-gradient-to-br from-accent/10 to-accent-strong/20 dark:from-slate-700 dark:to-slate-800 relative overflow-hidden">
                 @if (course.image_url) {
                   <img
                     [src]="course.image_url"
@@ -146,25 +138,25 @@
                 }
                 @if (!course.image_url) {
                   <div class="w-full h-full flex items-center justify-center">
-                    <fa-icon [icon]="faBook" class="text-[#0EA5E9]/30 dark:text-white/10 text-5xl"></fa-icon>
+                    <fa-icon [icon]="faBook" class="text-accent-ink/30 dark:text-white/10 text-5xl"></fa-icon>
                   </div>
                 }
 
                 <!-- Category Tag -->
                 @if (course.category) {
-                  <span class="absolute top-3 left-3 text-[10px] bg-[#0EA5E9]/90 text-white font-bold px-2 py-0.5 rounded-full tracking-wide uppercase">
+                  <span class="absolute top-3 left-3 text-[10px] bg-accent/90 text-white font-bold px-2 py-0.5 rounded-full tracking-wide uppercase">
                     {{ course.category }}
                   </span>
                 }
 
                 <!-- AI Badge -->
-                <span class="absolute top-3 right-3 inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-[#FBBF24]/15 text-[#F59E0B] border border-[#FBBF24]/30 font-semibold">
+                <span class="absolute top-3 right-3 inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-brand-amber/15 text-amber-ink border border-brand-amber/30 font-semibold">
                   ✦ AI
                 </span>
 
                 <!-- Enrolled Badge -->
                 @if (course.is_enrolled) {
-                  <div class="absolute bottom-3 right-3 bg-[#10B981]/90 text-white px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide">
+                  <div class="absolute bottom-3 right-3 bg-brand-emerald-solid/90 text-white px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide">
                     Enrolled
                   </div>
                 }
@@ -174,7 +166,7 @@
               <div class="p-4 flex flex-col flex-grow">
 
                 <!-- Title -->
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1.5 line-clamp-2 leading-snug group-hover:text-[#0EA5E9] transition-colors">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1.5 line-clamp-2 leading-snug group-hover:text-accent-ink transition-colors">
                   {{ course.name }}
                 </h3>
 
@@ -223,7 +215,7 @@
                 <!-- CTA Button -->
                 <button
                   (click)="viewCoursePreview(course.id); $event.stopPropagation()"
-                  class="mt-auto w-full bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold px-4 py-2 rounded-xl transition duration-200 shadow-sm shadow-[#10B981]/20">
+                  class="mt-auto w-full bg-brand-emerald-solid hover:bg-brand-emerald-solid-hover text-white text-xs font-semibold px-4 py-2 rounded-xl transition duration-200 shadow-sm shadow-brand-emerald/20">
                   {{ course.is_enrolled ? 'View Course' : 'Enroll Now' }}
                 </button>
               </div>
@@ -242,7 +234,7 @@
           <p class="text-slate-400 dark:text-slate-500 text-sm mb-6">Try adjusting your search or filters</p>
           <button
             (click)="clearFilters()"
-            class="bg-[#0EA5E9] hover:bg-[#2563EB] text-white font-medium px-6 py-2.5 rounded-xl shadow-sm shadow-[#0EA5E9]/20 transition text-sm">
+            class="bg-accent hover:bg-accent-strong text-white font-medium px-6 py-2.5 rounded-xl shadow-sm shadow-accent/20 transition text-sm">
             Clear Filters
           </button>
         </div>
@@ -253,7 +245,7 @@
         <div class="text-center mt-8">
           <button
             (click)="loadMore()"
-            class="border-2 border-[#0EA5E9] text-[#0EA5E9] hover:bg-[#0EA5E9]/10 font-semibold px-8 py-2.5 rounded-xl transition duration-200 text-sm">
+            class="border-2 border-accent text-accent-ink hover:bg-accent/10 font-semibold px-8 py-2.5 rounded-xl transition duration-200 text-sm">
             Load More Courses
           </button>
         </div>

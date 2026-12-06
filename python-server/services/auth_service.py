@@ -1,8 +1,5 @@
-from datetime import datetime, timedelta
+import secrets
 from repositories.user_repository import UserRepository
-from repositories.password_reset_repository import PasswordResetRepository
-from repositories.email_verification_repository import EmailVerificationRepository
-from werkzeug.security import generate_password_hash
 from utils.encryption import EncryptionService
 from utils.email_validator import validate_email
 from services.email_service import EmailService
@@ -10,7 +7,6 @@ from services.background_task_service import background_task_service
 from middleware.auth_middleware import JWTAuth
 from sqlalchemy.orm import Session
 import logging
-import os
 
 logger = logging.getLogger(__name__)
 
@@ -19,8 +15,6 @@ class AuthService:
         self.db_session = db_session
         self.user_repository = UserRepository(db_session)
         self.email_service = EmailService()
-        self.password_reset_repository = PasswordResetRepository(db_session)
-        self.email_verification_repository = EmailVerificationRepository(db_session)
         try:
             self.encryption_service = EncryptionService()
         except ValueError as e:
@@ -34,80 +28,6 @@ class AuthService:
     def _create_refresh_token(self, user_id: str):
         """Create refresh token using python-jose"""
         return JWTAuth.create_refresh_token(data={"sub": str(user_id)})
-
-    def register_user(self, email, password, first_name=None, last_name=None):
-        # Check if email is already registered
-        if self.user_repository.get_user_by_email(email):
-            raise ValueError("An account with this email already exists. Please login instead.")
-
-        # Validate email deliverability
-        is_valid, error_message = validate_email(email, check_smtp=False)
-        if not is_valid:
-            logger.warning(f"Email validation failed for {email}: {error_message}")
-            raise ValueError(f"Invalid email address. Please check and try again.")
-
-        # Create the user with email_verified=False
-        user = self.user_repository.create_user(
-            email=email,
-            password=password,
-            first_name=first_name,
-            last_name=last_name
-        )
-
-        # Create verification token and send verification email
-        if user:
-            try:
-                verification = self.email_verification_repository.create_verification_token(user)
-
-                logger.info(f"Scheduling verification email for new user: {email}")
-                background_task_service.send_email_async(
-                    self.email_service,
-                    'send_verification_email',
-                    user,
-                    verification.token
-                )
-
-                # Update email_verification_sent_at timestamp
-                self.user_repository.update_user(user, email_verification_sent_at=datetime.utcnow())
-                logger.debug(f"Verification email scheduled for user: {email}")
-            except Exception as e:
-                logger.error(f"Failed to send verification email: {str(e)}")
-
-        return user
-
-    def authenticate_user(self, email, password):
-        user = self.user_repository.get_user_by_email(email)
-        if not user:
-            raise ValueError("No account found with this email address. Please sign up first.")
-
-        if not user.check_password(password):
-            raise ValueError("Incorrect password. Please try again or use 'Forgot password' to reset it.")
-
-        if not user.is_active:
-            raise ValueError("Your account has been deactivated. Please contact support for assistance.")
-
-        # Check if email is verified
-        if not user.email_verified:
-            raise ValueError("EMAIL_NOT_VERIFIED")
-
-        self.user_repository.update_last_login(user)
-        
-        # Generate JWT tokens
-        access_token = self._create_access_token(user.id)
-        refresh_token = self._create_refresh_token(user.id)
-        
-        # Ensure tokens are strings, not bytes
-        if isinstance(access_token, bytes):
-            access_token = access_token.decode('utf-8')
-        if isinstance(refresh_token, bytes):
-            refresh_token = refresh_token.decode('utf-8')
-        
-        # Convert user.id to string to prevent JWT validation error
-        return {
-            'access_token': access_token,
-            'refresh_token': refresh_token,
-            'user': user.to_dict()
-        }
 
     def refresh_token(self, user_id):
         user = self.user_repository.get_user_by_id(int(user_id) if isinstance(user_id, str) else user_id)
@@ -193,148 +113,6 @@ class AuthService:
             
         return self.user_repository.update_user(user, is_active=is_active)
 
-    def request_password_reset(self, email, frontend_url=None):
-        """Request a password reset for a user by email"""
-        user = self.user_repository.get_user_by_email(email)
-        if not user:
-            logger.info(f"Password reset requested for non-existent email: {email}")
-            # Return True for security (don't reveal if email exists)
-            return True
-        
-        # Create a password reset token
-        reset = self.password_reset_repository.create_reset_token(user)
-        
-        # Send the password reset email asynchronously
-        if reset:
-            logger.info(f"Scheduling password reset email for: {email}")
-            background_task_service.send_email_async(
-                self.email_service, 
-                'send_password_reset_email', 
-                user, 
-                reset.token, 
-                frontend_url
-            )
-            logger.info(f"Password reset email scheduled for: {email}")
-            return True
-        return False
-    
-    def verify_reset_token(self, token):
-        """Verify if a reset token is valid"""
-        reset = self.password_reset_repository.get_by_token(token)
-        if reset and reset.is_valid():
-            return True
-        return False
-    
-    def reset_password(self, token, new_password):
-        """Reset a user's password using a valid token"""
-        reset = self.password_reset_repository.get_by_token(token)
-        
-        # Check if token exists and is valid
-        if not reset:
-            raise ValueError("Invalid reset token")
-            
-        if not reset.is_valid():
-            if reset.is_expired():
-                raise ValueError("This password reset link has expired. Please request a new one.")
-            else:
-                raise ValueError("This password reset link has already been used. Please request a new one.")
-        
-        # Get the user
-        user = self.user_repository.get_user_by_id(reset.user_id)
-        if not user:
-            raise ValueError("User not found")
-        
-        # Update the password
-        self.user_repository.update_user(user, password=new_password)
-        
-        # Mark token as used
-        self.password_reset_repository.invalidate_token(token)
-        
-        # Send confirmation email asynchronously
-        logger.info(f"Scheduling password changed email for user ID: {user.id}")
-        background_task_service.send_email_async(
-            self.email_service, 
-            'send_password_changed_email', 
-            user
-        )
-        
-        logger.info(f"Password reset successful for user ID: {user.id}")
-        return user
-
-    def verify_email(self, token):
-        """Verify a user's email using the verification token"""
-        verification = self.email_verification_repository.get_by_token(token)
-
-        # Check if token exists and is valid
-        if not verification:
-            raise ValueError("Invalid verification token")
-
-        if not verification.is_valid():
-            if verification.is_expired():
-                raise ValueError("This verification link has expired. Please request a new one.")
-            else:
-                raise ValueError("This verification link has already been used. Please request a new one.")
-
-        # Get the user
-        user = self.user_repository.get_user_by_id(verification.user_id)
-        if not user:
-            raise ValueError("User not found")
-
-        # Check if already verified
-        if user.email_verified:
-            logger.info(f"Email already verified for user ID: {user.id}")
-            return user
-
-        # Mark email as verified
-        self.user_repository.update_user(user, email_verified=True)
-
-        # Mark token as used
-        self.email_verification_repository.invalidate_token(token)
-
-        # Send welcome email after verification
-        logger.info(f"Scheduling welcome email for verified user: {user.email}")
-        background_task_service.send_email_async(
-            self.email_service,
-            'send_welcome_email',
-            user
-        )
-        self.user_repository.update_user(user, welcome_email_sent=True)
-
-        logger.info(f"Email verification successful for user ID: {user.id}")
-        return user
-
-    def resend_verification_email(self, email):
-        """Resend verification email to a user"""
-        user = self.user_repository.get_user_by_email(email)
-        if not user:
-            logger.info(f"Verification email requested for non-existent email: {email}")
-            # Return True for security (don't reveal if email exists)
-            return True
-
-        # Check if already verified
-        if user.email_verified:
-            logger.info(f"Verification email requested for already verified user: {email}")
-            return True
-
-        # Create a new verification token
-        verification = self.email_verification_repository.create_verification_token(user)
-
-        # Send the verification email asynchronously
-        if verification:
-            logger.info(f"Scheduling verification email resend for: {email}")
-            background_task_service.send_email_async(
-                self.email_service,
-                'send_verification_email',
-                user,
-                verification.token
-            )
-
-            # Update email_verification_sent_at timestamp
-            self.user_repository.update_user(user, email_verification_sent_at=datetime.utcnow())
-            logger.info(f"Verification email resent for: {email}")
-            return True
-        return False
-
     def authenticate_google_user(self, firebase_token, user_data):
         """Authenticate or register a user via Google Firebase token"""
         try:
@@ -346,6 +124,9 @@ class AuthService:
             if not firebase_user:
                 raise ValueError("Invalid Firebase token")
             
+            if firebase_user.get('provider') != 'google.com' or firebase_user.get('email_verified') is not True:
+                raise ValueError("Sign in with a verified Google account.")
+
             # Extract email from verified token
             email = firebase_user.get('email')
             if not email:
@@ -368,11 +149,14 @@ class AuthService:
                     raise ValueError(f"Invalid email address: {error_message}")
 
             if user:
+                if not user.is_active:
+                    raise ValueError("Your account has been deactivated. Please contact support for assistance.")
+
                 # User exists, update last login and return auth data
                 self.user_repository.update_last_login(user)
                 
                 # Update user info from verified Firebase data if available
-                update_data = {}
+                update_data = {} if user.email_verified else {"email_verified": True}
                 firebase_name = firebase_user.get('name')
                 if firebase_name and not user.first_name:
                     # Parse display name into first and last name
@@ -392,38 +176,29 @@ class AuthService:
                 first_name = name_parts[0] if name_parts else ''
                 last_name = name_parts[1] if len(name_parts) > 1 else ''
                 
-                # Generate a random password for Google users (they won't use it)
-                import secrets
-                import string
-                random_password = ''.join(secrets.choice(string.ascii_letters + string.digits) for _ in range(16))
+                # Satisfy the existing non-null password columns for Google accounts.
+                random_password = secrets.token_urlsafe(32)
                 
                 user = self.user_repository.create_user(
                     email=email,
                     password=random_password,
                     first_name=first_name,
-                    last_name=last_name
+                    last_name=last_name,
+                    email_verified=True
                 )
                 
                 logger.info(f"Google registration successful for new user: {email}")
 
-                # Google-authenticated users have verified emails (verified by Google)
-                # Mark as verified and send welcome email
                 try:
-                    self.user_repository.update_user(user, email_verified=True)
-                    logger.info(f"Marked email as verified for Google user: {email}")
-
-                    # Send welcome email for Google users (they don't need verification)
-                    if not user.welcome_email_sent:
-                        background_task_service.send_email_async(
-                            self.email_service,
-                            'send_welcome_email',
-                            user
-                        )
-                        self.user_repository.update_user(user, welcome_email_sent=True)
-                        logger.debug(f"Welcome email sent for Google user: {email}")
+                    background_task_service.send_email_async(
+                        self.email_service,
+                        'send_welcome_email',
+                        user
+                    )
+                    self.user_repository.update_user(user, welcome_email_sent=True)
                 except Exception as e:
-                    logger.error(f"Failed to update email verification status for Google user: {str(e)}")
-            
+                    logger.error(f"Failed to schedule Google user welcome email: {e}")
+
             # Generate JWT tokens
             access_token = self._create_access_token(user.id)
             refresh_token = self._create_refresh_token(user.id)

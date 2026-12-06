@@ -1,14 +1,14 @@
-<div class="min-h-screen bg-slate-50 dark:bg-[#0F172A]">
+<div class="min-h-screen bg-slate-50 dark:bg-slate-900">
   <!-- Page Header Banner -->
   <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
     <div class="container mx-auto px-6 py-8">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-xs font-bold uppercase tracking-widest text-[#0EA5E9] mb-1">Creator Studio</p>
+          <p class="text-xs font-bold uppercase tracking-widest text-accent-ink mb-1">Creator Studio</p>
           <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Author Your Course</h1>
           <p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Create, structure, and enrich your courses with AI-powered authoring tools</p>
         </div>
-        <span class="hidden sm:flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full bg-[#FBBF24]/15 text-[#F59E0B] border border-[#FBBF24]/30">
+        <span class="hidden sm:flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full bg-brand-amber/15 text-amber-ink border border-brand-amber/30">
           ✦ AI Powered
         </span>
       </div>
@@ -27,12 +27,10 @@
     <!-- Main Creation Card -->
     <div class="max-w-2xl mx-auto mb-12">
       <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700/50 overflow-hidden shadow-lg">
-        <!-- Accent bar -->
-        <div class="h-1 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB]"></div>
         <div class="p-8">
           <!-- Card header -->
           <div class="flex items-center gap-4 mb-8">
-            <div class="w-12 h-12 rounded-xl bg-[#0EA5E9]/10 text-[#0EA5E9] flex items-center justify-center text-xl shrink-0">
+            <div class="w-12 h-12 rounded-xl bg-accent/10 text-accent-ink flex items-center justify-center text-xl shrink-0">
               <fa-icon [icon]="faChalkboardTeacher"></fa-icon>
             </div>
             <div>
@@ -48,7 +46,7 @@
               <textarea
                 id="courseName"
                 rows="4"
-                class="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-slate-900 dark:text-white resize-none focus:ring-2 focus:ring-[#0EA5E9] focus:border-transparent placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm transition"
+                class="w-full bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-slate-900 dark:text-white resize-none focus:ring-2 focus:ring-accent focus:border-transparent placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm transition"
                 placeholder="Describe your course — topic, audience, key learning outcomes…"
                 formControlName="courseName">
               </textarea>
@@ -59,7 +57,7 @@
               <button
                 type="submit"
                 [disabled]="isLoading || courseForm.invalid"
-                class="w-full bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-[#0EA5E9]/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] hover:shadow-xl focus:ring-4 focus:ring-[#0EA5E9]/30 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                class="w-full bg-gradient-to-r from-accent to-accent-strong text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-accent/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] hover:shadow-xl focus:ring-4 focus:ring-accent/30 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
                 [class.opacity-60]="isLoading || courseForm.invalid">
                 @if (isLoading) {
                   <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
@@ -116,7 +114,7 @@
                 <button
                   type="button"
                   (click)="playRecording()"
-                  class="flex items-center gap-2 px-4 py-2.5 bg-[#10B981] hover:bg-[#059669] text-white rounded-xl text-sm font-semibold transition-all">
+                  class="flex items-center gap-2 px-4 py-2.5 bg-brand-emerald-solid hover:bg-brand-emerald-solid-hover text-white rounded-xl text-sm font-semibold transition-all">
                   <fa-icon [icon]="faPlay"></fa-icon>
                   Play
                 </button>
@@ -139,7 +137,7 @@
             }
 
             @if (audioBlob && !isRecording) {
-              <div class="flex items-center gap-2 text-xs font-medium text-[#059669] dark:text-[#10B981]">
+              <div class="flex items-center gap-2 text-xs font-medium text-emerald-ink dark:text-emerald-ink">
                 <fa-icon [icon]="faCheckCircle"></fa-icon>
                 Audio recorded successfully
               </div>
@@ -151,7 +149,7 @@
             <button
               [disabled]="isLoading"
               (click)="generateCourseFromAudio()"
-              class="w-full mt-4 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-[#0EA5E9]/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] hover:shadow-xl focus:ring-4 focus:ring-[#0EA5E9]/30 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100">
+              class="w-full mt-4 bg-gradient-to-r from-accent to-accent-strong text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-accent/20 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] hover:shadow-xl focus:ring-4 focus:ring-accent/30 focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100">
               @if (isLoading) {
                 <div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
                 <span>Processing Audio…</span>
@@ -169,13 +167,13 @@
     <!-- How It Works -->
     <div class="mb-12">
       <div class="text-center mb-8">
-        <p class="text-xs font-bold uppercase tracking-widest text-[#0EA5E9] mb-1">Simple Process</p>
+        <p class="text-xs font-bold uppercase tracking-widest text-accent-ink mb-1">Simple Process</p>
         <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white">How It Works</h3>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6 hover:shadow-lg transition-all duration-300">
           <div class="flex items-center gap-3 mb-3">
-            <div class="w-9 h-9 rounded-xl bg-[#0EA5E9]/10 text-[#0EA5E9] flex items-center justify-center font-extrabold text-sm shrink-0">1</div>
+            <div class="w-9 h-9 rounded-xl bg-accent/10 text-accent-ink flex items-center justify-center font-extrabold text-sm shrink-0">1</div>
             <h5 class="font-bold text-slate-900 dark:text-white">Enter Course Topic</h5>
           </div>
           <p class="text-sm text-slate-500 dark:text-slate-400">Specify your course topic and let our platform help you organize it into a structured outline.</p>
@@ -183,7 +181,7 @@
 
         <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6 hover:shadow-lg transition-all duration-300">
           <div class="flex items-center gap-3 mb-3">
-            <div class="w-9 h-9 rounded-xl bg-[#0EA5E9]/10 text-[#0EA5E9] flex items-center justify-center font-extrabold text-sm shrink-0">2</div>
+            <div class="w-9 h-9 rounded-xl bg-accent/10 text-accent-ink flex items-center justify-center font-extrabold text-sm shrink-0">2</div>
             <h5 class="font-bold text-slate-900 dark:text-white">AI-Assisted Authoring</h5>
           </div>
           <p class="text-sm text-slate-500 dark:text-slate-400">Leverage AI to generate curriculum structure, suggest modules, and draft content for your course.</p>
@@ -191,7 +189,7 @@
 
         <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6 hover:shadow-lg transition-all duration-300">
           <div class="flex items-center gap-3 mb-3">
-            <div class="w-9 h-9 rounded-xl bg-[#0EA5E9]/10 text-[#0EA5E9] flex items-center justify-center font-extrabold text-sm shrink-0">3</div>
+            <div class="w-9 h-9 rounded-xl bg-accent/10 text-accent-ink flex items-center justify-center font-extrabold text-sm shrink-0">3</div>
             <h5 class="font-bold text-slate-900 dark:text-white">Customize & Refine</h5>
           </div>
           <p class="text-sm text-slate-500 dark:text-slate-400">Manually add, edit, or remove subjects and content. Fine-tune your course to match your teaching style.</p>
@@ -202,12 +200,12 @@
     <!-- Key Features -->
     <div class="mb-10">
       <div class="text-center mb-8">
-        <p class="text-xs font-bold uppercase tracking-widest text-[#10B981] mb-1">What You Get</p>
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-ink mb-1">What You Get</p>
         <h3 class="text-2xl font-extrabold text-slate-900 dark:text-white">Key Features</h3>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6 flex gap-4 hover:shadow-lg transition-all duration-300">
-          <div class="w-12 h-12 rounded-xl bg-[#0EA5E9]/10 text-[#0EA5E9] flex items-center justify-center text-xl shrink-0">
+          <div class="w-12 h-12 rounded-xl bg-accent/10 text-accent-ink flex items-center justify-center text-xl shrink-0">
             <fa-icon [icon]="faBrain"></fa-icon>
           </div>
           <div>
@@ -217,7 +215,7 @@
         </div>
 
         <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6 flex gap-4 hover:shadow-lg transition-all duration-300">
-          <div class="w-12 h-12 rounded-xl bg-[#10B981]/10 text-[#10B981] flex items-center justify-center text-xl shrink-0">
+          <div class="w-12 h-12 rounded-xl bg-brand-emerald/10 text-emerald-ink flex items-center justify-center text-xl shrink-0">
             <fa-icon [icon]="faTasks"></fa-icon>
           </div>
           <div>
@@ -227,7 +225,7 @@
         </div>
 
         <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6 flex gap-4 hover:shadow-lg transition-all duration-300">
-          <div class="w-12 h-12 rounded-xl bg-[#FBBF24]/10 text-[#F59E0B] flex items-center justify-center text-xl shrink-0">
+          <div class="w-12 h-12 rounded-xl bg-brand-amber/10 text-amber-ink flex items-center justify-center text-xl shrink-0">
             <fa-icon [icon]="faMobileAlt"></fa-icon>
           </div>
           <div>
@@ -237,7 +235,7 @@
         </div>
 
         <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6 flex gap-4 hover:shadow-lg transition-all duration-300">
-          <div class="w-12 h-12 rounded-xl bg-[#0EA5E9]/10 text-[#0EA5E9] flex items-center justify-center text-xl shrink-0">
+          <div class="w-12 h-12 rounded-xl bg-accent/10 text-accent-ink flex items-center justify-center text-xl shrink-0">
             <fa-icon [icon]="faClock"></fa-icon>
           </div>
           <div>

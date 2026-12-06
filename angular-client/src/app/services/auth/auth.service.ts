@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, throwError, lastValueFrom } from 'rxjs';
-import { tap, catchError } from 'rxjs/operators';
+import { tap, catchError, finalize } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { Router } from '@angular/router';
 import { FirebaseAuthService } from '../firebase-auth.service';
@@ -78,90 +78,24 @@ export class AuthService {
     });
   }
 
-  login(email: string, password: string, rememberMe: boolean = false): Observable<any> {
-    console.log(`Attempting to login with ${email}, remember me: ${rememberMe}`);
-    return this.http.post(`${this.authUrl}/login`, {
-      email,
-      password,
-      remember_me: rememberMe
-    }, { withCredentials: true }).pipe(
-      tap((response: any) => {
-        console.log('Login successful, storing user data', response);
-        // Tokens are in HttpOnly cookies - just store user data
-        this.storeUser(response.user);
-      })
-    );
-  }
-
-  register(userData: any): Observable<any> {
-    return this.http.post(`${this.authUrl}/register`, userData, { withCredentials: true });
-  }
-
-  checkEmailExists(email: string): Observable<any> {
-    return this.http.post(`${this.authUrl}/check-email`, { email }, { withCredentials: true });
-  }
-
-  validateEmail(email: string): Observable<any> {
-    return this.http.post(`${this.authUrl}/validate-email`, { email }, { withCredentials: true });
-  }
-
-  verifyEmail(token: string): Observable<any> {
-    return this.http.post(`${this.authUrl}/verify-email`, { token }, { withCredentials: true });
-  }
-
-  resendVerificationEmail(email: string): Observable<any> {
-    return this.http.post(`${this.authUrl}/resend-verification`, { email }, { withCredentials: true });
-  }
-
-  getVerificationStatus(): Observable<any> {
-    return this.http.get(`${this.authUrl}/verification-status`, { withCredentials: true });
-  }
-
   logout(): void {
-    // Call backend to clear cookies
-    this.http.post(`${this.authUrl}/logout`, {}, { withCredentials: true }).subscribe({
-      next: () => {
-        console.log('Logout successful');
-      },
-      error: (error) => {
-        console.error('Logout error:', error);
-      },
-      complete: () => {
-        // Always clear local data and redirect
+    void this.firebaseAuthService.signOut().catch(error => {
+      console.error('Google sign-out error:', error);
+    });
+
+    this.http.post(`${this.authUrl}/logout`, {}, { withCredentials: true }).pipe(
+      finalize(() => {
         this.clearAuthData();
-        this.router.navigate(['/auth']);
-      }
+        void this.router.navigate(['/auth']);
+      })
+    ).subscribe({
+      error: error => console.error('Logout error:', error)
     });
   }
 
   getCurrentUser(): any {
     const userStr = localStorage.getItem(this.userKey);
     return userStr ? JSON.parse(userStr) : null;
-  }
-
-  // Password reset methods
-  forgotPassword(email: string): Observable<any> {
-    // Get current frontend URL to send in request for proper redirect
-    const frontendUrl = window.location.origin;
-    return this.http.post(`${this.authUrl}/forgot-password`, {
-      email,
-      frontend_url: frontendUrl
-    }, { withCredentials: true });
-  }
-
-  verifyResetToken(token: string): Observable<any> {
-    return this.http.post(`${this.authUrl}/verify-reset-token`, { token }, { withCredentials: true });
-  }
-
-  resetPassword(token: string, password: string): Observable<any> {
-    return this.http.post(`${this.authUrl}/reset-password`, { token, password }, { withCredentials: true });
-  }
-
-  changePassword(currentPassword: string, newPassword: string): Observable<any> {
-    return this.http.post(`${this.authUrl}/change-password`, {
-      current_password: currentPassword,
-      new_password: newPassword
-    }, { withCredentials: true });
   }
 
   updateProfile(profileData: any): Observable<any> {
@@ -208,17 +142,6 @@ export class AuthService {
     } catch (error) {
       console.error('Google sign-in error:', error);
       throw error;
-    }
-  }
-
-  async signOutGoogle(): Promise<void> {
-    try {
-      await this.firebaseAuthService.signOut();
-      this.logout();
-    } catch (error) {
-      console.error('Google sign-out error:', error);
-      // Still logout locally even if Firebase logout fails
-      this.logout();
     }
   }
 

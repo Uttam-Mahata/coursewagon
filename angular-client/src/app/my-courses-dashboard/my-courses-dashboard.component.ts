@@ -12,11 +12,12 @@ import { LearningService } from '../services/learning.service';
 import { ToastService } from '../services/toast.service';
 import { CacheService } from '../services/cache.service';
 import { environment } from '../../environments/environment';
+import { LoadingSpinnerComponent } from '../shared/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-my-courses-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterModule, FontAwesomeModule, FormsModule],
+  imports: [CommonModule, RouterModule, FontAwesomeModule, FormsModule, LoadingSpinnerComponent],
   templateUrl: './my-courses-dashboard.component.html',
   styleUrl: './my-courses-dashboard.component.css'
 })

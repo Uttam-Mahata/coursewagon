@@ -1,0 +1,23 @@
+.site-nav {
+  background: var(--app-surface);
+  border-bottom: 1px solid var(--app-line);
+}
+
+.site-nav button[aria-controls],
+.site-nav button[aria-label] {
+  display: inline-grid;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  place-items: center;
+}
+
+.site-nav .site-nav-current {
+  background: var(--app-accent-wash);
+  color: var(--app-accent-ink);
+  font-weight: 700;
+}
+
+#mobile-navigation {
+  max-block-size: calc(100dvh - 4.5rem);
+  overflow-y: auto;
+}

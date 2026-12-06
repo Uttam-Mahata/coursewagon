@@ -46,7 +46,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
   private handle401Error(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     // Skip refresh for certain endpoints
-    if (request.url.includes('/refresh') || request.url.includes('/login') || request.url.includes('/register')) {
+    if (request.url.includes('/refresh') || request.url.includes('/google-auth')) {
       return throwError(() => new HttpErrorResponse({ status: 401 }));
     }
 

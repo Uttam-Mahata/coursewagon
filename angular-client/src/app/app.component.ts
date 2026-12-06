@@ -1,22 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { UiIconComponent } from './shared/ui-icon/ui-icon.component';
 import { AuthService } from './services/auth/auth.service';
 import { NavigationService } from './services/navigation.service';
 import { ThemeService } from './services/theme.service';
-import {
-  faBars, faTimes, faGraduationCap, faShoppingCart, faBook, faUser,
-  faPowerOff, faSignInAlt, faUserPlus, faUserShield, faChartLine,
-  faBookOpen, faSearch, faMoon, faSun
-} from '@fortawesome/free-solid-svg-icons';
 import { FooterComponent } from './footer/footer.component';
 import { ToastContainerComponent } from './toast-container/toast-container.component';
 
 @Component({
     selector: 'app-root',
     standalone: true,
-    imports: [CommonModule, RouterModule, FontAwesomeModule, FooterComponent, ToastContainerComponent],
+    imports: [CommonModule, RouterModule, UiIconComponent, FooterComponent, ToastContainerComponent],
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.css'],
 
@@ -28,23 +23,6 @@ export class AppComponent implements OnInit {
   isAdmin = false;
   isCreator = false;
   isLearner = false;
-
-  // Assign icons to properties
-  faBars = faBars;
-  faTimes = faTimes;
-  faGraduationCap = faGraduationCap;
-  faShoppingCart = faShoppingCart;
-  faBook = faBook;
-  faBookOpen = faBookOpen;
-  faSearch = faSearch;
-  faUser = faUser;
-  faPowerOff = faPowerOff;
-  faSignInAlt = faSignInAlt;
-  faUserPlus = faUserPlus;
-  faUserShield = faUserShield;
-  faChartLine = faChartLine;
-  faMoon = faMoon;
-  faSun = faSun;
 
   constructor(
     private authService: AuthService,

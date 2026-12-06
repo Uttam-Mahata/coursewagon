@@ -1,4 +1,4 @@
-<div class="flex h-screen overflow-hidden bg-slate-50 dark:bg-[#0F172A]">
+<div class="flex h-screen overflow-hidden bg-slate-50 dark:bg-slate-900">
 
   <!-- ===== LEFT SIDEBAR / COURSE OUTLINE ===== -->
   <div
@@ -17,10 +17,10 @@
         <span class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Course Outline</span>
         <a
           [routerLink]="['/courses', courseId, 'subjects']"
-          class="hidden md:flex items-center gap-1 text-xs text-[#0EA5E9] hover:underline font-medium">
+          class="hidden md:flex items-center gap-1 text-xs text-accent-ink hover:underline font-medium">
           <fa-icon [icon]="faChevronLeft" class="text-[10px]"></fa-icon> Back
         </a>
-        <button class="md:hidden text-slate-400 hover:text-[#0EA5E9] transition-colors" (click)="toggleSidebar()">
+        <button class="md:hidden text-slate-400 hover:text-accent-ink transition-colors" (click)="toggleSidebar()">
           <fa-icon [icon]="faChevronLeft"></fa-icon>
         </button>
       </div>
@@ -32,22 +32,22 @@
 
       <!-- Loading -->
       @if (isLoadingChapters) {
-        <div class="flex justify-center items-center py-10">
-          <div class="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-[#0EA5E9]"></div>
+        <div class="py-4">
+          <app-loading-spinner size="sm" [fullPage]="false"></app-loading-spinner>
         </div>
       }
 
       <!-- Empty chapters -->
       @if (!isLoadingChapters && chapters.length === 0) {
         <div class="p-5 text-center">
-          <div class="w-12 h-12 rounded-xl bg-[#0EA5E9]/10 flex items-center justify-center mx-auto mb-3">
-            <fa-icon [icon]="faBook" class="text-[#0EA5E9]"></fa-icon>
+          <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mx-auto mb-3">
+            <fa-icon [icon]="faBook" class="text-accent-ink"></fa-icon>
           </div>
           <p class="text-slate-500 text-sm mb-3">No chapters yet</p>
           <button
             (click)="generateChapters()"
             [disabled]="isGeneratingChapters"
-            class="w-full bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#2563EB] hover:to-[#0EA5E9] text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-[#0EA5E9]/20">
+            class="w-full bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-accent text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-accent/20">
             @if (isGeneratingChapters) {
               <div class="animate-spin rounded-full h-3 w-3 border-t-2 border-b-2 border-white"></div>
             }
@@ -65,7 +65,7 @@
           <button
             (click)="generateChapters()"
             [disabled]="isGeneratingChapters"
-            class="flex-1 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#2563EB] hover:to-[#0EA5E9] text-white font-bold px-2 py-2 rounded-xl text-xs flex items-center justify-center gap-1 transition-all shadow-md shadow-[#0EA5E9]/20">
+            class="flex-1 bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-accent text-white font-bold px-2 py-2 rounded-xl text-xs flex items-center justify-center gap-1 transition-all shadow-md shadow-accent/20">
             @if (isGeneratingChapters) {
               <div class="animate-spin rounded-full h-3 w-3 border-t-2 border-b-2 border-white"></div>
             }
@@ -76,7 +76,7 @@
           </button>
           <button
             (click)="openNewChapterModal()"
-            class="flex-1 bg-[#10B981] hover:bg-[#059669] text-white font-bold px-2 py-2 rounded-xl text-xs flex items-center justify-center gap-1 transition-all shadow-md shadow-emerald-500/20">
+            class="flex-1 bg-brand-emerald-solid hover:bg-brand-emerald-solid-hover text-white font-bold px-2 py-2 rounded-xl text-xs flex items-center justify-center gap-1 transition-all shadow-md shadow-emerald-500/20">
             <fa-icon [icon]="faPlus"></fa-icon> Add
           </button>
         </div>
@@ -93,7 +93,7 @@
             <span class="text-sm font-semibold text-slate-700 dark:text-slate-200 leading-snug flex-1 min-w-0 truncate pr-2">{{ chapter.name }}</span>
             <div class="flex items-center gap-1 shrink-0">
               <button
-                class="w-6 h-6 rounded-lg hover:bg-[#0EA5E9]/10 text-slate-400 hover:text-[#0EA5E9] flex items-center justify-center transition-all opacity-0 group-hover/ch:opacity-100"
+                class="w-6 h-6 rounded-lg hover:bg-accent/10 text-slate-400 hover:text-accent-ink flex items-center justify-center transition-all opacity-0 group-hover/ch:opacity-100"
                 (click)="openEditChapterModal(chapter, $event)">
                 <fa-icon [icon]="faEdit" class="text-[10px]"></fa-icon>
               </button>
@@ -111,14 +111,14 @@
 
           <!-- Topics under expanded chapter -->
           @if (expandedChapterId === chapter.id) {
-            <div class="border-l-2 border-[#0EA5E9] ml-4 pb-2 bg-slate-50/50 dark:bg-slate-800/20">
+            <div class="border-l-2 border-accent ml-4 pb-2 bg-slate-50/50 dark:bg-slate-800/20">
               <!-- Topic toolbar -->
               <div class="px-3 py-2 flex gap-2">
                 @if (!topics[chapter.id] || topics[chapter.id].length === 0) {
                   <button
                     (click)="generateTopics(chapter.id)"
                     [disabled]="isGeneratingTopics && generatingChapterId === chapter.id"
-                    class="w-full bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#2563EB] hover:to-[#0EA5E9] text-white font-bold px-2 py-1.5 rounded-xl text-xs flex items-center justify-center gap-1 transition-all shadow-sm">
+                    class="w-full bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-accent text-white font-bold px-2 py-1.5 rounded-xl text-xs flex items-center justify-center gap-1 transition-all shadow-sm">
                     @if (isGeneratingTopics && generatingChapterId === chapter.id) {
                       <div class="animate-spin rounded-full h-3 w-3 border-t-2 border-b-2 border-white"></div>
                     }
@@ -132,7 +132,7 @@
                   <button
                     (click)="generateTopics(chapter.id)"
                     [disabled]="isGeneratingTopics && generatingChapterId === chapter.id"
-                    class="flex-1 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#2563EB] hover:to-[#0EA5E9] text-white font-bold px-2 py-1.5 rounded-xl text-xs flex items-center justify-center gap-1 transition-all shadow-sm">
+                    class="flex-1 bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-accent text-white font-bold px-2 py-1.5 rounded-xl text-xs flex items-center justify-center gap-1 transition-all shadow-sm">
                     @if (isGeneratingTopics && generatingChapterId === chapter.id) {
                       <div class="animate-spin rounded-full h-3 w-3 border-t-2 border-b-2 border-white"></div>
                     }
@@ -143,7 +143,7 @@
                   </button>
                   <button
                     (click)="openNewTopicModal()"
-                    class="flex-1 bg-[#10B981] hover:bg-[#059669] text-white font-bold px-2 py-1.5 rounded-xl text-xs flex items-center justify-center gap-1 transition-all shadow-sm">
+                    class="flex-1 bg-brand-emerald-solid hover:bg-brand-emerald-solid-hover text-white font-bold px-2 py-1.5 rounded-xl text-xs flex items-center justify-center gap-1 transition-all shadow-sm">
                     <fa-icon [icon]="faPlus"></fa-icon> Add
                   </button>
                 }
@@ -153,19 +153,19 @@
               @for (topic of topics[chapter.id]; track topic) {
                 <div
                   class="flex items-center justify-between px-3 py-2 cursor-pointer hover:bg-white dark:hover:bg-slate-800 transition-all group/tp rounded-lg mx-1"
-                  [ngClass]="{'bg-[#0EA5E9]/10 border-r-2 border-[#0EA5E9]': selectedTopicId === topic.id}">
+                  [ngClass]="{'bg-accent/10 border-r-2 border-accent': selectedTopicId === topic.id}">
                   <div class="flex items-center gap-2 flex-1 min-w-0" (click)="selectTopic(topic)">
                     <div class="h-1.5 w-1.5 rounded-full shrink-0"
-                      [ngClass]="{'bg-[#10B981]': topic.has_content, 'bg-slate-300 dark:bg-slate-600': !topic.has_content}">
+                      [ngClass]="{'bg-brand-emerald': topic.has_content, 'bg-slate-300 dark:bg-slate-600': !topic.has_content}">
                     </div>
                     <span class="text-xs text-slate-700 dark:text-slate-300 truncate"
-                      [ngClass]="{'text-[#0EA5E9] font-semibold': selectedTopicId === topic.id}">
+                      [ngClass]="{'text-accent-ink font-semibold': selectedTopicId === topic.id}">
                       {{ topic.name }}
                     </span>
                   </div>
                   <div class="flex items-center gap-0.5 shrink-0 opacity-0 group-hover/tp:opacity-100 transition-all">
                     <button
-                      class="w-5 h-5 rounded hover:bg-[#0EA5E9]/10 text-slate-400 hover:text-[#0EA5E9] flex items-center justify-center transition-all"
+                      class="w-5 h-5 rounded hover:bg-accent/10 text-slate-400 hover:text-accent-ink flex items-center justify-center transition-all"
                       (click)="openEditTopicModal(topic, $event)">
                       <fa-icon [icon]="faEdit" class="text-[9px]"></fa-icon>
                     </button>
@@ -185,7 +185,7 @@
   </div>
 
   <!-- ===== MAIN CONTENT AREA ===== -->
-  <div class="flex-1 overflow-y-auto bg-slate-50 dark:bg-[#0F172A] flex flex-col">
+  <div class="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-900 flex flex-col">
 
     <!-- Sticky top bar (mobile + breadcrumb) -->
     <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
@@ -194,7 +194,7 @@
         <!-- Mobile toggle + navigation row -->
         <div class="md:hidden flex items-center justify-between mb-2">
           <button
-            class="flex items-center gap-2 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] text-white px-3 py-2 rounded-xl text-sm font-medium"
+            class="flex items-center gap-2 bg-gradient-to-r from-accent to-accent-strong text-white px-3 py-2 rounded-xl text-sm font-medium"
             (click)="toggleSidebar()">
             <fa-icon [icon]="faList"></fa-icon>
             <span class="truncate max-w-[140px]">{{ expandedChapterId ? getChapterNameById(expandedChapterId) : 'Course Outline' }}</span>
@@ -221,21 +221,21 @@
 
         <!-- Breadcrumb -->
         <nav class="flex items-center gap-1.5 text-sm overflow-x-auto whitespace-nowrap">
-          <a routerLink="/home" class="text-[#0EA5E9] hover:underline font-medium flex items-center gap-1">
+          <a routerLink="/home" class="text-accent-ink hover:underline font-medium flex items-center gap-1">
             <fa-icon [icon]="faHome"></fa-icon>
             <span class="hidden md:inline">Home</span>
           </a>
           <span class="text-slate-400">/</span>
-          <a routerLink="/courses" class="text-[#0EA5E9] hover:underline font-medium flex items-center gap-1">
+          <a routerLink="/courses" class="text-accent-ink hover:underline font-medium flex items-center gap-1">
             <fa-icon [icon]="faBook"></fa-icon>
             <span class="hidden md:inline">Courses</span>
           </a>
           <span class="text-slate-400">/</span>
-          <a [routerLink]="['/courses', courseId, 'subjects']" class="text-[#0EA5E9] hover:underline font-medium">
+          <a [routerLink]="['/courses', courseId, 'subjects']" class="text-accent-ink hover:underline font-medium">
             <span class="truncate max-w-[80px] md:max-w-none inline-block align-bottom">{{ courseName }}</span>
           </a>
           <span class="text-slate-400">/</span>
-          <a [routerLink]="['/courses', courseId, 'subjects']" class="text-[#0EA5E9] hover:underline font-medium">
+          <a [routerLink]="['/courses', courseId, 'subjects']" class="text-accent-ink hover:underline font-medium">
             <span class="truncate max-w-[80px] md:max-w-none inline-block align-bottom">{{ subjectName }}</span>
           </a>
           @if (selectedTopic) {
@@ -270,7 +270,7 @@
       <!-- No topic selected prompt -->
       @if (!selectedTopicId) {
         <div class="flex flex-col items-center justify-center py-20 text-center">
-          <div class="w-20 h-20 rounded-2xl bg-[#0EA5E9]/10 text-[#0EA5E9] flex items-center justify-center text-4xl mb-6">
+          <div class="w-20 h-20 rounded-2xl bg-accent/10 text-accent-ink flex items-center justify-center text-4xl mb-6">
             <fa-icon [icon]="faBook" class="text-4xl"></fa-icon>
           </div>
           <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Select a topic</h3>
@@ -283,10 +283,7 @@
 
       <!-- Loading content -->
       @if (selectedTopicId && isLoadingContent) {
-        <div class="flex flex-col items-center justify-center py-20">
-          <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#0EA5E9] mb-4"></div>
-          <p class="text-slate-500 text-sm">Loading content...</p>
-        </div>
+        <app-loading-spinner size="md" label="Loading content..."></app-loading-spinner>
       }
 
       <!-- Content action buttons -->
@@ -295,7 +292,7 @@
           @if (content) {
             <button
               (click)="openEditContentModal()"
-              class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-[#0EA5E9]/50 hover:text-[#0EA5E9] px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+              class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-accent/50 hover:text-accent-ink px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
               <fa-icon [icon]="faEdit"></fa-icon> Edit Content
             </button>
             <button
@@ -307,7 +304,7 @@
           <button
             (click)="generateContent()"
             [disabled]="isGeneratingContent"
-            class="bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#2563EB] hover:to-[#0EA5E9] text-white font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-[#0EA5E9]/20 flex items-center gap-2 transition-all text-sm">
+            class="bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-accent text-white font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-accent/20 flex items-center gap-2 transition-all text-sm">
             @if (isGeneratingContent) {
               <div class="animate-spin rounded-full h-3.5 w-3.5 border-t-2 border-b-2 border-white"></div>
             }
@@ -322,7 +319,6 @@
       <!-- Markdown Content Card -->
       @if (selectedTopicId && !isLoadingContent && content) {
         <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 mb-6 overflow-hidden">
-          <div class="h-0.5 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB]"></div>
           <div class="p-6 md:p-8">
             <div class="prose prose-slate dark:prose-invert max-w-none w-full markdown-content">
               @if (!processedContent) {
@@ -334,7 +330,7 @@
                   @if (content && content.includes('\\begin{cases}')) {
                     <button
                       (click)="mathRendererService.renderMathJax()"
-                      class="text-xs text-[#0EA5E9] hover:underline mt-3 flex items-center gap-1 opacity-60 hover:opacity-100 transition-all">
+                      class="text-xs text-accent-ink hover:underline mt-3 flex items-center gap-1 opacity-60 hover:opacity-100 transition-all">
                       <fa-icon [icon]="faInfoCircle"></fa-icon>
                       Equations not rendering? Click to refresh.
                     </button>
@@ -348,9 +344,9 @@
 
       <!-- No content yet message -->
       @if (selectedTopicId && !isLoadingContent && !content) {
-        <div class="bg-[#0EA5E9]/5 dark:bg-[#0EA5E9]/10 border border-[#0EA5E9]/20 rounded-2xl p-6 mb-6 flex items-start gap-4">
-          <div class="w-10 h-10 rounded-xl bg-[#0EA5E9]/10 flex items-center justify-center shrink-0">
-            <fa-icon [icon]="faInfoCircle" class="text-[#0EA5E9]"></fa-icon>
+        <div class="bg-accent/5 dark:bg-accent/10 border border-accent/20 rounded-2xl p-6 mb-6 flex items-start gap-4">
+          <div class="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
+            <fa-icon [icon]="faInfoCircle" class="text-accent-ink"></fa-icon>
           </div>
           <div>
             <p class="font-semibold text-slate-800 dark:text-white text-sm">No content available yet</p>
@@ -362,10 +358,9 @@
       <!-- Video Section -->
       @if (selectedTopicId && !isLoadingContent) {
         <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 mb-6 overflow-hidden">
-          <div class="h-0.5 bg-gradient-to-r from-[#10B981] to-[#059669]"></div>
           <div class="p-6">
             <h3 class="text-base font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-              <div class="w-8 h-8 rounded-lg bg-[#10B981]/10 text-[#10B981] flex items-center justify-center">
+              <div class="w-8 h-8 rounded-lg bg-brand-emerald/10 text-emerald-ink flex items-center justify-center">
                 <fa-icon [icon]="faVideo"></fa-icon>
               </div>
               Video Content
@@ -408,7 +403,7 @@
                   class="hidden">
                 <label
                   for="videoFileInput"
-                  class="inline-flex items-center gap-2 bg-[#0EA5E9] hover:bg-[#2563EB] text-white px-5 py-2.5 rounded-xl cursor-pointer transition-all text-sm font-semibold">
+                  class="inline-flex items-center gap-2 bg-accent hover:bg-accent-strong text-white px-5 py-2.5 rounded-xl cursor-pointer transition-all text-sm font-semibold">
                   <fa-icon [icon]="faUpload"></fa-icon> Choose Video File
                 </label>
 
@@ -419,7 +414,7 @@
                     <button
                       (click)="uploadVideo()"
                       [disabled]="isUploadingVideo"
-                      class="mt-3 w-full flex items-center justify-center gap-2 bg-[#10B981] hover:bg-[#059669] text-white px-4 py-2.5 rounded-xl text-sm font-bold transition-all">
+                      class="mt-3 w-full flex items-center justify-center gap-2 bg-brand-emerald-solid hover:bg-brand-emerald-solid-hover text-white px-4 py-2.5 rounded-xl text-sm font-bold transition-all">
                       @if (isUploadingVideo) {
                         <div class="animate-spin rounded-full h-3.5 w-3.5 border-t-2 border-b-2 border-white"></div>
                       }
@@ -444,7 +439,7 @@
           @if (getPreviousTopic()) {
             <button
               (click)="navigateToPreviousTopic()"
-              class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-[#0EA5E9]/40 hover:text-[#0EA5E9] px-5 py-2.5 rounded-xl text-sm font-medium transition-all">
+              class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-accent/40 hover:text-accent-ink px-5 py-2.5 rounded-xl text-sm font-medium transition-all">
               <fa-icon [icon]="faChevronLeft"></fa-icon>
               <span>{{ getPreviousTopic()?.name }}</span>
             </button>
@@ -455,7 +450,7 @@
           @if (getNextTopic()) {
             <button
               (click)="navigateToNextTopic()"
-              class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-[#0EA5E9]/40 hover:text-[#0EA5E9] px-5 py-2.5 rounded-xl text-sm font-medium transition-all ml-auto">
+              class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-accent/40 hover:text-accent-ink px-5 py-2.5 rounded-xl text-sm font-medium transition-all ml-auto">
               <span>{{ getNextTopic()?.name }}</span>
               <fa-icon [icon]="faChevronRight"></fa-icon>
             </button>
@@ -478,13 +473,13 @@
         <label for="chapterName" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Name</label>
         <input
           type="text" id="chapterName" formControlName="name"
-          class="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/50 focus:border-[#0EA5E9] transition-all text-sm"
+          class="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition-all text-sm"
           placeholder="Enter chapter name">
       </div>
       <div class="flex justify-end gap-3">
         <button class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-all text-sm font-medium border border-slate-200 dark:border-slate-700"
           (click)="closeEditChapterModal()">Cancel</button>
-        <button class="px-5 py-2.5 bg-[#0EA5E9] hover:bg-[#2563EB] text-white rounded-xl transition-all text-sm font-bold"
+        <button class="px-5 py-2.5 bg-accent hover:bg-accent-strong text-white rounded-xl transition-all text-sm font-bold"
           (click)="updateChapter()">Save Changes</button>
       </div>
     </div>
@@ -528,13 +523,13 @@
         <label for="topicName" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Name</label>
         <input
           type="text" id="topicName" formControlName="name"
-          class="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/50 focus:border-[#0EA5E9] transition-all text-sm"
+          class="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition-all text-sm"
           placeholder="Enter topic name">
       </div>
       <div class="flex justify-end gap-3">
         <button class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-all text-sm font-medium border border-slate-200 dark:border-slate-700"
           (click)="closeEditTopicModal()">Cancel</button>
-        <button class="px-5 py-2.5 bg-[#0EA5E9] hover:bg-[#2563EB] text-white rounded-xl transition-all text-sm font-bold"
+        <button class="px-5 py-2.5 bg-accent hover:bg-accent-strong text-white rounded-xl transition-all text-sm font-bold"
           (click)="updateTopic()">Save Changes</button>
       </div>
     </div>
@@ -578,13 +573,13 @@
         <label for="content" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 shrink-0">Markdown Content</label>
         <textarea
           id="content" formControlName="content"
-          class="flex-1 min-h-[50vh] px-3.5 py-3 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/50 focus:border-[#0EA5E9] font-mono text-sm resize-none transition-all"
+          class="flex-1 min-h-[50vh] px-3.5 py-3 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent font-mono text-sm resize-none transition-all"
           placeholder="Enter markdown content"></textarea>
       </div>
       <div class="flex justify-end gap-3 shrink-0">
         <button class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-all text-sm font-medium border border-slate-200 dark:border-slate-700"
           (click)="closeEditContentModal()">Cancel</button>
-        <button class="px-5 py-2.5 bg-[#0EA5E9] hover:bg-[#2563EB] text-white rounded-xl transition-all text-sm font-bold"
+        <button class="px-5 py-2.5 bg-accent hover:bg-accent-strong text-white rounded-xl transition-all text-sm font-bold"
           (click)="updateContent()">Save Changes</button>
       </div>
     </div>
@@ -628,13 +623,13 @@
         <label for="newChapterName" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Name</label>
         <input
           type="text" id="newChapterName" formControlName="name"
-          class="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/50 focus:border-[#0EA5E9] transition-all text-sm"
+          class="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition-all text-sm"
           placeholder="Enter chapter name">
       </div>
       <div class="flex justify-end gap-3">
         <button class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-all text-sm font-medium border border-slate-200 dark:border-slate-700"
           (click)="closeNewChapterModal()">Cancel</button>
-        <button class="px-5 py-2.5 bg-[#10B981] hover:bg-[#059669] text-white rounded-xl transition-all flex items-center gap-2 text-sm font-bold"
+        <button class="px-5 py-2.5 bg-brand-emerald-solid hover:bg-brand-emerald-solid-hover text-white rounded-xl transition-all flex items-center gap-2 text-sm font-bold"
           [disabled]="isAddingChapter" (click)="createNewChapter()">
           @if (isAddingChapter) {
             <div class="animate-spin rounded-full h-3.5 w-3.5 border-t-2 border-b-2 border-white"></div>
@@ -656,13 +651,13 @@
         <label for="newTopicName" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Name</label>
         <input
           type="text" id="newTopicName" formControlName="name"
-          class="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/50 focus:border-[#0EA5E9] transition-all text-sm"
+          class="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition-all text-sm"
           placeholder="Enter topic name">
       </div>
       <div class="flex justify-end gap-3">
         <button class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-all text-sm font-medium border border-slate-200 dark:border-slate-700"
           (click)="closeNewTopicModal()">Cancel</button>
-        <button class="px-5 py-2.5 bg-[#10B981] hover:bg-[#059669] text-white rounded-xl transition-all flex items-center gap-2 text-sm font-bold"
+        <button class="px-5 py-2.5 bg-brand-emerald-solid hover:bg-brand-emerald-solid-hover text-white rounded-xl transition-all flex items-center gap-2 text-sm font-bold"
           [disabled]="isAddingTopic" (click)="createNewTopic()">
           @if (isAddingTopic) {
             <div class="animate-spin rounded-full h-3.5 w-3.5 border-t-2 border-b-2 border-white"></div>
@@ -684,13 +679,13 @@
         <label for="newContent" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5 shrink-0">Markdown Content</label>
         <textarea
           id="newContent" formControlName="content"
-          class="flex-1 min-h-[50vh] px-3.5 py-3 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/50 focus:border-[#0EA5E9] font-mono text-sm resize-none transition-all"
+          class="flex-1 min-h-[50vh] px-3.5 py-3 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent font-mono text-sm resize-none transition-all"
           placeholder="Enter markdown content"></textarea>
       </div>
       <div class="flex justify-end gap-3 shrink-0">
         <button class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-all text-sm font-medium border border-slate-200 dark:border-slate-700"
           (click)="closeNewContentModal()">Cancel</button>
-        <button class="px-5 py-2.5 bg-[#10B981] hover:bg-[#059669] text-white rounded-xl transition-all flex items-center gap-2 text-sm font-bold"
+        <button class="px-5 py-2.5 bg-brand-emerald-solid hover:bg-brand-emerald-solid-hover text-white rounded-xl transition-all flex items-center gap-2 text-sm font-bold"
           [disabled]="isAddingContent" (click)="createNewContent()">
           @if (isAddingContent) {
             <div class="animate-spin rounded-full h-3.5 w-3.5 border-t-2 border-b-2 border-white"></div>

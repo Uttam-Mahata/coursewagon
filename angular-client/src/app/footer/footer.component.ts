@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
+import { UiIconComponent } from '../shared/ui-icon/ui-icon.component';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { 
   faFacebook, 
@@ -8,12 +9,6 @@ import {
   faLinkedin, 
   faInstagram 
 } from '@fortawesome/free-brands-svg-icons';
-import { 
-  faMapMarkerAlt, 
-  faEnvelope, 
-  faPhone, 
-  faChevronRight 
-} from '@fortawesome/free-solid-svg-icons';
 import { NavigationService } from '../services/navigation.service';
 
 @Component({
@@ -21,7 +16,7 @@ import { NavigationService } from '../services/navigation.service';
     templateUrl: './footer.component.html',
     styleUrl: './footer.component.css',
     standalone: true,
-    imports: [RouterModule, FontAwesomeModule],
+    imports: [RouterModule, FontAwesomeModule, UiIconComponent],
 })
 export class FooterComponent {
   // Brand icons
@@ -29,12 +24,6 @@ export class FooterComponent {
   faTwitter = faTwitter;
   faLinkedin = faLinkedin;
   faInstagram = faInstagram;
-  
-  // Solid icons
-  faMapMarkerAlt = faMapMarkerAlt;
-  faEnvelope = faEnvelope;
-  faPhone = faPhone;
-  faChevronRight = faChevronRight;
   
   constructor(private navigationService: NavigationService) {}
   

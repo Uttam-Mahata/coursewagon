@@ -16,11 +16,10 @@ logger = logging.getLogger(__name__)
 
 class GeminiLiveHelper:
     def __init__(self, api_key=None):
-        # Always use API key from environment variables
-        self.api_key = os.environ.get('API_KEY')
-        
+        # Use only the explicitly provided key — no platform env fallback
+        self.api_key = api_key
         if not self.api_key:
-            logger.warning("No API_KEY found in environment variables. Gemini Live functionality will not work.")
+            logger.warning("No API key provided to GeminiLiveHelper. Audio transcription will fail.")
         
         self.client = None
         self.model_name = "gemini-2.0-flash"  # Use the correct model for audio processing

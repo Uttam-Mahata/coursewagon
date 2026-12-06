@@ -1,16 +1,24 @@
 from google.adk.agents import LlmAgent
 from agents.schemas import CourseOutput, SubjectListOutput, ChapterListOutput, TopicListOutput
 
+
+def _model(model_name: str, api_key: str = None):
+    """Return a UserKeyGemini instance when a user key is provided, else model name string."""
+    if api_key:
+        from utils.user_gemini_model import UserKeyGemini
+        return UserKeyGemini(model=model_name, api_key=api_key)
+    return model_name
+
 # --- Course Agent ---
 COURSE_INSTRUCTION = """
 You are an expert curriculum designer.
 Your goal is to generate a course name and a comprehensive, educational description based on the user's input.
 """
 
-def get_course_agent(model_name: str = "gemini-2.5-flash-lite"):
+def get_course_agent(model_name: str = "gemini-2.5-flash-lite", api_key: str = None):
     return LlmAgent(
         name="CourseDesigner",
-        model=model_name,
+        model=_model(model_name, api_key),
         instruction=COURSE_INSTRUCTION,
         output_schema=CourseOutput
     )
@@ -26,10 +34,10 @@ Keep subjects practical and relevant.
 Generate a maximum of 5 core subjects.
 """
 
-def get_subject_agent(model_name: str = "gemini-2.5-flash-lite"):
+def get_subject_agent(model_name: str = "gemini-2.5-flash-lite", api_key: str = None):
     return LlmAgent(
         name="SubjectDesigner",
-        model=model_name,
+        model=_model(model_name, api_key),
         instruction=SUBJECT_INSTRUCTION,
         output_schema=SubjectListOutput
     )
@@ -47,10 +55,10 @@ Chapters should:
 5. Provide 8-15 chapters depending on scope.
 """
 
-def get_chapter_agent(model_name: str = "gemini-2.5-flash-lite"):
+def get_chapter_agent(model_name: str = "gemini-2.5-flash-lite", api_key: str = None):
     return LlmAgent(
         name="ChapterDesigner",
-        model=model_name,
+        model=_model(model_name, api_key),
         instruction=CHAPTER_INSTRUCTION,
         output_schema=ChapterListOutput
     )
@@ -68,10 +76,10 @@ Topics should:
 5. Ensure comprehensive coverage of the chapter.
 """
 
-def get_topic_agent(model_name: str = "gemini-2.5-flash-lite"):
+def get_topic_agent(model_name: str = "gemini-2.5-flash-lite", api_key: str = None):
     return LlmAgent(
         name="TopicDesigner",
-        model=model_name,
+        model=_model(model_name, api_key),
         instruction=TOPIC_INSTRUCTION,
         output_schema=TopicListOutput
     )

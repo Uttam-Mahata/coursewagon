@@ -9,7 +9,7 @@ from utils.cache_helper import cache_helper, invalidate_cache
 from sqlalchemy.orm import Session
 import json
 from agents.curriculum_agents import get_chapter_agent
-from utils.async_helper import run_async_in_sync
+from utils.async_helper import run_async_in_sync, run_agent_with_prompt
 
 # Configure logging
 logging.basicConfig(
@@ -24,7 +24,7 @@ class ChapterService:
         self.subject_repo = SubjectRepository(db)
         self.course_repo = CourseRepository(db)
 
-    def generate_chapters(self, course_id, subject_id):
+    def generate_chapters(self, course_id, subject_id, api_key: str = None):
         try:
             logger.info(f"Starting chapter generation for subject_id: {subject_id}, course_id: {course_id}")
             
@@ -44,8 +44,7 @@ class ChapterService:
             
             logger.debug(f"Found course: {course.name}")
             
-            # Use ADK Agent
-            agent = get_chapter_agent()
+            agent = get_chapter_agent(api_key=api_key)
             prompt = f"""
             Course Name: {course.name}
             Course Description: {course.description}
@@ -56,16 +55,7 @@ class ChapterService:
             
             logger.debug("Calling Gemini API via ADK agent")
 
-            # Helper to run async agent synchronously
-            async def run_agent():
-                final_response = None
-                async for event in agent.run_async(prompt):
-                    if event.turn_complete:
-                         if event.content and event.content.parts:
-                             final_response = event.content.parts[0].text
-                return final_response
-
-            response_text = run_async_in_sync(run_agent())
+            response_text = run_agent_with_prompt(agent, prompt)
 
             response_data = json.loads(response_text)
             logger.debug(f"Received response from Gemini via ADK: {response_data}")

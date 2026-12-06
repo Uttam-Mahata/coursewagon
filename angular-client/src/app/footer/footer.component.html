@@ -1,4 +1,4 @@
-<footer class="bg-gray-900 dark:bg-slate-950 text-gray-300 dark:text-gray-400 pt-16 pb-10 border-t border-gray-800 dark:border-slate-800">
+<footer class="dark-surface bg-slate-950 text-gray-300 dark:text-gray-400 pt-16 pb-10 border-t border-gray-800 dark:border-slate-800">
   <div class="container mx-auto px-6">
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
       <!-- About Course Wagon Section -->
@@ -7,13 +7,13 @@
           <svg viewBox="0 0 160 120" class="w-8 h-6 mr-3" aria-hidden="true">
             <defs>
               <linearGradient id="fCGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#0EA5E9"/><stop offset="100%" stop-color="#2563EB"/>
+                <stop offset="0%" stop-color="var(--color-accent-light)"/><stop offset="100%" stop-color="var(--color-accent-strong)"/>
               </linearGradient>
               <linearGradient id="fWGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#10B981"/>
+                <stop offset="0%" stop-color="var(--color-brand-emerald-dark)"/><stop offset="100%" stop-color="var(--color-brand-emerald)"/>
               </linearGradient>
               <linearGradient id="fSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#F59E0B"/>
+                <stop offset="0%" stop-color="var(--color-brand-amber)"/><stop offset="100%" stop-color="var(--color-brand-amber-dark)"/>
               </linearGradient>
             </defs>
             <g transform="translate(10, 0)">
@@ -22,25 +22,25 @@
               <path d="M 120 2 Q 120 18 136 18 Q 120 18 120 34 Q 120 18 104 18 Q 120 18 120 2 Z" fill="url(#fSparkGrad)"/>
             </g>
           </svg>
-          <h3 class="text-2xl font-bold bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] bg-clip-text text-transparent">CourseWagon</h3>
+          <h3 class="text-2xl font-bold text-white">CourseWagon</h3>
         </div>
-        <p class="text-gray-400 dark:text-gray-500 leading-relaxed mb-4 text-base">
+        <p class="text-slate-400 leading-relaxed mb-4 text-base">
           Course Wagon automates course creation with Generative AI, delivering dynamic, interactive learning experiences. Whether you're a student or a professional, our platform caters to your personalized learning journey.
         </p>
         <!-- <div class="flex space-x-4 mt-6">
-          <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 hover:text-[#0EA5E9] transition-colors duration-300">
+          <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 hover:text-accent-ink transition-colors duration-300">
             <fa-icon [icon]="faFacebook" class="text-xl"></fa-icon>
             <span class="sr-only">Facebook</span>
           </a>
-          <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 hover:text-[#0EA5E9] transition-colors duration-300">
+          <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 hover:text-accent-ink transition-colors duration-300">
             <fa-icon [icon]="faTwitter" class="text-xl"></fa-icon>
             <span class="sr-only">Twitter</span>
           </a>
-          <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 hover:text-[#0EA5E9] transition-colors duration-300">
+          <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 hover:text-accent-ink transition-colors duration-300">
             <fa-icon [icon]="faLinkedin" class="text-xl"></fa-icon>
             <span class="sr-only">LinkedIn</span>
           </a>
-          <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 hover:text-[#0EA5E9] transition-colors duration-300">
+          <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 hover:text-accent-ink transition-colors duration-300">
             <fa-icon [icon]="faInstagram" class="text-xl"></fa-icon>
             <span class="sr-only">Instagram</span>
           </a>
@@ -52,23 +52,23 @@
         <h5 class="text-white dark:text-gray-200 font-semibold text-lg mb-5">Explore</h5>
         <ul class="space-y-3">
           <li>
-            <a routerLink="/courses" (click)="scrollToTop()" class="text-gray-400 dark:text-gray-500 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-colors duration-300 flex items-center group">
-              <fa-icon [icon]="faChevronRight" class="text-xs mr-2 text-[#0EA5E9] dark:text-[#0EA5E9] group-hover:translate-x-1 transition-transform"></fa-icon> Courses
+            <a routerLink="/courses" (click)="scrollToTop()" class="text-slate-400 hover:text-accent-ink dark:hover:text-accent-ink transition-colors duration-300 flex items-center group">
+              <app-ui-icon name="chevron-right" class="text-xs mr-2 text-accent-ink dark:text-accent-ink group-hover:translate-x-1 transition-transform" /> Courses
             </a>
           </li>
           <li>
-            <a routerLink="/how-it-works" (click)="scrollToTop()" class="text-gray-400 dark:text-gray-500 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-colors duration-300 flex items-center group">
-              <fa-icon [icon]="faChevronRight" class="text-xs mr-2 text-[#0EA5E9] dark:text-[#0EA5E9] group-hover:translate-x-1 transition-transform"></fa-icon> How It Works
+            <a routerLink="/how-it-works" (click)="scrollToTop()" class="text-slate-400 hover:text-accent-ink dark:hover:text-accent-ink transition-colors duration-300 flex items-center group">
+              <app-ui-icon name="chevron-right" class="text-xs mr-2 text-accent-ink dark:text-accent-ink group-hover:translate-x-1 transition-transform" /> How It Works
             </a>
           </li>
           <!-- <li>
-            <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 hover:text-[#0EA5E9] transition-colors duration-300 flex items-center">
-              <fa-icon [icon]="faChevronRight" class="text-xs mr-2 text-[#0EA5E9]"></fa-icon> Pricing
+            <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 hover:text-accent-ink transition-colors duration-300 flex items-center">
+              <app-ui-icon name="chevron-right" class="text-xs mr-2 text-accent-ink" /> Pricing
             </a>
           </li> -->
           <!-- <li>
-            <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 hover:text-[#0EA5E9] transition-colors duration-300 flex items-center">
-              <fa-icon [icon]="faChevronRight" class="text-xs mr-2 text-[#0EA5E9]"></fa-icon> Blog
+            <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 hover:text-accent-ink transition-colors duration-300 flex items-center">
+              <app-ui-icon name="chevron-right" class="text-xs mr-2 text-accent-ink" /> Blog
             </a>
           </li> -->
         </ul>
@@ -79,23 +79,23 @@
         <h5 class="text-white dark:text-gray-200 font-semibold text-lg mb-5">Resources</h5>
         <ul class="space-y-3">
           <!-- <li>
-            <a routerLink="/create-course" (click)="scrollToTop()" class="text-gray-400 dark:text-gray-500 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-colors duration-300 flex items-center group">
-              <fa-icon [icon]="faChevronRight" class="text-xs mr-2 text-[#0EA5E9] dark:text-[#0EA5E9] group-hover:translate-x-1 transition-transform"></fa-icon> AI Course Generator
+            <a routerLink="/create-course" (click)="scrollToTop()" class="text-slate-400 hover:text-accent-ink dark:hover:text-accent-ink transition-colors duration-300 flex items-center group">
+              <app-ui-icon name="chevron-right" class="text-xs mr-2 text-accent-ink dark:text-accent-ink group-hover:translate-x-1 transition-transform" /> AI Course Generator
             </a>
           </li> -->
           <!-- <li>
-            <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 dark:text-gray-500 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-colors duration-300 flex items-center group">
-              <fa-icon [icon]="faChevronRight" class="text-xs mr-2 text-[#0EA5E9] dark:text-[#0EA5E9] group-hover:translate-x-1 transition-transform"></fa-icon> Developer Resources
+            <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-slate-400 hover:text-accent-ink dark:hover:text-accent-ink transition-colors duration-300 flex items-center group">
+              <app-ui-icon name="chevron-right" class="text-xs mr-2 text-accent-ink dark:text-accent-ink group-hover:translate-x-1 transition-transform" /> Developer Resources
             </a>
           </li>
            <li>
-            <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-gray-400 dark:text-gray-500 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-colors duration-300 flex items-center group">
-              <fa-icon [icon]="faChevronRight" class="text-xs mr-2 text-[#0EA5E9] dark:text-[#0EA5E9] group-hover:translate-x-1 transition-transform"></fa-icon> Community Forum
+            <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-slate-400 hover:text-accent-ink dark:hover:text-accent-ink transition-colors duration-300 flex items-center group">
+              <app-ui-icon name="chevron-right" class="text-xs mr-2 text-accent-ink dark:text-accent-ink group-hover:translate-x-1 transition-transform" /> Community Forum
             </a>
           </li> -->
           <li>
-            <a routerLink="/help-center" (click)="scrollToTop()" class="text-gray-400 dark:text-gray-500 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-colors duration-300 flex items-center group">
-              <fa-icon [icon]="faChevronRight" class="text-xs mr-2 text-[#0EA5E9] dark:text-[#0EA5E9] group-hover:translate-x-1 transition-transform"></fa-icon> Help Center
+            <a routerLink="/help-center" (click)="scrollToTop()" class="text-slate-400 hover:text-accent-ink dark:hover:text-accent-ink transition-colors duration-300 flex items-center group">
+              <app-ui-icon name="chevron-right" class="text-xs mr-2 text-accent-ink dark:text-accent-ink group-hover:translate-x-1 transition-transform" /> Help Center
             </a>
           </li>
         </ul>
@@ -107,11 +107,11 @@
         <ul class="space-y-3">
 
           <li class="flex items-center">
-            <fa-icon [icon]="faEnvelope" class="text-[#0EA5E9] dark:text-[#0EA5E9] mr-3"></fa-icon>
-            <span class="text-gray-400 dark:text-gray-500">coursewagon&#64;gmail.com</span>
+            <app-ui-icon name="mail" class="text-accent-ink dark:text-accent-ink mr-3" />
+            <span class="text-slate-400">coursewagon&#64;gmail.com</span>
           </li>
           <!-- <li class="flex items-center">
-            <fa-icon [icon]="faPhone" class="text-[#0EA5E9] mr-3"></fa-icon>
+            <app-ui-icon name="phone" class="text-accent-ink mr-3" />
             <span class="text-gray-400">+91 9679244057</span>
           </li>
             <span class="text-gray-400"></span>
@@ -123,11 +123,11 @@
     <!-- Bottom Footer -->
     <div class="border-t border-gray-800 dark:border-slate-800 mt-12 pt-8">
       <div class="flex flex-col md:flex-row justify-between items-center">
-        <p class="text-sm text-gray-400 dark:text-gray-500">© 2025 Course Wagon. All rights reserved.</p>
+        <p class="text-sm text-slate-400">© 2025 Course Wagon. All rights reserved.</p>
         <div class="flex space-x-6 mt-4 md:mt-0">
-          <a routerLink="/privacy-policy" (click)="scrollToTop()" class="text-sm text-gray-400 dark:text-gray-500 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-colors duration-300">Privacy Policy</a>
-          <a routerLink="/terms" (click)="scrollToTop()" class="text-sm text-gray-400 dark:text-gray-500 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-colors duration-300">Terms of Service</a>
-          <!-- <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-sm text-gray-400 dark:text-gray-500 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-colors duration-300">Cookie Policy</a> -->
+          <a routerLink="/privacy-policy" (click)="scrollToTop()" class="text-sm text-slate-400 hover:text-accent-ink dark:hover:text-accent-ink transition-colors duration-300">Privacy Policy</a>
+          <a routerLink="/terms" (click)="scrollToTop()" class="text-sm text-slate-400 hover:text-accent-ink dark:hover:text-accent-ink transition-colors duration-300">Terms of Service</a>
+          <!-- <a routerLink="/coming-soon" (click)="scrollToTop()" class="text-sm text-slate-400 hover:text-accent-ink dark:hover:text-accent-ink transition-colors duration-300">Cookie Policy</a> -->
         </div>
       </div>
     </div>

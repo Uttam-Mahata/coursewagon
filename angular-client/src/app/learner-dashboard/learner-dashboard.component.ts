@@ -9,6 +9,7 @@ import {
 import { EnrollmentService, Enrollment } from '../services/enrollment.service';
 import { LearningService } from '../services/learning.service';
 import { ReviewService, CanReviewResponse, CourseReview } from '../services/review.service';
+import { LoadingSpinnerComponent } from '../shared/loading-spinner/loading-spinner.component';
 
 interface EnrollmentWithProgress extends Enrollment {
   progressPercentage?: number;
@@ -22,7 +23,7 @@ interface EnrollmentWithProgress extends Enrollment {
 @Component({
   selector: 'app-learner-dashboard',
   standalone: true,
-  imports: [RouterModule, FontAwesomeModule],
+  imports: [RouterModule, FontAwesomeModule, LoadingSpinnerComponent],
   templateUrl: './learner-dashboard.component.html',
   styleUrl: './learner-dashboard.component.css'
 })

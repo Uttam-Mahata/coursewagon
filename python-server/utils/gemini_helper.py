@@ -82,11 +82,10 @@ def extract_markdown(content):
 
 class GeminiHelper:
     def __init__(self, api_key=None):
-        # Use provided key (user's BYOK key) if available, fall back to platform env key
-        self.api_key = api_key or os.environ.get('API_KEY')
-
+        # Use only the explicitly provided key — no platform env fallback
+        self.api_key = api_key
         if not self.api_key:
-            logger.warning("No API_KEY found. Gemini functionality will not work.")
+            logger.warning("No API key provided to GeminiHelper. Generation will fail.")
         
         # Initialize the client only when needed, with API key
         self._client = None
@@ -155,6 +154,19 @@ class GeminiHelper:
                 return response.text
         except Exception as e:
             logger.error(f"Error in generate_content: {str(e)}", exc_info=True)
+            err_msg = str(e)
+            if "dunning" in err_msg or "PERMISSION_DENIED" in err_msg:
+                from fastapi import HTTPException
+                raise HTTPException(
+                    status_code=403,
+                    detail="Your Gemini API key has a billing or permission issue (Google Cloud dunning lock). Please check your payment method on Google AI Studio or configure a different API key under Profile -> API Key."
+                )
+            elif "API key not found" in err_msg or "API_KEY_INVALID" in err_msg or "API key was provided" in err_msg:
+                from fastapi import HTTPException
+                raise HTTPException(
+                    status_code=400,
+                    detail="Your Gemini API key is invalid or not provided. Please check and update it under Profile -> API Key."
+                )
             raise
         finally:
             # Remove reference to client to help with garbage collection

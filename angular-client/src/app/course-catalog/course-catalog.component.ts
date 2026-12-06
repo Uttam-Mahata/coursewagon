@@ -10,6 +10,7 @@ import {
 import { LearningService } from '../services/learning.service';
 import { EnrollmentService } from '../services/enrollment.service';
 import { StarRatingComponent } from '../shared/star-rating/star-rating.component';
+import { LoadingSpinnerComponent } from '../shared/loading-spinner/loading-spinner.component';
 
 interface CourseWithEnrollment {
   id: number;
@@ -31,7 +32,7 @@ interface CourseWithEnrollment {
 @Component({
   selector: 'app-course-catalog',
   standalone: true,
-  imports: [RouterModule, FormsModule, FontAwesomeModule, StarRatingComponent],
+  imports: [RouterModule, FormsModule, FontAwesomeModule, StarRatingComponent, LoadingSpinnerComponent],
   templateUrl: './course-catalog.component.html',
   styleUrl: './course-catalog.component.css'
 })

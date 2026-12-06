@@ -3,14 +3,14 @@
 
     <!-- Section header -->
     <div class="text-center mb-16">
-      <div class="inline-flex items-center gap-2 bg-[#0EA5E9]/10 dark:bg-[#0EA5E9]/15 border border-[#0EA5E9]/20 text-[#0EA5E9] text-sm font-medium px-4 py-2 rounded-full mb-6">
+      <div class="inline-flex items-center gap-2 bg-accent/10 dark:bg-accent/15 border border-accent/20 text-accent-ink text-sm font-medium px-4 py-2 rounded-full mb-6">
         <span class="relative flex h-2 w-2">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FBBF24] opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2 w-2 bg-[#FBBF24]"></span>
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-amber opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-amber"></span>
         </span>
         Real Stories, Real Impact
       </div>
-      <h2 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#0EA5E9] via-[#2563EB] to-[#10B981] mb-4">
+      <h2 class="text-4xl md:text-5xl font-black mb-4 text-slate-900 dark:text-white">
         What Our Users Say
       </h2>
       <p class="text-slate-500 dark:text-slate-400 text-lg max-w-xl mx-auto">
@@ -21,8 +21,8 @@
     <!-- Loading state -->
     <div *ngIf="isLoading" class="flex justify-center py-16">
       <div class="relative">
-        <div class="animate-spin rounded-full h-14 w-14 border-4 border-slate-200 dark:border-slate-700 border-t-[#0EA5E9]"></div>
-        <div class="absolute inset-0 flex items-center justify-center text-[#0EA5E9] text-sm font-medium"></div>
+        <div class="animate-spin rounded-full h-14 w-14 border-4 border-slate-200 dark:border-slate-700 border-t-accent"></div>
+        <div class="absolute inset-0 flex items-center justify-center text-accent-ink text-sm font-medium"></div>
       </div>
     </div>
 
@@ -47,12 +47,12 @@
            class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6 mb-5 break-inside-avoid hover:shadow-md transition-shadow duration-300">
 
         <!-- Giant quote mark -->
-        <div class="text-5xl text-[#0EA5E9]/20 font-serif leading-none mb-2 select-none">"</div>
+        <div class="text-5xl text-accent-ink/20 font-serif leading-none mb-2 select-none">"</div>
 
         <!-- Stars -->
         <div class="flex gap-0.5 mb-4">
           <ng-container *ngFor="let star of generateRatingStars(testimonial.rating)">
-            <fa-icon [icon]="star.icon" class="text-[#FBBF24] text-base"></fa-icon>
+            <fa-icon [icon]="star.icon" class="text-amber-ink text-base"></fa-icon>
           </ng-container>
         </div>
 
@@ -64,7 +64,7 @@
         <!-- Author row -->
         <div class="flex items-center gap-3">
           <!-- Avatar: initials in gradient circle -->
-          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-accent to-accent-strong flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
             {{ testimonial.author ? testimonial.author.charAt(0).toUpperCase() : 'U' }}
           </div>
           <div>
@@ -83,7 +83,7 @@
       <div *ngIf="isAuthenticated">
         <p class="text-slate-500 dark:text-slate-400 mb-4 text-sm">Enjoying CourseWagon? Share your experience!</p>
         <a routerLink="/write-review"
-           class="inline-flex items-center gap-2 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#0284c7] hover:to-[#1d4ed8] text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-[#0EA5E9]/20 hover:shadow-[#0EA5E9]/30">
+           class="inline-flex items-center gap-2 bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-[#1d4ed8] text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-accent/20 hover:shadow-accent/30">
           Write a Review
         </a>
       </div>
@@ -92,7 +92,7 @@
       <div *ngIf="!isAuthenticated">
         <p class="text-slate-500 dark:text-slate-400 mb-4 text-sm">Would you like to share your experience?</p>
         <a routerLink="/auth"
-           class="inline-flex items-center gap-2 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#0284c7] hover:to-[#1d4ed8] text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-[#0EA5E9]/20 hover:shadow-[#0EA5E9]/30">
+           class="inline-flex items-center gap-2 bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-[#1d4ed8] text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-accent/20 hover:shadow-accent/30">
           Log in to add your testimonial
         </a>
       </div>

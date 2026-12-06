@@ -2,11 +2,12 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { faStar } from '@fortawesome/free-solid-svg-icons';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-admin-testimonials',
   standalone: true,
-  imports: [FontAwesomeModule],
+  imports: [FontAwesomeModule, LoadingSpinnerComponent],
   templateUrl: './admin-testimonials.component.html',
   styleUrls: ['./admin-testimonials.component.css']
 })

@@ -5,7 +5,7 @@ import { FormGroup, FormBuilder, Validators, ReactiveFormsModule, FormsModule } 
 import {
   faEnvelope, faCheckCircle, faTimesCircle,
   faExclamationCircle, faTimes,
-  faEye, faEyeSlash, faLock, faSave, faUser,
+  faSave, faUser,
   faCalendar, faShieldAlt, faEdit, faCamera, faUserTag, faKey, faTrash
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -26,9 +26,6 @@ export class ProfileComponent implements OnInit {
   faTimesCircle = faTimesCircle;
   faExclamationCircle = faExclamationCircle;
   faTimes = faTimes;
-  faEye = faEye;
-  faEyeSlash = faEyeSlash;
-  faLock = faLock;
   faSave = faSave;
   faUser = faUser;
   faCalendar = faCalendar;
@@ -43,18 +40,13 @@ export class ProfileComponent implements OnInit {
   successMessage: string = '';
   errorMessage: string = '';
   isLoading: {[key: string]: boolean} = {
-    passwordChange: false,
     profileUpdate: false
   };
 
   // Forms
-  passwordForm: FormGroup;
   profileForm: FormGroup;
 
   // UI State
-  showCurrentPassword = false;
-  showNewPassword = false;
-  showConfirmPassword = false;
   isEditingProfile = false;
 
   // API Key state
@@ -67,13 +59,6 @@ export class ProfileComponent implements OnInit {
     private router: Router,
     private fb: FormBuilder
   ) {
-    // Initialize password change form
-    this.passwordForm = this.fb.group({
-      currentPassword: ['', [Validators.required]],
-      newPassword: ['', [Validators.required, Validators.minLength(8)]],
-      confirmPassword: ['', [Validators.required]]
-    }, { validator: this.passwordMatchValidator });
-
     // Initialize profile edit form
     this.profileForm = this.fb.group({
       first_name: ['', [Validators.required]],
@@ -115,56 +100,9 @@ export class ProfileComponent implements OnInit {
     }
   }
 
-  // Password change functions
-  togglePasswordVisibility(field: string): void {
-    if (field === 'current') {
-      this.showCurrentPassword = !this.showCurrentPassword;
-    } else if (field === 'new') {
-      this.showNewPassword = !this.showNewPassword;
-    } else if (field === 'confirm') {
-      this.showConfirmPassword = !this.showConfirmPassword;
-    }
-  }
-
-  changePassword(): void {
-    if (this.passwordForm.invalid) {
-      return;
-    }
-
-    this.isLoading['passwordChange'] = true;
-    this.clearMessages();
-
-    const currentPassword = this.passwordForm.get('currentPassword')?.value;
-    const newPassword = this.passwordForm.get('newPassword')?.value;
-
-    this.authService.changePassword(currentPassword, newPassword)
-      .subscribe({
-        next: (response) => {
-          this.successMessage = response.message || 'Password changed successfully';
-          this.isLoading['passwordChange'] = false;
-          this.passwordForm.reset();
-        },
-        error: (err) => {
-          this.errorMessage = err.error?.error || 'Failed to change password';
-          this.isLoading['passwordChange'] = false;
-        }
-      });
-  }
-
   clearMessages(): void {
     this.successMessage = '';
     this.errorMessage = '';
-  }
-
-  passwordMatchValidator(g: FormGroup) {
-    const newPassword = g.get('newPassword')?.value;
-    const confirmPassword = g.get('confirmPassword')?.value;
-
-    if (newPassword === confirmPassword) {
-      return null;
-    }
-
-    return { mismatch: true };
   }
 
   // Profile editing functions

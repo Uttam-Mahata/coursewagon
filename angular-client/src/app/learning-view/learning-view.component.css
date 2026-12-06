@@ -94,7 +94,7 @@
 }
 
 :host-context(.dark) .prose pre {
-  background-color: #0f172a;
+  background-color: var(--color-slate-900);
   color: #f1f5f9;
 }
 
@@ -144,7 +144,7 @@
 }
 
 .prose a:hover {
-  color: #2563eb;
+  color: var(--app-accent-ink);
 }
 
 :host-context(.dark) .prose a:hover {
@@ -270,7 +270,7 @@
 }
 
 :host-context(.dark) .mathjax-block {
-  background-color: #1e293b;
+  background-color: var(--color-slate-800);
   border-left-color: #60a5fa;
   color: #f1f5f9;
 }
@@ -308,7 +308,7 @@ mjx-container[jax="CHTML"][display="true"] {
 }
 
 :host-context(.dark) .markdown-content .katex-display {
-  background-color: #1e293b;
+  background-color: var(--color-slate-800);
   border-left-color: #34d399;
   color: #f1f5f9;
 }
@@ -338,7 +338,7 @@ mjx-container[jax="CHTML"][display="true"] {
 }
 
 :host-context(.dark) .chart-container {
-  background-color: #1e293b;
+  background-color: var(--color-slate-800);
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px 0 rgba(0, 0, 0, 0.2);
 }
 

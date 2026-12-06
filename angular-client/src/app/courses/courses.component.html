@@ -1,14 +1,14 @@
-<div class="min-h-screen bg-slate-50 dark:bg-[#0F172A]">
+<div class="min-h-screen bg-slate-50 dark:bg-slate-900">
   <!-- Page Header Banner -->
   <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
     <div class="container mx-auto px-6 py-8">
       <div class="flex items-center justify-between">
         <div>
-          <p class="text-xs font-bold uppercase tracking-widest text-[#0EA5E9] mb-1">Creator Studio</p>
+          <p class="text-xs font-bold uppercase tracking-widest text-accent-ink mb-1">Creator Studio</p>
           <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">My Courses</h1>
         </div>
         <button
-          class="bg-[#0EA5E9] hover:bg-[#2563EB] text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-[#0EA5E9]/20 flex items-center gap-2 transition-all hover:scale-[1.02]"
+          class="bg-accent hover:bg-accent-strong text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-accent/20 flex items-center gap-2 transition-all hover:scale-[1.02]"
           (click)="navigateToCourseCreation()"
           title="Add New Course">
           <fa-icon [icon]="faPlus"></fa-icon>
@@ -50,13 +50,13 @@
     <!-- Empty State -->
     @if (!isLoading && courses.length === 0) {
       <div class="text-center py-20 bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50">
-        <div class="w-20 h-20 rounded-2xl bg-[#0EA5E9]/10 text-[#0EA5E9] flex items-center justify-center text-3xl mx-auto mb-5">
+        <div class="w-20 h-20 rounded-2xl bg-accent/10 text-accent-ink flex items-center justify-center text-3xl mx-auto mb-5">
           <fa-icon [icon]="faBook"></fa-icon>
         </div>
         <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-3">No courses yet</h2>
         <p class="text-slate-500 dark:text-slate-400 mb-8 max-w-sm mx-auto text-sm">Create your first course to start your AI-powered teaching journey</p>
         <button
-          class="bg-[#0EA5E9] hover:bg-[#2563EB] text-white font-bold px-8 py-3 rounded-xl shadow-lg shadow-[#0EA5E9]/20 inline-flex items-center gap-2 transition-all hover:scale-[1.02]"
+          class="bg-accent hover:bg-accent-strong text-white font-bold px-8 py-3 rounded-xl shadow-lg shadow-accent/20 inline-flex items-center gap-2 transition-all hover:scale-[1.02]"
           (click)="navigateToCourseCreation()">
           <fa-icon [icon]="faMagic"></fa-icon>
           Create Your First Course
@@ -69,10 +69,8 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @for (course of courses; track course; let i = $index) {
           <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col">
-            <!-- Accent bar -->
-            <div class="h-1 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB]"></div>
             <!-- Image area -->
-            <div class="h-44 bg-gradient-to-br from-[#0EA5E9]/10 to-[#2563EB]/20 dark:from-slate-700 dark:to-slate-800 relative overflow-hidden">
+            <div class="h-44 bg-gradient-to-br from-accent/10 to-accent-strong/20 dark:from-slate-700 dark:to-slate-800 relative overflow-hidden">
               @if (course.image_url) {
                 <img
                   [src]="course.image_url"
@@ -83,22 +81,22 @@
               }
               @if (!course.image_url) {
                 <div class="w-full h-full flex items-center justify-center">
-                  <fa-icon [icon]="faBook" class="text-[#0EA5E9]/30 dark:text-slate-600 text-5xl"></fa-icon>
+                  <fa-icon [icon]="faBook" class="text-accent-ink/30 dark:text-slate-600 text-5xl"></fa-icon>
                 </div>
               }
               <!-- AI badge -->
-              <span class="absolute top-3 right-3 text-[10px] bg-[#FBBF24] text-slate-900 font-bold px-2.5 py-1 rounded-full">✦ AI</span>
+              <span class="absolute top-3 right-3 text-[10px] bg-brand-amber text-slate-900 font-bold px-2.5 py-1 rounded-full">✦ AI</span>
             </div>
             <!-- Content -->
             <div class="p-5 flex flex-col flex-1">
-              <h3 class="font-bold text-slate-900 dark:text-white text-lg mb-1 line-clamp-2 group-hover:text-[#0EA5E9] transition-colors duration-200">{{ course.name }}</h3>
+              <h3 class="font-bold text-slate-900 dark:text-white text-lg mb-1 line-clamp-2 group-hover:text-accent-ink transition-colors duration-200">{{ course.name }}</h3>
               <p class="text-slate-500 dark:text-slate-400 text-xs line-clamp-2 mb-3">{{ course.description || 'No description available.' }}</p>
               <!-- Action Buttons -->
               <div class="mt-auto">
                 <!-- Edit / Delete row -->
                 <div class="flex items-center gap-2 mb-3">
                   <button
-                    class="flex items-center gap-1.5 text-xs font-semibold text-[#0EA5E9] hover:text-[#2563EB] px-3 py-1.5 rounded-lg hover:bg-[#0EA5E9]/10 transition-all"
+                    class="flex items-center gap-1.5 text-xs font-semibold text-accent-ink hover:text-accent-ink px-3 py-1.5 rounded-lg hover:bg-accent/10 transition-all"
                     (click)="openEditModal(course)">
                     <fa-icon [icon]="faEdit"></fa-icon> Edit
                   </button>
@@ -113,10 +111,10 @@
                   <div class="flex gap-2">
                     <button
                       [disabled]="course.isGenerating"
-                      class="flex-1 border border-[#0EA5E9] text-[#0EA5E9] hover:bg-[#0EA5E9]/10 text-sm font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      class="flex-1 border border-accent text-accent-ink hover:bg-accent/10 text-sm font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                       (click)="generateSubjects(course.id)">
                       @if (course.isGenerating) {
-                        <div class="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-[#0EA5E9]"></div>
+                        <div class="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-accent"></div>
                       }
                       @if (!course.isGenerating) {
                         <fa-icon [icon]="faMagic"></fa-icon>
@@ -124,7 +122,7 @@
                       {{ course.isGenerating ? 'Regenerating…' : 'Regenerate' }}
                     </button>
                     <button
-                      class="flex-1 bg-[#0EA5E9] hover:bg-[#2563EB] text-white text-sm font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm shadow-[#0EA5E9]/20 transition-all hover:shadow-md"
+                      class="flex-1 bg-accent hover:bg-accent-strong text-white text-sm font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm shadow-accent/20 transition-all hover:shadow-md"
                       (click)="viewSubjects(course.id)">
                       <fa-icon [icon]="faEye"></fa-icon> View
                     </button>
@@ -132,7 +130,7 @@
                 } @else {
                   <button
                     [disabled]="course.isGenerating"
-                    class="w-full bg-[#0EA5E9] hover:bg-[#2563EB] disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:cursor-not-allowed text-white disabled:text-slate-500 text-sm font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm shadow-[#0EA5E9]/20 transition-all hover:shadow-md"
+                    class="w-full bg-accent hover:bg-accent-strong disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:cursor-not-allowed text-white disabled:text-slate-500 text-sm font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-sm shadow-accent/20 transition-all hover:shadow-md"
                     (click)="generateSubjects(course.id)">
                     @if (course.isGenerating) {
                       <div class="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white"></div>
@@ -164,7 +162,7 @@
             type="text"
             id="editCourseName"
             formControlName="name"
-            class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-[#0EA5E9] focus:border-transparent transition placeholder:text-slate-400"
+            class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-accent focus:border-transparent transition placeholder:text-slate-400"
             placeholder="Enter course name">
         </div>
         <div class="mb-6">
@@ -173,7 +171,7 @@
             id="editCourseDescription"
             formControlName="description"
             rows="3"
-            class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-slate-900 dark:text-white text-sm resize-none focus:ring-2 focus:ring-[#0EA5E9] focus:border-transparent transition placeholder:text-slate-400"
+            class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-slate-900 dark:text-white text-sm resize-none focus:ring-2 focus:ring-accent focus:border-transparent transition placeholder:text-slate-400"
             placeholder="Enter course description">
           </textarea>
         </div>
@@ -186,7 +184,7 @@
           </button>
           <button
             type="button"
-            class="px-5 py-2.5 bg-[#0EA5E9] hover:bg-[#2563EB] text-white rounded-xl text-sm font-semibold shadow-sm shadow-[#0EA5E9]/20 transition-all hover:shadow-md"
+            class="px-5 py-2.5 bg-accent hover:bg-accent-strong text-white rounded-xl text-sm font-semibold shadow-sm shadow-accent/20 transition-all hover:shadow-md"
             (click)="updateCourse()">
             Save Changes
           </button>

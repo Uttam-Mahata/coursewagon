@@ -23,7 +23,7 @@ class ContentService:
         self.subject_repo = SubjectRepository(db)
         self.course_repo = CourseRepository(db)
 
-    def generate_content(self, course_id, subject_id, chapter_id, topic_id):
+    def generate_content(self, course_id, subject_id, chapter_id, topic_id, api_key: str = None):
         topic = self.topic_repo.get_topic_by_id(topic_id)
         if not topic:
             raise Exception("Topic Not Found")
@@ -55,7 +55,7 @@ class ContentService:
             "topic_id": topic_id
         }
 
-        generated_text = adk_service.generate_content(context_data)
+        generated_text = adk_service.generate_content(context_data, api_key=api_key)
 
         content = Content(topic_id=topic_id, content=generated_text)
         content.content = extract_markdown(content.content)

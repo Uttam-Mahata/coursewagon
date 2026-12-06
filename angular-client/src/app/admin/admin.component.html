@@ -1,11 +1,11 @@
 <div class="flex min-h-screen bg-slate-50 dark:bg-slate-900">
 
   <!-- Left Sidebar -->
-  <aside class="w-60 bg-[#0F172A] min-h-screen flex flex-col border-r border-slate-800 shrink-0">
+  <aside class="dark-surface w-60 bg-slate-900 min-h-screen flex flex-col border-r border-slate-800 shrink-0">
     <!-- Brand -->
     <div class="px-5 py-6 border-b border-slate-800">
       <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] flex items-center justify-center">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-accent-strong flex items-center justify-center">
           <fa-icon [icon]="faChartLine" class="text-white text-xs"></fa-icon>
         </div>
         <span class="text-white font-bold text-base tracking-tight">CourseWagon</span>
@@ -17,10 +17,10 @@
     <nav class="flex-1 px-3 py-4 space-y-1">
       <button
         class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left"
-        [class.bg-[#0EA5E9]/10]="activeTab === 'dashboard'"
-        [class.text-[#0EA5E9]]="activeTab === 'dashboard'"
+        [class.bg-accent/10]="activeTab === 'dashboard'"
+        [class.text-accent-ink]="activeTab === 'dashboard'"
         [class.border]="activeTab === 'dashboard'"
-        [class.border-[#0EA5E9]/20]="activeTab === 'dashboard'"
+        [class.border-accent/20]="activeTab === 'dashboard'"
         [class.text-slate-400]="activeTab !== 'dashboard'"
         [class.hover:text-white]="activeTab !== 'dashboard'"
         [class.hover:bg-slate-800]="activeTab !== 'dashboard'"
@@ -31,10 +31,10 @@
 
       <button
         class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left"
-        [class.bg-[#0EA5E9]/10]="activeTab === 'users'"
-        [class.text-[#0EA5E9]]="activeTab === 'users'"
+        [class.bg-accent/10]="activeTab === 'users'"
+        [class.text-accent-ink]="activeTab === 'users'"
         [class.border]="activeTab === 'users'"
-        [class.border-[#0EA5E9]/20]="activeTab === 'users'"
+        [class.border-accent/20]="activeTab === 'users'"
         [class.text-slate-400]="activeTab !== 'users'"
         [class.hover:text-white]="activeTab !== 'users'"
         [class.hover:bg-slate-800]="activeTab !== 'users'"
@@ -45,10 +45,10 @@
 
       <button
         class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left"
-        [class.bg-[#0EA5E9]/10]="activeTab === 'testimonials'"
-        [class.text-[#0EA5E9]]="activeTab === 'testimonials'"
+        [class.bg-accent/10]="activeTab === 'testimonials'"
+        [class.text-accent-ink]="activeTab === 'testimonials'"
         [class.border]="activeTab === 'testimonials'"
-        [class.border-[#0EA5E9]/20]="activeTab === 'testimonials'"
+        [class.border-accent/20]="activeTab === 'testimonials'"
         [class.text-slate-400]="activeTab !== 'testimonials'"
         [class.hover:text-white]="activeTab !== 'testimonials'"
         [class.hover:bg-slate-800]="activeTab !== 'testimonials'"

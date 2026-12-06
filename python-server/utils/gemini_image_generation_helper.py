@@ -14,11 +14,10 @@ logger = logging.getLogger(__name__)
 
 class GeminiImageGenerator:
     def __init__(self, api_key=None):
-        # Use provided key (user's BYOK key) if available, fall back to platform env key
-        self.api_key = api_key or os.environ.get('GEMINI_IMAGE_GENERATION_API_KEY') or os.environ.get('API_KEY')
-
+        # Use only the explicitly provided key — no platform env fallback
+        self.api_key = api_key
         if not self.api_key:
-            logger.warning("No API_KEY found. Image generation functionality will not work.")
+            logger.warning("No API key provided to GeminiImageGenerator. Generation will fail.")
             
         self.model_name = "gemini-2.5-flash-image"
         self._client = None

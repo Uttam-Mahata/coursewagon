@@ -15,11 +15,8 @@ import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.componen
 import { ComingSoonComponent } from './coming-soon/coming-soon.component';
 import { WriteReviewComponent } from './write-review/write-review.component';
 import { AdminComponent } from './admin/admin.component';
-import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
-import { ResetPasswordComponent } from './reset-password/reset-password.component';
 import { HowItWorksComponent } from './how-it-works/how-it-works.component';
 import { HelpCenterComponent } from './help-center/help-center.component';
-import { EmailVerificationComponent } from './email-verification/email-verification.component';
 import { MyCoursesDashboardComponent } from './my-courses-dashboard/my-courses-dashboard.component';
 import { LearnerDashboardComponent } from './learner-dashboard/learner-dashboard.component';
 import { CourseCatalogComponent } from './course-catalog/course-catalog.component';
@@ -32,9 +29,9 @@ import { enrollmentGuard } from './guards/enrollment.guard';
 export const routes: Routes = [
   { path: 'home', component: HomeComponent },
   { path: 'auth', component: AuthComponent, canActivate: [NonAuthGuard] },
-  { path: 'forgot-password', component: ForgotPasswordComponent },
-  { path: 'reset-password', component: ResetPasswordComponent },
-  { path: 'verify-email', component: EmailVerificationComponent },
+  { path: 'forgot-password', redirectTo: 'auth', pathMatch: 'full' },
+  { path: 'reset-password', redirectTo: 'auth', pathMatch: 'full' },
+  { path: 'verify-email', redirectTo: 'auth', pathMatch: 'full' },
   { path: 'profile', component: ProfileComponent, canActivate: [AuthGuard] },
 
   // Creator Routes (protected by creatorGuard)

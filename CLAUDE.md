@@ -153,8 +153,8 @@ npm run watch
 
 ### Authentication Flow
 
-1. User authenticates via Firebase Auth on frontend
-2. Frontend sends Firebase ID token to backend `/api/auth/verify-token`
+1. User signs in with Google through Firebase Auth
+2. Frontend sends Firebase ID token to backend `/api/auth/google-auth`
 3. Backend verifies token with Firebase Admin SDK, creates/updates user in MySQL
 4. Backend returns JWT access/refresh tokens stored in HttpOnly cookies
 5. Frontend includes cookies automatically in subsequent requests

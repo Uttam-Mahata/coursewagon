@@ -1,8 +1,6 @@
 <!-- Loading Indicator -->
 @if (loading) {
-  <div class="flex justify-center items-center py-24">
-    <div class="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#0EA5E9]"></div>
-  </div>
+  <app-loading-spinner size="sm"></app-loading-spinner>
 }
 
 <!-- Error Message -->
@@ -64,7 +62,7 @@
               <!-- User -->
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex items-center gap-3">
-                  <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] flex items-center justify-center text-white text-xs font-bold shrink-0">
+                  <div class="w-8 h-8 rounded-full bg-gradient-to-br from-accent to-accent-strong flex items-center justify-center text-white text-xs font-bold shrink-0">
                     {{user.first_name?.charAt(0) || ''}}{{user.last_name?.charAt(0) || ''}}
                   </div>
                   <span class="text-sm font-medium text-slate-900 dark:text-white">{{user.first_name}} {{user.last_name}}</span>
@@ -82,8 +80,8 @@
               <td class="px-6 py-4 whitespace-nowrap">
                 <span
                   class="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full"
-                  [class.text-[#059669]]="user.is_active"
-                  [class.bg-[#10B981]/10]="user.is_active"
+                  [class.text-emerald-ink]="user.is_active"
+                  [class.bg-brand-emerald/10]="user.is_active"
                   [class.text-red-600]="!user.is_active"
                   [class.bg-red-50]="!user.is_active"
                   [class.dark:text-red-400]="!user.is_active"
@@ -95,8 +93,8 @@
               <td class="px-6 py-4 whitespace-nowrap">
                 <span
                   class="inline-flex items-center px-2.5 py-0.5 text-xs font-semibold rounded-full"
-                  [class.text-[#0EA5E9]]="user.is_admin"
-                  [class.bg-[#0EA5E9]/10]="user.is_admin"
+                  [class.text-accent-ink]="user.is_admin"
+                  [class.bg-accent/10]="user.is_admin"
                   [class.text-slate-600]="!user.is_admin"
                   [class.dark:text-slate-400]="!user.is_admin"
                   [class.bg-slate-100]="!user.is_admin"
@@ -114,17 +112,17 @@
                     [class.hover:bg-red-50]="user.is_active"
                     [class.dark:border-red-800/40]="user.is_active"
                     [class.dark:hover:bg-red-900/20]="user.is_active"
-                    [class.border-[#10B981]/30]="!user.is_active"
-                    [class.text-[#059669]]="!user.is_active"
-                    [class.hover:bg-[#10B981]/10]="!user.is_active"
+                    [class.border-brand-emerald/30]="!user.is_active"
+                    [class.text-emerald-ink]="!user.is_active"
+                    [class.hover:bg-brand-emerald/10]="!user.is_active"
                     (click)="onToggleUserStatus(user.id, !user.is_active)">
                     {{user.is_active ? 'Disable' : 'Enable'}}
                   </button>
                   <button
                     class="text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors"
-                    [class.border-[#0EA5E9]/30]="!user.is_admin"
-                    [class.text-[#0EA5E9]]="!user.is_admin"
-                    [class.hover:bg-[#0EA5E9]/10]="!user.is_admin"
+                    [class.border-accent/30]="!user.is_admin"
+                    [class.text-accent-ink]="!user.is_admin"
+                    [class.hover:bg-accent/10]="!user.is_admin"
                     [class.border-slate-200]="user.is_admin"
                     [class.dark:border-slate-700]="user.is_admin"
                     [class.text-slate-500]="user.is_admin"

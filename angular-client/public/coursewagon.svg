@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+  <defs>
+    <linearGradient id="hCGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cd83b4"/>
+      <stop offset="100%" stop-color="#562745"/>
+    </linearGradient>
+    <linearGradient id="hWGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="hSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(10, 0)">
+    <path d="M 94.5 31.1 A 45 45 0 1 0 94.5 88.9" fill="none" stroke="url(#hCGrad)" stroke-width="14" stroke-linecap="round"/>
+    <path d="M 20 60 L 45 90 L 70 55 L 95 85 L 120 45" fill="none" stroke="url(#hWGrad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 120 2 Q 120 18 136 18 Q 120 18 120 34 Q 120 18 104 18 Q 120 18 120 2 Z" fill="url(#hSparkGrad)"/>
+  </g>
+</svg>

@@ -50,26 +50,33 @@ If there are major missing parts (like missing assignments or diagrams where nee
 Your output should be the final polished Markdown content.
 """
 
-def get_content_pipeline(model_name: str = "gemini-2.5-flash-lite"):
+def get_content_pipeline(model_name: str = "gemini-2.5-flash-lite", api_key: str = None):
     """
     Creates and returns a SequentialAgent pipeline for content generation.
+    When api_key is provided, each sub-agent uses a UserKeyGemini model instance
+    so the user's key is used for all generation calls.
     """
+    if api_key:
+        from utils.user_gemini_model import UserKeyGemini
+        model = UserKeyGemini(model=model_name, api_key=api_key)
+    else:
+        model = model_name
 
     outliner = LlmAgent(
         name="Outliner",
-        model=model_name,
+        model=model,
         instruction=OUTLINER_INSTRUCTION
     )
 
     writer = LlmAgent(
         name="Writer",
-        model=model_name,
+        model=model,
         instruction=WRITER_INSTRUCTION
     )
 
     reviewer = LlmAgent(
         name="Reviewer",
-        model=model_name,
+        model=model,
         instruction=REVIEWER_INSTRUCTION
     )
 

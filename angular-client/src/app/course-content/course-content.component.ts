@@ -19,11 +19,12 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { MarkdownModule } from 'ngx-markdown';
+import { LoadingSpinnerComponent } from '../shared/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-course-content',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, FontAwesomeModule, MarkdownModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, FontAwesomeModule, MarkdownModule, LoadingSpinnerComponent],
   templateUrl: './course-content.component.html',
   styleUrls: ['./course-content.component.css'],
 })

@@ -26,13 +26,14 @@ class UserRepository:
             except Exception as e:
                 logger.error(f"Error closing session: {e}")
     
-    def create_user(self, email, password, first_name=None, last_name=None):
+    def create_user(self, email, password, first_name=None, last_name=None, *, email_verified=False):
         session = self._get_session()
         try:
             user = User(
                 email=email,
                 first_name=first_name,
-                last_name=last_name
+                last_name=last_name,
+                email_verified=email_verified
             )
             user.set_password(password)
             session.add(user)

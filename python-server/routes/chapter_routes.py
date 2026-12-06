@@ -8,6 +8,7 @@ from services.auth_service import AuthService
 from extensions import get_db
 from sqlalchemy.orm import Session
 from utils.rate_limiter import limiter, get_content_rate_limit, get_public_rate_limit
+from utils.byok_helper import get_required_api_key
 
 # Create FastAPI router instead of Flask Blueprint
 chapter_router = APIRouter(prefix="/courses", tags=["chapters"])
@@ -37,17 +38,19 @@ async def generate_chapters(
     course_id: int,
     subject_id: int,
     current_user_id: int = Depends(get_current_user_id),
+    api_key: str = Depends(get_required_api_key),
     chapter_service: ChapterService = Depends(get_chapter_service),
     course_service: CourseService = Depends(get_course_service)
 ):
     try:
-        # Verify course ownership
         course = course_service.get_course_by_id(course_id)
         if not course or course.get('user_id') != current_user_id:
             raise HTTPException(status_code=403, detail="Course not found or you don't have permission")
-            
-        result = chapter_service.generate_chapters(course_id, subject_id)
+
+        result = chapter_service.generate_chapters(course_id, subject_id, api_key=api_key)
         return result
+    except HTTPException as he:
+        raise he
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

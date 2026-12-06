@@ -1,29 +1,10 @@
-<nav class="bg-white dark:bg-slate-900 sticky top-0 z-50 shadow-lg dark:shadow-slate-900/30 backdrop-blur-sm bg-opacity-95 dark:bg-opacity-95 border-b border-gray-200 dark:border-slate-800">
+<nav class="site-nav sticky top-0 z-50" aria-label="Main navigation">
   <div class="max-w-7xl mx-auto px-4">
     <div class="flex justify-between items-center h-16">
       <!-- Logo and Brand -->
       <a class="flex items-center gap-3 group" routerLink="/home" (click)="scrollToTop()">
-        <svg viewBox="0 0 160 120" class="w-10 h-8 transition-transform group-hover:scale-105" aria-hidden="true">
-          <defs>
-            <linearGradient id="hCGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#0EA5E9"/>
-              <stop offset="100%" stop-color="#2563EB"/>
-            </linearGradient>
-            <linearGradient id="hWGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#059669"/>
-              <stop offset="100%" stop-color="#10B981"/>
-            </linearGradient>
-            <linearGradient id="hSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#FBBF24"/>
-              <stop offset="100%" stop-color="#F59E0B"/>
-            </linearGradient>
-          </defs>
-          <g transform="translate(10, 0)">
-            <path d="M 94.5 31.1 A 45 45 0 1 0 94.5 88.9" fill="none" stroke="url(#hCGrad)" stroke-width="14" stroke-linecap="round"/>
-            <path d="M 20 60 L 45 90 L 70 55 L 95 85 L 120 45" fill="none" stroke="url(#hWGrad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M 120 2 Q 120 18 136 18 Q 120 18 120 34 Q 120 18 104 18 Q 120 18 120 2 Z" fill="url(#hSparkGrad)"/>
-          </g>
-        </svg>
+        <img src="coursewagon.svg" alt="" width="40" height="32"
+          class="w-10 h-8 transition-transform group-hover:scale-105">
         <span class="text-xl font-extrabold tracking-tight text-slate-800 dark:text-white">
           Course<span class="font-normal text-slate-500 dark:text-slate-400">Wagon</span>
         </span>
@@ -31,11 +12,12 @@
 
       <!-- Mobile Menu Button & Theme Toggle -->
       <div class="lg:hidden flex items-center gap-2">
-        <button (click)="toggleTheme()" class="p-2 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] focus:outline-none transition-all hover:bg-sky-50 dark:hover:bg-slate-800 rounded-lg" title="Toggle Theme">
-          <fa-icon [icon]="themeService.isDarkMode() ? faSun : faMoon" size="lg"></fa-icon>
+        <button (click)="toggleTheme()" class="p-2 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink hover:bg-accent-wash dark:hover:bg-slate-800 rounded-lg" [attr.aria-label]="themeService.isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'">
+          <app-ui-icon [name]="themeService.isDarkMode() ? 'sun' : 'moon'" />
         </button>
-        <button (click)="toggleNavbar()" class="p-2 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] focus:outline-none transition-all hover:bg-sky-50 dark:hover:bg-slate-800 rounded-lg" title="Toggle Navbar">
-          <fa-icon [icon]="isNavbarOpen ? faTimes : faBars" size="lg"></fa-icon>
+        <button (click)="toggleNavbar()" class="p-2 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink hover:bg-accent-wash dark:hover:bg-slate-800 rounded-lg" aria-controls="mobile-navigation" [attr.aria-expanded]="isNavbarOpen"
+          [attr.aria-label]="isNavbarOpen ? 'Close navigation' : 'Open navigation'">
+          <app-ui-icon [name]="isNavbarOpen ? 'x' : 'menu'" />
         </button>
       </div>
 
@@ -47,71 +29,71 @@
             <!-- Creator-specific menu items -->
             @if (isCreator) {
               <li>
-                <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" routerLink="/courses" routerLinkActive="bg-sky-50 dark:bg-slate-800 text-[#0EA5E9]" (click)="scrollToTop()">
-                  <fa-icon [icon]="faBook" class="text-lg"></fa-icon> My Courses
+                <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" routerLink="/courses" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" routerLinkActive="site-nav-current" (click)="scrollToTop()">
+                  <app-ui-icon name="book-open" /> My Courses
                 </a>
               </li>
             }
             @if (isCreator) {
               <li>
-                <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" routerLink="/my-courses-dashboard" routerLinkActive="bg-sky-50 dark:bg-slate-800 text-[#0EA5E9]" (click)="scrollToTop()">
-                  <fa-icon [icon]="faChartLine" class="text-lg"></fa-icon>  Dashboard
+                <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" routerLink="/my-courses-dashboard" ariaCurrentWhenActive="page" routerLinkActive="site-nav-current" (click)="scrollToTop()">
+                  <app-ui-icon name="chart-no-axes-combined" />  Dashboard
                 </a>
               </li>
             }
             <!-- Learner-specific menu items -->
             @if (isLearner) {
               <li>
-                <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" routerLink="/courses/browse" routerLinkActive="bg-sky-50 dark:bg-slate-800 text-[#0EA5E9]" (click)="scrollToTop()">
-                  <fa-icon [icon]="faSearch" class="text-lg"></fa-icon> Browse Courses
+                <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" routerLink="/courses/browse" ariaCurrentWhenActive="page" routerLinkActive="site-nav-current" (click)="scrollToTop()">
+                  <app-ui-icon name="search" /> Browse Courses
                 </a>
               </li>
             }
             @if (isLearner) {
               <li>
-                <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" routerLink="/learner/dashboard" routerLinkActive="bg-sky-50 dark:bg-slate-800 text-[#0EA5E9]" (click)="scrollToTop()">
-                  <fa-icon [icon]="faGraduationCap" class="text-lg"></fa-icon> My Learning
+                <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" routerLink="/learner/dashboard" ariaCurrentWhenActive="page" routerLinkActive="site-nav-current" (click)="scrollToTop()">
+                  <app-ui-icon name="graduation-cap" /> My Learning
                 </a>
               </li>
             }
             <!-- Admin Link - Only show for admin users -->
             @if (isAdmin) {
               <li>
-                <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" routerLink="/admin" routerLinkActive="bg-sky-50 dark:bg-slate-800 text-[#0EA5E9]" (click)="scrollToTop()">
-                  <fa-icon [icon]="faUserShield" class="text-lg"></fa-icon> Admin
+                <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" routerLink="/admin" ariaCurrentWhenActive="page" routerLinkActive="site-nav-current" (click)="scrollToTop()">
+                  <app-ui-icon name="shield-check" /> Admin
                 </a>
               </li>
             }
             <li>
-              <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" routerLink="/profile" routerLinkActive="bg-sky-50 dark:bg-slate-800 text-[#0EA5E9]" (click)="scrollToTop()">
-                <fa-icon [icon]="faUser" class="text-lg"></fa-icon> Profile
+              <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" routerLink="/profile" ariaCurrentWhenActive="page" routerLinkActive="site-nav-current" (click)="scrollToTop()">
+                <app-ui-icon name="user-round" /> Profile
               </a>
             </li>
             <li>
-              <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 transition-all font-poppins px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer" (click)="onLogout(); scrollToTop()">
-                <fa-icon [icon]="faPowerOff" class="text-lg"></fa-icon> Logout
-              </a>
+              <button type="button" class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 transition-all px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer" (click)="onLogout(); scrollToTop()">
+                <app-ui-icon name="log-out" /> Logout
+              </button>
             </li>
           }
 
           <!-- Show login/signup when not authenticated -->
           @if (!isAuthenticated) {
             <li>
-              <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-4 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" [routerLink]="['/auth']" [queryParams]="{mode: 'login'}" (click)="scrollToTop()">
-                <fa-icon [icon]="faSignInAlt" class="text-lg"></fa-icon> Login
+              <a class="flex items-center gap-2 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-4 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" [routerLink]="['/auth']" [queryParams]="{mode: 'login'}" (click)="scrollToTop()">
+                <app-ui-icon name="log-in" /> Login
               </a>
             </li>
             <li>
-              <a class="flex items-center gap-2 text-white bg-[#0EA5E9] hover:bg-[#2563EB] transition-all font-poppins px-4 py-2 rounded-lg shadow-sm shadow-blue-500/30 hover:shadow-md transform hover:scale-105" [routerLink]="['/auth']" [queryParams]="{mode: 'signup'}" (click)="scrollToTop()">
-                <fa-icon [icon]="faUserPlus" class="text-lg"></fa-icon> Sign Up
+              <a class="flex items-center gap-2 text-white bg-accent hover:bg-accent-strong transition-all px-4 py-2 rounded-lg shadow-sm shadow-accent/25 hover:shadow-md transform hover:scale-105" [routerLink]="['/auth']" [queryParams]="{mode: 'signup'}" (click)="scrollToTop()">
+                <app-ui-icon name="user-plus" /> Sign Up
               </a>
             </li>
           }
 
           <!-- Theme Toggle Button -->
           <li class="ml-2">
-            <button (click)="toggleTheme()" class="p-2 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] focus:outline-none transition-all hover:bg-sky-50 dark:hover:bg-slate-800 rounded-lg" title="Toggle Theme">
-              <fa-icon [icon]="themeService.isDarkMode() ? faSun : faMoon" size="lg"></fa-icon>
+            <button (click)="toggleTheme()" class="p-2 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink hover:bg-accent-wash dark:hover:bg-slate-800 rounded-lg" [attr.aria-label]="themeService.isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'">
+              <app-ui-icon [name]="themeService.isDarkMode() ? 'sun' : 'moon'" />
             </button>
           </li>
         </ul>
@@ -119,70 +101,70 @@
     </div>
 
     <!-- Mobile Menu (Collapsible) -->
-    <div [ngClass]="{'block': isNavbarOpen, 'hidden': !isNavbarOpen}" class="lg:hidden pb-4 border-t border-gray-200 dark:border-slate-800 mt-2">
+    <div id="mobile-navigation" [ngClass]="{'block': isNavbarOpen, 'hidden': !isNavbarOpen}" class="lg:hidden pb-4 border-t border-gray-200 dark:border-slate-800 mt-2">
       <ul class="flex flex-col space-y-1 pt-3">
         <!-- Show these items only when authenticated -->
         @if (isAuthenticated) {
           <!-- Creator-specific menu items -->
           @if (isCreator) {
             <li>
-              <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" routerLink="/courses" routerLinkActive="bg-sky-50 dark:bg-slate-800 text-[#0EA5E9]" (click)="toggleNavbar(); scrollToTop()">
-                <fa-icon [icon]="faBook" class="text-lg w-5 text-center"></fa-icon> My Courses
+              <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" routerLink="/courses" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" routerLinkActive="site-nav-current" (click)="toggleNavbar(); scrollToTop()">
+                <app-ui-icon name="book-open" /> My Courses
               </a>
             </li>
           }
           @if (isCreator) {
             <li>
-              <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" routerLink="/my-courses-dashboard" routerLinkActive="bg-sky-50 dark:bg-slate-800 text-[#0EA5E9]" (click)="toggleNavbar(); scrollToTop()">
-                <fa-icon [icon]="faChartLine" class="text-lg w-5 text-center"></fa-icon>  Dashboard
+              <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" routerLink="/my-courses-dashboard" ariaCurrentWhenActive="page" routerLinkActive="site-nav-current" (click)="toggleNavbar(); scrollToTop()">
+                <app-ui-icon name="chart-no-axes-combined" />  Dashboard
               </a>
             </li>
           }
           <!-- Learner-specific menu items -->
           @if (isLearner) {
             <li>
-              <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" routerLink="/courses/browse" routerLinkActive="bg-sky-50 dark:bg-slate-800 text-[#0EA5E9]" (click)="toggleNavbar(); scrollToTop()">
-                <fa-icon [icon]="faSearch" class="text-lg w-5 text-center"></fa-icon> Browse Courses
+              <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" routerLink="/courses/browse" ariaCurrentWhenActive="page" routerLinkActive="site-nav-current" (click)="toggleNavbar(); scrollToTop()">
+                <app-ui-icon name="search" /> Browse Courses
               </a>
             </li>
           }
           @if (isLearner) {
             <li>
-              <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" routerLink="/learner/dashboard" routerLinkActive="bg-sky-50 dark:bg-slate-800 text-[#0EA5E9]" (click)="toggleNavbar(); scrollToTop()">
-                <fa-icon [icon]="faGraduationCap" class="text-lg w-5 text-center"></fa-icon> My Learning
+              <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" routerLink="/learner/dashboard" ariaCurrentWhenActive="page" routerLinkActive="site-nav-current" (click)="toggleNavbar(); scrollToTop()">
+                <app-ui-icon name="graduation-cap" /> My Learning
               </a>
             </li>
           }
           <!-- Admin Link - Only show for admin users -->
           @if (isAdmin) {
             <li>
-              <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" routerLink="/admin" routerLinkActive="bg-sky-50 dark:bg-slate-800 text-[#0EA5E9]" (click)="toggleNavbar(); scrollToTop()">
-                <fa-icon [icon]="faUserShield" class="text-lg w-5 text-center"></fa-icon> Admin
+              <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" routerLink="/admin" ariaCurrentWhenActive="page" routerLinkActive="site-nav-current" (click)="toggleNavbar(); scrollToTop()">
+                <app-ui-icon name="shield-check" /> Admin
               </a>
             </li>
           }
           <li>
-            <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" routerLink="/profile" routerLinkActive="bg-sky-50 dark:bg-slate-800 text-[#0EA5E9]" (click)="toggleNavbar(); scrollToTop()">
-              <fa-icon [icon]="faUser" class="text-lg w-5 text-center"></fa-icon> Profile
+            <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" routerLink="/profile" ariaCurrentWhenActive="page" routerLinkActive="site-nav-current" (click)="toggleNavbar(); scrollToTop()">
+              <app-ui-icon name="user-round" /> Profile
             </a>
           </li>
           <li>
-            <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 transition-all font-poppins px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer" (click)="onLogout(); toggleNavbar(); scrollToTop()">
-              <fa-icon [icon]="faPowerOff" class="text-lg w-5 text-center"></fa-icon> Logout
-            </a>
+            <button type="button" class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 transition-all px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer" (click)="onLogout(); toggleNavbar(); scrollToTop()">
+              <app-ui-icon name="log-out" /> Logout
+            </button>
           </li>
         }
 
         <!-- Mobile menu login/signup -->
         @if (!isAuthenticated) {
           <li>
-            <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition-all font-poppins px-3 py-2 rounded-lg hover:bg-sky-50 dark:hover:bg-slate-800" [routerLink]="['/auth']" [queryParams]="{mode: 'login'}" (click)="toggleNavbar(); scrollToTop()">
-              <fa-icon [icon]="faSignInAlt" class="text-lg w-5 text-center"></fa-icon> Login
+            <a class="flex items-center gap-3 text-gray-700 dark:text-gray-300 hover:text-accent-ink dark:hover:text-accent-ink transition-all px-3 py-2 rounded-lg hover:bg-accent-wash dark:hover:bg-slate-800" [routerLink]="['/auth']" [queryParams]="{mode: 'login'}" (click)="toggleNavbar(); scrollToTop()">
+              <app-ui-icon name="log-in" /> Login
             </a>
           </li>
           <li>
-            <a class="flex items-center gap-3 text-white bg-[#0EA5E9] hover:bg-[#2563EB] transition-all font-poppins px-4 py-2 rounded-lg shadow-sm shadow-blue-500/30" [routerLink]="['/auth']" [queryParams]="{mode: 'signup'}" (click)="toggleNavbar(); scrollToTop()">
-              <fa-icon [icon]="faUserPlus" class="text-lg w-5 text-center"></fa-icon> Sign Up
+            <a class="flex items-center gap-3 text-white bg-accent hover:bg-accent-strong transition-all px-4 py-2 rounded-lg shadow-sm shadow-accent/25" [routerLink]="['/auth']" [queryParams]="{mode: 'signup'}" (click)="toggleNavbar(); scrollToTop()">
+              <app-ui-icon name="user-plus" /> Sign Up
             </a>
           </li>
         }

@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-50 dark:bg-[#0F172A]">
+<div class="min-h-screen bg-slate-50 dark:bg-slate-900">
 
   <!-- Page Header -->
   <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
@@ -6,11 +6,11 @@
 
       <!-- Breadcrumb -->
       <nav class="flex items-center gap-1.5 text-sm mb-3 flex-wrap">
-        <a routerLink="/home" class="text-[#0EA5E9] hover:underline font-medium flex items-center gap-1">
+        <a routerLink="/home" class="text-accent-ink hover:underline font-medium flex items-center gap-1">
           <fa-icon [icon]="faHome"></fa-icon> Home
         </a>
         <span class="text-slate-400">/</span>
-        <a routerLink="/courses" class="text-[#0EA5E9] hover:underline font-medium flex items-center gap-1">
+        <a routerLink="/courses" class="text-accent-ink hover:underline font-medium flex items-center gap-1">
           <fa-icon [icon]="faBook"></fa-icon> Courses
         </a>
         <span class="text-slate-400">/</span>
@@ -32,18 +32,17 @@
       <!-- Subjects Column -->
       <div class="lg:col-span-4">
         <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 overflow-hidden">
-          <div class="h-0.5 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB]"></div>
           <div class="p-5">
             <h2 class="text-base font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-              <div class="w-1 h-5 bg-gradient-to-b from-[#0EA5E9] to-[#2563EB] rounded-full"></div>
+              <div class="w-1 h-5 bg-gradient-to-b from-accent to-accent-strong rounded-full"></div>
               Subjects
             </h2>
 
             <div class="space-y-3">
               @for (subject of subjects; track subject; let i = $index) {
-                <div class="bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-700/50 p-4 hover:border-[#0EA5E9]/30 hover:shadow-md transition-all duration-200">
+                <div class="bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-700/50 p-4 hover:border-accent/30 hover:shadow-md transition-all duration-200">
                   <div class="flex items-start gap-3 mb-3">
-                    <div class="w-8 h-8 rounded-lg bg-[#0EA5E9]/10 text-[#0EA5E9] flex items-center justify-center font-bold shrink-0 text-xs">
+                    <div class="w-8 h-8 rounded-lg bg-accent/10 text-accent-ink flex items-center justify-center font-bold shrink-0 text-xs">
                       {{ (i + 1).toString().padStart(2, '0') }}
                     </div>
                     <h3 class="font-semibold text-slate-800 dark:text-white text-sm leading-snug">{{ subject.name }}</h3>
@@ -51,12 +50,12 @@
                   <div class="flex gap-2">
                     @if (subject.has_chapters) {
                       <button
-                        class="flex-1 flex items-center justify-center gap-1.5 bg-white dark:bg-slate-800 border border-[#0EA5E9]/30 text-[#0EA5E9] hover:bg-[#0EA5E9]/5 px-3 py-2 rounded-xl text-xs font-semibold transition-all"
+                        class="flex-1 flex items-center justify-center gap-1.5 bg-white dark:bg-slate-800 border border-accent/30 text-accent-ink hover:bg-accent/5 px-3 py-2 rounded-xl text-xs font-semibold transition-all"
                         (click)="viewChapters(subject.id)">
                         <fa-icon [icon]="faEye"></fa-icon> View Chapters
                       </button>
                       <button
-                        class="flex-1 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#2563EB] hover:to-[#0EA5E9] text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-md shadow-[#0EA5E9]/20"
+                        class="flex-1 flex items-center justify-center gap-1.5 bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-accent text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-md shadow-accent/20"
                         [disabled]="isGenerating && generatingSubjectId === subject.id"
                         [ngClass]="{'opacity-70 cursor-not-allowed': isGenerating && generatingSubjectId === subject.id}"
                         (click)="generateChapters(subject.id)">
@@ -70,7 +69,7 @@
                       </button>
                     } @else {
                       <button
-                        class="w-full flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#2563EB] hover:to-[#0EA5E9] text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-md shadow-[#0EA5E9]/20"
+                        class="w-full flex items-center justify-center gap-1.5 bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-accent text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-md shadow-accent/20"
                         [disabled]="isGenerating && generatingSubjectId === subject.id"
                         [ngClass]="{'opacity-70 cursor-not-allowed': isGenerating && generatingSubjectId === subject.id}"
                         (click)="generateChapters(subject.id)">
@@ -96,18 +95,17 @@
 
         <!-- Chapters Section -->
         <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 overflow-hidden" id="chaptersSection">
-          <div class="h-0.5 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB]"></div>
           <div class="p-5">
             <h2 class="text-base font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-              <div class="w-1 h-5 bg-gradient-to-b from-[#0EA5E9] to-[#2563EB] rounded-full"></div>
+              <div class="w-1 h-5 bg-gradient-to-b from-accent to-accent-strong rounded-full"></div>
               {{ selectedSubjectName ? selectedSubjectName + ' — Chapters' : 'Chapters' }}
             </h2>
 
             <!-- Empty / no selection state -->
             @if (chapters.length === 0 && !selectedSubjectId) {
               <div class="flex flex-col items-center justify-center py-12 text-center">
-                <div class="w-14 h-14 rounded-2xl bg-[#0EA5E9]/10 flex items-center justify-center mb-3">
-                  <fa-icon [icon]="faInfoCircle" class="text-[#0EA5E9] text-xl"></fa-icon>
+                <div class="w-14 h-14 rounded-2xl bg-accent/10 flex items-center justify-center mb-3">
+                  <fa-icon [icon]="faInfoCircle" class="text-accent-ink text-xl"></fa-icon>
                 </div>
                 <p class="text-slate-500 text-sm">Select a subject on the left to view its chapters.</p>
               </div>
@@ -117,11 +115,10 @@
             @if (chapters.length > 0) {
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 @for (chapter of chapters; track chapter; let i = $index) {
-                  <div class="bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-700/50 overflow-hidden hover:border-[#0EA5E9]/30 hover:shadow-md transition-all duration-200 group">
-                    <div class="h-0.5 bg-gradient-to-r from-[#0EA5E9]/40 to-[#2563EB]/40 group-hover:from-[#0EA5E9] group-hover:to-[#2563EB] transition-all"></div>
+                  <div class="bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-700/50 overflow-hidden hover:border-accent/30 hover:shadow-md transition-all duration-200 group">
                     <div class="p-4">
                       <div class="flex items-start gap-3 mb-3">
-                        <div class="w-8 h-8 rounded-lg bg-[#2563EB]/10 text-[#2563EB] flex items-center justify-center font-bold shrink-0 text-xs">
+                        <div class="w-8 h-8 rounded-lg bg-accent-strong/10 text-accent-ink flex items-center justify-center font-bold shrink-0 text-xs">
                           {{ (i + 1).toString().padStart(2, '0') }}
                         </div>
                         <h3 class="font-semibold text-slate-800 dark:text-white text-sm leading-snug">{{ chapter.name }}</h3>
@@ -129,12 +126,12 @@
                       <div class="flex gap-2">
                         @if (chapter.has_topics) {
                           <button
-                            class="flex-1 flex items-center justify-center gap-1.5 bg-white dark:bg-slate-800 border border-[#0EA5E9]/30 text-[#0EA5E9] hover:bg-[#0EA5E9]/5 px-3 py-2 rounded-xl text-xs font-semibold transition-all"
+                            class="flex-1 flex items-center justify-center gap-1.5 bg-white dark:bg-slate-800 border border-accent/30 text-accent-ink hover:bg-accent/5 px-3 py-2 rounded-xl text-xs font-semibold transition-all"
                             (click)="viewTopics(chapter.id)">
                             <fa-icon [icon]="faBookOpen"></fa-icon> View Topics
                           </button>
                           <button
-                            class="flex-1 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#2563EB] hover:to-[#0EA5E9] text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-md shadow-[#0EA5E9]/20"
+                            class="flex-1 flex items-center justify-center gap-1.5 bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-accent text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-md shadow-accent/20"
                             [disabled]="isGenerating && generatingChapterId === chapter.id"
                             [ngClass]="{'opacity-70 cursor-not-allowed': isGenerating && generatingChapterId === chapter.id}"
                             (click)="generateTopics(chapter.id)">
@@ -148,7 +145,7 @@
                           </button>
                         } @else {
                           <button
-                            class="w-full flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#2563EB] hover:to-[#0EA5E9] text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-md shadow-[#0EA5E9]/20"
+                            class="w-full flex items-center justify-center gap-1.5 bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-accent text-white px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-md shadow-accent/20"
                             [disabled]="isGenerating && generatingChapterId === chapter.id"
                             [ngClass]="{'opacity-70 cursor-not-allowed': isGenerating && generatingChapterId === chapter.id}"
                             (click)="generateTopics(chapter.id)">
@@ -173,10 +170,9 @@
         <!-- Topics Section -->
         @if (showTopics && selectedChapterId && topics[selectedChapterId] && topics[selectedChapterId].length > 0) {
           <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 overflow-hidden" id="topicsSection">
-            <div class="h-0.5 bg-gradient-to-r from-[#10B981] to-[#059669]"></div>
             <div class="p-5">
               <h2 class="text-base font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                <div class="w-1 h-5 bg-gradient-to-b from-[#10B981] to-[#059669] rounded-full"></div>
+                <div class="w-1 h-5 bg-gradient-to-b from-brand-emerald to-brand-emerald-dark rounded-full"></div>
                 {{ selectedChapterName }} — Topics
               </h2>
               <div class="divide-y divide-slate-100 dark:divide-slate-700/50">
@@ -186,12 +182,12 @@
                     (click)="viewContent(topic.id)">
                     <div class="flex justify-between items-center gap-3">
                       <div class="flex items-center gap-3">
-                        <div class="w-6 h-6 rounded-lg bg-[#10B981]/10 text-[#10B981] flex items-center justify-center text-xs font-bold shrink-0">
+                        <div class="w-6 h-6 rounded-lg bg-brand-emerald/10 text-emerald-ink flex items-center justify-center text-xs font-bold shrink-0">
                           {{ i + 1 }}
                         </div>
                         <h3 class="font-medium text-slate-800 dark:text-white text-sm">{{ topic.name }}</h3>
                       </div>
-                      <fa-icon [icon]="faChevronRight" class="text-slate-300 dark:text-slate-600 group-hover/topic:text-[#0EA5E9] transition-colors text-xs shrink-0"></fa-icon>
+                      <fa-icon [icon]="faChevronRight" class="text-slate-300 dark:text-slate-600 group-hover/topic:text-accent-ink transition-colors text-xs shrink-0"></fa-icon>
                     </div>
                   </div>
                 }

@@ -22,6 +22,7 @@ export class CourseComponent implements OnInit {
   courseForm: FormGroup;
   isLoading: boolean = false;
   errorMessage: string = '';
+  isApiKeyError: boolean = false;
 
   faExclamationTriangle = faExclamationTriangle;
   faExclamationCircle = faExclamationCircle;
@@ -69,6 +70,7 @@ export class CourseComponent implements OnInit {
 
     this.isLoading = true;
     this.errorMessage = '';
+    this.isApiKeyError = false;
 
     const courseName = this.courseForm.value.courseName;
     this.courseService.addCourse(courseName).subscribe({
@@ -79,7 +81,12 @@ export class CourseComponent implements OnInit {
       error: (error) => {
         this.isLoading = false;
         console.error('Error creating course:', error);
-        this.errorMessage = error.error?.error || 'Failed to create course. Please try again.';
+        if (error.status === 403) {
+          this.isApiKeyError = true;
+          this.errorMessage = error.error?.detail || 'Gemini API key not configured. Add your key in Profile → API Key.';
+        } else {
+          this.errorMessage = error.error?.detail || error.error?.error || 'Failed to create course. Please try again.';
+        }
       }
     });
   }
@@ -155,7 +162,12 @@ export class CourseComponent implements OnInit {
       error: (error) => {
         this.isLoading = false;
         console.error('Error creating course from audio:', error);
-        this.errorMessage = error.error?.error || 'Failed to create course from audio. Please try again.';
+        if (error.status === 403) {
+          this.isApiKeyError = true;
+          this.errorMessage = error.error?.detail || 'Gemini API key not configured. Add your key in Profile → API Key.';
+        } else {
+          this.errorMessage = error.error?.detail || error.error?.error || 'Failed to create course from audio. Please try again.';
+        }
       }
     });
   }

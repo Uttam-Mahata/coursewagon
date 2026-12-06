@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-slate-50 dark:bg-[#0F172A]">
+<div class="min-h-screen bg-slate-50 dark:bg-slate-900">
 
   <!-- Page Header -->
   <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
@@ -6,11 +6,11 @@
 
       <!-- Breadcrumb -->
       <nav class="flex items-center gap-1.5 text-sm mb-3 flex-wrap">
-        <a routerLink="/home" class="text-[#0EA5E9] hover:underline font-medium flex items-center gap-1">
+        <a routerLink="/home" class="text-accent-ink hover:underline font-medium flex items-center gap-1">
           <fa-icon [icon]="faHome"></fa-icon> Home
         </a>
         <span class="text-slate-400">/</span>
-        <a routerLink="/courses" class="text-[#0EA5E9] hover:underline font-medium flex items-center gap-1">
+        <a routerLink="/courses" class="text-accent-ink hover:underline font-medium flex items-center gap-1">
           <fa-icon [icon]="faBook"></fa-icon> Courses
         </a>
         <span class="text-slate-400">/</span>
@@ -35,14 +35,14 @@
 
           <button
             (click)="openCreateSubjectModal()"
-            class="bg-[#10B981] hover:bg-[#059669] text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all text-sm shadow-md shadow-emerald-500/20">
+            class="bg-brand-emerald-solid hover:bg-brand-emerald-solid-hover text-white font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all text-sm shadow-md shadow-emerald-500/20">
             <fa-icon [icon]="faPlus"></fa-icon> Add Subject
           </button>
 
           @if (subjects.length > 0 && userHasApiKey) {
             <button
               (click)="generateAllSubjectImages()"
-              class="bg-[#FBBF24] hover:bg-[#F59E0B] text-slate-900 font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all text-sm shadow-md shadow-amber-400/20">
+              class="bg-brand-amber hover:bg-brand-amber-dark text-slate-900 font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all text-sm shadow-md shadow-amber-400/20">
               <fa-icon [icon]="faImage"></fa-icon> Generate Images
             </button>
           }
@@ -51,7 +51,7 @@
             (click)="generateSubjects()"
             [disabled]="isGenerating"
             [ngClass]="{'opacity-70 cursor-not-allowed': isGenerating}"
-            class="bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#2563EB] hover:to-[#0EA5E9] text-white font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-[#0EA5E9]/20 flex items-center gap-2 transition-all text-sm">
+            class="bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-accent text-white font-bold px-5 py-2.5 rounded-xl shadow-lg shadow-accent/20 flex items-center gap-2 transition-all text-sm">
             @if (isGenerating) {
               <div class="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white"></div>
             }
@@ -98,7 +98,7 @@
     <!-- Empty State -->
     @if (!isLoading && subjects.length === 0) {
       <div class="flex flex-col items-center justify-center py-20 text-center">
-        <div class="w-20 h-20 rounded-2xl bg-[#0EA5E9]/10 text-[#0EA5E9] flex items-center justify-center text-4xl mb-6">
+        <div class="w-20 h-20 rounded-2xl bg-accent/10 text-accent-ink flex items-center justify-center text-4xl mb-6">
           <fa-icon [icon]="faBook" class="text-4xl"></fa-icon>
         </div>
         <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">No subjects yet</h3>
@@ -112,7 +112,7 @@
           <button
             (click)="generateSubjects()"
             [disabled]="isGenerating"
-            class="bg-gradient-to-r from-[#0EA5E9] to-[#2563EB] hover:from-[#2563EB] hover:to-[#0EA5E9] text-white font-bold px-6 py-2.5 rounded-xl shadow-lg shadow-[#0EA5E9]/20 flex items-center gap-2 transition-all text-sm">
+            class="bg-gradient-to-r from-accent to-accent-strong hover:from-accent-strong hover:to-accent text-white font-bold px-6 py-2.5 rounded-xl shadow-lg shadow-accent/20 flex items-center gap-2 transition-all text-sm">
             <fa-icon [icon]="faMagic"></fa-icon> Generate with AI
           </button>
         </div>
@@ -125,13 +125,12 @@
         @for (subject of subjects; track subject; let i = $index) {
           <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 group flex flex-col">
             <!-- Top accent -->
-            <div class="h-0.5 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB]"></div>
 
             <!-- Subject Image -->
-            <div class="h-40 relative overflow-hidden bg-[#0EA5E9]/5 dark:bg-[#0EA5E9]/10">
+            <div class="h-40 relative overflow-hidden bg-accent/5 dark:bg-accent/10">
               @if (!subject.image_url) {
                 <div class="w-full h-full flex items-center justify-center">
-                  <fa-icon [icon]="faBook" class="text-[#0EA5E9] text-5xl opacity-30"></fa-icon>
+                  <fa-icon [icon]="faBook" class="text-accent-ink text-5xl opacity-30"></fa-icon>
                 </div>
               }
               @if (subject.image_url) {
@@ -146,7 +145,7 @@
                   <fa-icon
                     [icon]="subject.isGeneratingImage ? faSpinner : faImage"
                     [class.fa-spin]="subject.isGeneratingImage"
-                    class="text-[#0EA5E9] text-sm">
+                    class="text-accent-ink text-sm">
                   </fa-icon>
                 </button>
               }
@@ -155,17 +154,17 @@
             <!-- Card body -->
             <div class="p-5 flex flex-col flex-1">
               <div class="flex items-start gap-3 mb-3">
-                <div class="w-10 h-10 rounded-xl bg-[#0EA5E9]/10 text-[#0EA5E9] flex items-center justify-center font-bold shrink-0 text-sm">
+                <div class="w-10 h-10 rounded-xl bg-accent/10 text-accent-ink flex items-center justify-center font-bold shrink-0 text-sm">
                   {{ (i + 1).toString().padStart(2, '0') }}
                 </div>
                 <div class="flex-1 min-w-0">
                   <h3 class="font-bold text-slate-900 dark:text-white truncate">{{ subject.name }}</h3>
-                  <span class="inline-block mt-1 text-xs bg-[#0EA5E9]/10 text-[#0EA5E9] border border-[#0EA5E9]/20 px-2.5 py-0.5 rounded-full font-medium">Subject</span>
+                  <span class="inline-block mt-1 text-xs bg-accent/10 text-accent-ink border border-accent/20 px-2.5 py-0.5 rounded-full font-medium">Subject</span>
                 </div>
                 <!-- Edit/Delete -->
                 <div class="flex gap-1 shrink-0">
                   <button
-                    class="w-7 h-7 rounded-lg hover:bg-[#0EA5E9]/10 text-slate-400 hover:text-[#0EA5E9] flex items-center justify-center transition-all"
+                    class="w-7 h-7 rounded-lg hover:bg-accent/10 text-slate-400 hover:text-accent-ink flex items-center justify-center transition-all"
                     (click)="openEditSubjectModal(subject)">
                     <fa-icon [icon]="faEdit" class="text-xs"></fa-icon>
                   </button>
@@ -183,7 +182,7 @@
 
               <div class="mt-auto">
                 <button
-                  class="w-full bg-[#0EA5E9] hover:bg-[#2563EB] text-white font-semibold rounded-xl py-2.5 flex items-center justify-center gap-2 transition-all text-sm"
+                  class="w-full bg-accent hover:bg-accent-strong text-white font-semibold rounded-xl py-2.5 flex items-center justify-center gap-2 transition-all text-sm"
                   (click)="viewSubjectContent(subject.id)">
                   <fa-icon [icon]="faEye"></fa-icon> View Content
                 </button>
@@ -208,7 +207,7 @@
           type="text"
           id="newSubjectName"
           formControlName="name"
-          class="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/50 focus:border-[#0EA5E9] transition-all text-sm"
+          class="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition-all text-sm"
           placeholder="Enter subject name">
       </div>
       <div class="flex justify-end gap-3">
@@ -218,7 +217,7 @@
           Cancel
         </button>
         <button
-          class="px-5 py-2.5 bg-[#10B981] hover:bg-[#059669] text-white rounded-xl transition-all text-sm font-bold"
+          class="px-5 py-2.5 bg-brand-emerald-solid hover:bg-brand-emerald-solid-hover text-white rounded-xl transition-all text-sm font-bold"
           (click)="submitNewSubject()">
           Create Subject
         </button>
@@ -239,7 +238,7 @@
           type="text"
           id="subjectName"
           formControlName="name"
-          class="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/50 focus:border-[#0EA5E9] transition-all text-sm"
+          class="w-full px-3.5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition-all text-sm"
           placeholder="Enter subject name">
       </div>
       <div class="flex justify-end gap-3">
@@ -249,7 +248,7 @@
           Cancel
         </button>
         <button
-          class="px-5 py-2.5 bg-[#0EA5E9] hover:bg-[#2563EB] text-white rounded-xl transition-all text-sm font-bold"
+          class="px-5 py-2.5 bg-accent hover:bg-accent-strong text-white rounded-xl transition-all text-sm font-bold"
           (click)="updateSubject()">
           Save Changes
         </button>

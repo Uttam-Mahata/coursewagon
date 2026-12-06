@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 import logging
 import json
 from agents.curriculum_agents import get_subject_agent
-from utils.async_helper import run_async_in_sync
+from utils.async_helper import run_async_in_sync, run_agent_with_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -21,14 +21,13 @@ class SubjectService:
         self.course_repo = CourseRepository(db)
         self.storage_helper = storage_helper
 
-    def generate_subjects(self, course_id):
+    def generate_subjects(self, course_id, api_key: str = None):
         course = self.course_repo.get_course_by_id(course_id)
 
         if not course:
             raise Exception("Course not found")
 
-        # Use ADK Agent
-        agent = get_subject_agent()
+        agent = get_subject_agent(api_key=api_key)
         prompt = f"""
         Course Name: {course.name}
         Course Description: {course.description}
@@ -37,16 +36,7 @@ class SubjectService:
         """
         
         try:
-            # Helper to run async agent synchronously
-            async def run_agent():
-                final_response = None
-                async for event in agent.run_async(prompt):
-                    if event.turn_complete:
-                         if event.content and event.content.parts:
-                             final_response = event.content.parts[0].text
-                return final_response
-
-            response_text = run_async_in_sync(run_agent())
+            response_text = run_agent_with_prompt(agent, prompt)
 
             response_data = json.loads(response_text)
             
@@ -54,8 +44,7 @@ class SubjectService:
             if course.has_subjects:
                 self.subject_repo.delete_subjects_by_course_id(course_id)
             
-            # Initialize image generator
-            image_generator = GeminiImageGenerator()
+            image_generator = GeminiImageGenerator(api_key=api_key)
             created_subjects = []
             
             for subject_name in response_data['subjects']:

@@ -1,7 +1,7 @@
 # services/adk_content_service.py
 import logging
 from agents.content_agents import get_content_pipeline
-from utils.async_helper import run_async_in_sync
+from utils.async_helper import run_async_in_sync, run_agent_with_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -9,7 +9,7 @@ class ADKContentService:
     def __init__(self):
         self.model_name = "gemini-2.5-flash-lite"
 
-    def generate_content(self, context_data: dict) -> str:
+    def generate_content(self, context_data: dict, api_key: str = None) -> str:
         """
         Generates content using the ADK agent pipeline.
 
@@ -32,7 +32,7 @@ class ADKContentService:
             Produce a comprehensive tutorial and detailed content.
             """
 
-            pipeline = get_content_pipeline(model_name=self.model_name)
+            pipeline = get_content_pipeline(model_name=self.model_name, api_key=api_key)
 
             # The run/invoke method might differ based on ADK version.
             # BaseAgent has `run_async` and `run_live`.
@@ -46,15 +46,7 @@ class ADKContentService:
             # Actually, `run_async` returns a Coroutine.
             # If I am in a sync function, I need `asyncio.run` or similar.
 
-            async def run_pipeline():
-                final_response = None
-                async for event in pipeline.run_async(prompt):
-                    if event.turn_complete:
-                         if event.content and event.content.parts:
-                             final_response = event.content.parts[0].text
-                return final_response
-
-            result = run_async_in_sync(run_pipeline())
+            result = run_agent_with_prompt(pipeline, prompt)
 
             return str(result) if result else ""
 

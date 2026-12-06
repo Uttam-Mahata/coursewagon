@@ -14,6 +14,7 @@ import { CacheService } from '../services/cache.service';
 import { StarRatingComponent } from '../shared/star-rating/star-rating.component';
 import { CourseReviewComponent } from '../course-review/course-review.component';
 import { CourseReviewsListComponent } from '../course-reviews-list/course-reviews-list.component';
+import { LoadingSpinnerComponent } from '../shared/loading-spinner/loading-spinner.component';
 
 @Component({
   selector: 'app-course-preview',
@@ -23,7 +24,8 @@ import { CourseReviewsListComponent } from '../course-reviews-list/course-review
     FontAwesomeModule,
     StarRatingComponent,
     CourseReviewComponent,
-    CourseReviewsListComponent
+    CourseReviewsListComponent,
+    LoadingSpinnerComponent
 ],
   templateUrl: './course-preview.component.html',
   styleUrl: './course-preview.component.css'

@@ -1,0 +1,11 @@
+<div [class]="containerClass">
+  <div class="relative">
+    <div [class]="'animate-spin rounded-full border-slate-200 dark:border-slate-700 border-t-accent ' + ringClass"></div>
+    <div class="absolute inset-0 flex items-center justify-center">
+      <div [class]="'rounded-full bg-accent/20 animate-pulse ' + innerClass"></div>
+    </div>
+  </div>
+  @if (label) {
+    <p class="text-sm text-slate-500 dark:text-slate-400">{{ label }}</p>
+  }
+</div>

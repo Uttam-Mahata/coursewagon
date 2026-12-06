@@ -54,27 +54,6 @@ async def test_welcome_email(
         logger.error(f"Test welcome email error: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@test_auth_router.post('/send-test-reset-email')
-@limiter.limit(get_public_rate_limit("get_content"))
-async def test_reset_email(
-    request: Request,
-    response: Response,
-    email: str,
-    auth_service: AuthService = Depends(get_auth_service)
-):
-    """Test endpoint to send a password reset email"""
-    try:
-        result = auth_service.request_password_reset(email)
-        
-        return {
-            "message": f"Password reset email scheduled for {email}",
-            "success": result
-        }
-        
-    except Exception as e:
-        logger.error(f"Test reset email error: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
-
 @test_auth_router.get('/email-config')
 @limiter.limit(get_public_rate_limit("get_content"))
 async def test_email_config(request: Request, response: Response, email_service: EmailService = Depends(get_email_service)):

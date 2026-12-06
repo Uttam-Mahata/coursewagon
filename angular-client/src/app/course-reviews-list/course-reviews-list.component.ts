@@ -1,20 +1,20 @@
 import { Component, Input, OnInit } from '@angular/core';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { faSpinner, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { StarRatingComponent } from '../shared/star-rating/star-rating.component';
+import { LoadingSpinnerComponent } from '../shared/loading-spinner/loading-spinner.component';
 import { ReviewService, CourseReview, ReviewsListResponse } from '../services/review.service';
 
 @Component({
   selector: 'app-course-reviews-list',
   standalone: true,
-  imports: [FontAwesomeModule, StarRatingComponent],
+  imports: [FontAwesomeModule, StarRatingComponent, LoadingSpinnerComponent],
   templateUrl: './course-reviews-list.component.html',
   styleUrl: './course-reviews-list.component.css'
 })
 export class CourseReviewsListComponent implements OnInit {
   // Icons
-  faSpinner = faSpinner;
   faChevronLeft = faChevronLeft;
   faChevronRight = faChevronRight;
 

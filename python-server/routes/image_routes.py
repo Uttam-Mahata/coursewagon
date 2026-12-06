@@ -7,7 +7,7 @@ from services.course_service import CourseService
 from extensions import get_db
 from sqlalchemy.orm import Session
 from utils.rate_limiter import limiter, get_ai_rate_limit
-from utils.byok_helper import get_user_gemini_key
+from utils.byok_helper import get_required_api_key
 import logging
 
 logger = logging.getLogger(__name__)
@@ -18,10 +18,9 @@ image_router = APIRouter(prefix='/images', tags=['images'])
 # Use dependency injection for database session
 def get_image_service(
     db: Session = Depends(get_db),
-    current_user_id: int = Depends(get_current_user_id)
+    api_key: str = Depends(get_required_api_key)
 ):
-    user_api_key = get_user_gemini_key(current_user_id, db)
-    return ImageService(db, user_api_key=user_api_key)
+    return ImageService(db, user_api_key=api_key)
 
 def get_auth_service(db: Session = Depends(get_db)):
     return AuthService(db)

@@ -1,13 +1,6 @@
 <!-- Loading State -->
 @if (loading) {
-  <div class="flex justify-center items-center py-24">
-    <div class="relative">
-      <div class="animate-spin rounded-full h-16 w-16 border-4 border-slate-200 dark:border-slate-700 border-t-[#0EA5E9]"></div>
-      <div class="absolute inset-0 flex items-center justify-center">
-        <div class="h-6 w-6 rounded-full bg-[#0EA5E9]/20 animate-pulse"></div>
-      </div>
-    </div>
-  </div>
+  <app-loading-spinner></app-loading-spinner>
 }
 
 <!-- Error State -->
@@ -32,14 +25,14 @@
   <div>
 
     <!-- Hero Banner -->
-    <div class="bg-[#0F172A] relative overflow-hidden">
+    <div class="dark-surface bg-slate-900 relative overflow-hidden">
       <!-- Subtle grid overlay -->
       <div class="absolute inset-0 opacity-10"
-           style="background-image: linear-gradient(rgba(14,165,233,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(14,165,233,0.3) 1px, transparent 1px); background-size: 40px 40px;">
+           style="background-image: linear-gradient(var(--color-accent-light) 1px, transparent 1px), linear-gradient(90deg, var(--color-accent-light) 1px, transparent 1px); background-size: 40px 40px;">
       </div>
       <!-- Gradient orb -->
-      <div class="absolute -top-20 -right-20 w-80 h-80 bg-[#0EA5E9]/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-10 left-10 w-60 h-60 bg-[#10B981]/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -top-20 -right-20 w-80 h-80 bg-accent/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-10 left-10 w-60 h-60 bg-brand-emerald/10 rounded-full blur-3xl pointer-events-none"></div>
 
       <div class="relative container mx-auto px-6 py-10 max-w-7xl">
         <!-- Back Button + Breadcrumb -->
@@ -59,23 +52,23 @@
         <!-- Course Image + Title Layout -->
         <div class="flex flex-col md:flex-row gap-6 items-start">
           <!-- Thumbnail -->
-          <div class="w-full md:w-48 h-32 md:h-32 rounded-2xl overflow-hidden bg-gradient-to-br from-[#0EA5E9]/20 to-[#2563EB]/30 flex-shrink-0 relative">
+          <div class="w-full md:w-48 h-32 md:h-32 rounded-2xl overflow-hidden bg-gradient-to-br from-accent/20 to-accent-strong/30 flex-shrink-0 relative">
             @if (coursePreview.course.image_url) {
               <img [src]="coursePreview.course.image_url" [alt]="coursePreview.course.name" class="w-full h-full object-cover">
             }
             @if (!coursePreview.course.image_url) {
               <div class="w-full h-full flex items-center justify-center">
-                <fa-icon [icon]="faBook" class="text-[#0EA5E9]/50 text-4xl"></fa-icon>
+                <fa-icon [icon]="faBook" class="text-accent-ink/50 text-4xl"></fa-icon>
               </div>
             }
             <!-- AI badge -->
-            <span class="absolute top-2 left-2 inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-[#FBBF24]/15 text-[#F59E0B] border border-[#FBBF24]/40 font-bold">✦ Gemini AI</span>
+            <span class="absolute top-2 left-2 inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-brand-amber/15 text-amber-ink border border-brand-amber/40 font-bold">✦ Gemini AI</span>
           </div>
 
           <!-- Title & Meta -->
           <div class="flex-1 min-w-0">
             @if (coursePreview.course.category) {
-              <span class="inline-block text-[11px] bg-[#0EA5E9]/20 text-[#0EA5E9] border border-[#0EA5E9]/30 font-semibold px-3 py-1 rounded-full mb-3 uppercase tracking-wide">
+              <span class="inline-block text-[11px] bg-accent/20 text-accent-ink border border-accent/30 font-semibold px-3 py-1 rounded-full mb-3 uppercase tracking-wide">
                 {{ coursePreview.course.category }}
               </span>
             }
@@ -89,13 +82,13 @@
             <!-- Stats Bar -->
             <div class="flex flex-wrap items-center gap-3">
               <!-- Enrollment -->
-              <span class="inline-flex items-center gap-1.5 bg-[#0EA5E9]/10 border border-[#0EA5E9]/20 text-[#0EA5E9] text-xs font-semibold px-3 py-1.5 rounded-full">
+              <span class="inline-flex items-center gap-1.5 bg-accent/10 border border-accent/20 text-accent-ink text-xs font-semibold px-3 py-1.5 rounded-full">
                 <fa-icon [icon]="faUsers"></fa-icon>
                 {{ coursePreview.course.enrollment_count }} enrolled
               </span>
               <!-- Rating -->
               @if (reviewStats && reviewStats.review_count > 0) {
-                <span class="inline-flex items-center gap-1.5 bg-[#FBBF24]/10 border border-[#FBBF24]/20 text-[#F59E0B] text-xs font-semibold px-3 py-1.5 rounded-full">
+                <span class="inline-flex items-center gap-1.5 bg-brand-amber/10 border border-brand-amber/20 text-amber-ink text-xs font-semibold px-3 py-1.5 rounded-full">
                   <fa-icon [icon]="faStar"></fa-icon>
                   {{ reviewStats.average_rating.toFixed(1) }} ({{ reviewStats.review_count }})
                 </span>
@@ -135,8 +128,8 @@
           <!-- Course Structure / Content -->
           <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700/50 flex items-center gap-3">
-              <div class="w-8 h-8 rounded-xl bg-[#0EA5E9]/10 flex items-center justify-center">
-                <fa-icon [icon]="faListUl" class="text-[#0EA5E9] text-sm"></fa-icon>
+              <div class="w-8 h-8 rounded-xl bg-accent/10 flex items-center justify-center">
+                <fa-icon [icon]="faListUl" class="text-accent-ink text-sm"></fa-icon>
               </div>
               <h2 class="text-base font-bold text-slate-900 dark:text-white">Course Content</h2>
               <span class="ml-auto text-xs text-slate-400 dark:text-slate-500 font-medium">{{ coursePreview.structure.length }} subjects · {{ totalTopics }} topics</span>
@@ -146,7 +139,7 @@
                 <div class="group">
                   <!-- Subject Row -->
                   <div class="flex items-start gap-4 px-6 py-4 hover:bg-slate-50 dark:hover:bg-slate-700/20 transition">
-                    <div class="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] text-white flex items-center justify-center text-xs font-bold mt-0.5">
+                    <div class="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-accent to-accent-strong text-white flex items-center justify-center text-xs font-bold mt-0.5">
                       {{ i + 1 }}
                     </div>
                     <div class="flex-1 min-w-0">
@@ -158,9 +151,9 @@
                   </div>
                   <!-- Topics -->
                   @if (subject.topics && subject.topics.length > 0) {
-                    <div class="border-l-2 border-[#0EA5E9]/30 ml-[2.75rem] mr-6 mb-2 pl-4">
+                    <div class="border-l-2 border-accent/30 ml-[2.75rem] mr-6 mb-2 pl-4">
                       @for (topic of subject.topics; track topic; let j = $index) {
-                        <div class="flex items-center gap-2.5 py-1.5 text-slate-600 dark:text-slate-400 hover:text-[#0EA5E9] dark:hover:text-[#0EA5E9] transition text-xs">
+                        <div class="flex items-center gap-2.5 py-1.5 text-slate-600 dark:text-slate-400 hover:text-accent-ink dark:hover:text-accent-ink transition text-xs">
                           <fa-icon [icon]="faBookOpen" class="text-slate-300 dark:text-slate-600 flex-shrink-0"></fa-icon>
                           <span>{{ topic.name }}</span>
                         </div>
@@ -181,15 +174,15 @@
           <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 overflow-hidden">
             <!-- Header -->
             <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700/50 flex items-center gap-3">
-              <div class="w-8 h-8 rounded-xl bg-[#FBBF24]/10 flex items-center justify-center">
-                <fa-icon [icon]="faStar" class="text-[#FBBF24] text-sm"></fa-icon>
+              <div class="w-8 h-8 rounded-xl bg-brand-amber/10 flex items-center justify-center">
+                <fa-icon [icon]="faStar" class="text-amber-ink text-sm"></fa-icon>
               </div>
               <h2 class="text-base font-bold text-slate-900 dark:text-white">Reviews & Ratings</h2>
               <div class="ml-auto flex gap-2">
                 @if (isAuthenticated && isEnrolled && !userReview && !showReviewForm) {
                   <button
                     (click)="openReviewForm()"
-                    class="bg-[#0EA5E9] hover:bg-[#2563EB] text-white text-xs font-semibold px-4 py-1.5 rounded-xl flex items-center gap-1.5 transition shadow-sm shadow-[#0EA5E9]/20">
+                    class="bg-accent hover:bg-accent-strong text-white text-xs font-semibold px-4 py-1.5 rounded-xl flex items-center gap-1.5 transition shadow-sm shadow-accent/20">
                     <fa-icon [icon]="faPen"></fa-icon>
                     Write Review
                   </button>
@@ -209,7 +202,7 @@
               <!-- Loading -->
               @if (loadingReviewStats) {
                 <div class="text-center py-10 flex flex-col items-center gap-2">
-                  <fa-icon [icon]="faSpinner" animation="spin" class="text-2xl text-[#0EA5E9]"></fa-icon>
+                  <fa-icon [icon]="faSpinner" animation="spin" class="text-2xl text-accent-ink"></fa-icon>
                   <p class="text-sm text-slate-500">Loading reviews...</p>
                 </div>
               }
@@ -233,9 +226,9 @@
                       @for (star of [5, 4, 3, 2, 1]; track star) {
                         <div class="flex items-center gap-2">
                           <span class="text-xs text-slate-600 dark:text-slate-400 w-4 text-right font-medium">{{ star }}</span>
-                          <fa-icon [icon]="faStar" class="text-[#FBBF24] text-xs flex-shrink-0"></fa-icon>
+                          <fa-icon [icon]="faStar" class="text-amber-ink text-xs flex-shrink-0"></fa-icon>
                           <div class="flex-1 bg-slate-100 dark:bg-slate-700/50 rounded-full h-1.5 overflow-hidden">
-                            <div class="bg-gradient-to-r from-[#FBBF24] to-[#F59E0B] h-full rounded-full transition-all duration-500"
+                            <div class="bg-gradient-to-r from-brand-amber to-brand-amber-dark h-full rounded-full transition-all duration-500"
                               [style.width.%]="reviewStats.review_count > 0 ? ((reviewStats.rating_distribution[star] || 0) / reviewStats.review_count * 100) : 0">
                             </div>
                           </div>
@@ -268,8 +261,8 @@
               <!-- CTA for non-enrolled -->
               @if (!isAuthenticated || !isEnrolled) {
                 <div class="text-center py-8 bg-slate-50 dark:bg-slate-800/40 rounded-2xl mb-6 border border-slate-100 dark:border-slate-700/30">
-                  <div class="w-12 h-12 rounded-2xl bg-[#FBBF24]/10 flex items-center justify-center mx-auto mb-3">
-                    <fa-icon [icon]="faStar" class="text-[#FBBF24] text-xl"></fa-icon>
+                  <div class="w-12 h-12 rounded-2xl bg-brand-amber/10 flex items-center justify-center mx-auto mb-3">
+                    <fa-icon [icon]="faStar" class="text-amber-ink text-xl"></fa-icon>
                   </div>
                   <h3 class="font-semibold text-slate-800 dark:text-slate-200 text-sm mb-1">
                     {{ !isAuthenticated ? 'Login to Leave a Review' : 'Enroll to Leave a Review' }}
@@ -293,13 +286,12 @@
         <div class="lg:col-span-1">
           <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 overflow-hidden sticky top-20">
             <!-- Top Accent -->
-            <div class="h-0.5 bg-gradient-to-r from-[#0EA5E9] to-[#2563EB]"></div>
 
             <div class="p-6">
               <!-- Enrolled Banner -->
               @if (isEnrolled) {
-                <div class="mb-5 bg-[#10B981]/10 border border-[#10B981]/20 text-[#059669] px-4 py-3 rounded-xl flex items-center gap-2 text-sm font-medium">
-                  <fa-icon [icon]="faCheckCircle" class="text-[#10B981]"></fa-icon>
+                <div class="mb-5 bg-brand-emerald/10 border border-brand-emerald/20 text-emerald-ink px-4 py-3 rounded-xl flex items-center gap-2 text-sm font-medium">
+                  <fa-icon [icon]="faCheckCircle" class="text-emerald-ink"></fa-icon>
                   You're enrolled in this course
                 </div>
               }
@@ -316,7 +308,7 @@
                 @if (isEnrolled) {
                   <button
                     (click)="startLearning()"
-                    class="w-full bg-[#0EA5E9] hover:bg-[#2563EB] text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-[#0EA5E9]/20">
+                    class="w-full bg-accent hover:bg-accent-strong text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-accent/20">
                     <fa-icon [icon]="faPlay"></fa-icon>
                     Continue Learning
                   </button>
@@ -325,7 +317,7 @@
                   <button
                     (click)="enrollInCourse()"
                     [disabled]="enrolling"
-                    class="w-full bg-[#10B981] hover:bg-[#059669] disabled:bg-slate-400 text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-[#10B981]/20">
+                    class="w-full bg-brand-emerald-solid hover:bg-brand-emerald-solid-hover disabled:bg-slate-400 text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-brand-emerald/20">
                     @if (enrolling) {
                       <fa-icon [icon]="faSpinner" animation="spin"></fa-icon>
                       <span>Enrolling...</span>
@@ -338,7 +330,7 @@
                 @if (!isAuthenticated) {
                   <button
                     (click)="enrollInCourse()"
-                    class="w-full bg-[#0EA5E9] hover:bg-[#2563EB] text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-[#0EA5E9]/20">
+                    class="w-full bg-accent hover:bg-accent-strong text-white font-bold px-6 py-3 rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-accent/20">
                     Login to Enroll
                   </button>
                 }
@@ -354,21 +346,21 @@
                 <p class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">This course includes</p>
                 <ul class="space-y-2.5">
                   <li class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
-                    <div class="w-7 h-7 rounded-lg bg-[#0EA5E9]/10 flex items-center justify-center flex-shrink-0">
-                      <fa-icon [icon]="faBookOpen" class="text-[#0EA5E9] text-xs"></fa-icon>
+                    <div class="w-7 h-7 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0">
+                      <fa-icon [icon]="faBookOpen" class="text-accent-ink text-xs"></fa-icon>
                     </div>
                     {{ coursePreview.structure.length || 0 }} subjects
                   </li>
                   <li class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
-                    <div class="w-7 h-7 rounded-lg bg-[#0EA5E9]/10 flex items-center justify-center flex-shrink-0">
-                      <fa-icon [icon]="faListUl" class="text-[#0EA5E9] text-xs"></fa-icon>
+                    <div class="w-7 h-7 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0">
+                      <fa-icon [icon]="faListUl" class="text-accent-ink text-xs"></fa-icon>
                     </div>
                     {{ totalTopics }} topics
                   </li>
                   @if (coursePreview.course.estimated_duration_hours) {
                     <li class="flex items-center gap-3 text-sm text-slate-700 dark:text-slate-300">
-                      <div class="w-7 h-7 rounded-lg bg-[#0EA5E9]/10 flex items-center justify-center flex-shrink-0">
-                        <fa-icon [icon]="faClock" class="text-[#0EA5E9] text-xs"></fa-icon>
+                      <div class="w-7 h-7 rounded-lg bg-accent/10 flex items-center justify-center flex-shrink-0">
+                        <fa-icon [icon]="faClock" class="text-accent-ink text-xs"></fa-icon>
                       </div>
                       {{ formatDuration(coursePreview.course.estimated_duration_hours) }} of content
                     </li>

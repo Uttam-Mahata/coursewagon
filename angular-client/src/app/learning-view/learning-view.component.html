@@ -1,4 +1,4 @@
-<div class="flex h-screen bg-slate-50 dark:bg-[#0F172A] overflow-hidden">
+<div class="flex h-screen bg-slate-50 dark:bg-slate-900 overflow-hidden">
 
   <!-- Mobile Sidebar Overlay -->
   @if (isSidebarOpen) {
@@ -20,7 +20,7 @@
     class="w-72 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-transform duration-300 md:h-[calc(100vh)] md:sticky md:top-0 overflow-hidden">
 
     <!-- Course Header -->
-    <div class="p-5 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] shrink-0">
+    <div class="p-5 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-br from-accent to-accent-strong shrink-0">
       <div class="flex items-start justify-between gap-2 mb-3">
         <h2 class="text-white font-bold text-sm line-clamp-2 leading-snug">{{ course?.name }}</h2>
         <button
@@ -61,24 +61,24 @@
                   @for (topic of chapter.topics; track topic) {
                     <div
                       (click)="selectTopic(topic.id)"
-                      [class.bg-[#0EA5E9]/10]="topicId === topic.id"
+                      [class.bg-accent/10]="topicId === topic.id"
                       [class.border-l-2]="topicId === topic.id"
                       [class.border-transparent]="topicId !== topic.id"
-                      [class.border-[#0EA5E9]]="topicId === topic.id"
+                      [class.border-accent]="topicId === topic.id"
                       class="flex items-start gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors duration-150 border-l-2">
 
                       <!-- Status Icon -->
                       @if (isTopicCompleted(topic.id)) {
                         <fa-icon
                           [icon]="faCheckCircle"
-                          class="text-[#10B981] mt-0.5 shrink-0 text-sm">
+                          class="text-emerald-ink mt-0.5 shrink-0 text-sm">
                         </fa-icon>
                       }
                       @if (!isTopicCompleted(topic.id)) {
                         <fa-icon
                           [icon]="faCircle"
                           class="mt-0.5 shrink-0 text-[10px]"
-                          [class.text-[#0EA5E9]]="topicId === topic.id"
+                          [class.text-accent-ink]="topicId === topic.id"
                           [class.text-slate-300]="topicId !== topic.id"
                           [class.dark:text-slate-600]="topicId !== topic.id">
                         </fa-icon>
@@ -88,7 +88,7 @@
                       <span
                         class="text-sm leading-snug"
                         [class.font-semibold]="topicId === topic.id"
-                        [class.text-[#0EA5E9]]="topicId === topic.id"
+                        [class.text-accent-ink]="topicId === topic.id"
                         [class.text-slate-700]="topicId !== topic.id"
                         [class.dark:text-slate-300]="topicId !== topic.id">
                         {{ topic.name }}
@@ -114,14 +114,14 @@
       <div class="md:hidden px-4 py-3 flex items-center justify-between gap-3">
         <button
           (click)="toggleSidebar()"
-          class="flex items-center gap-2 bg-[#0EA5E9] hover:bg-[#2563EB] text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0">
+          class="flex items-center gap-2 bg-accent hover:bg-accent-strong text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0">
           <fa-icon [icon]="faList"></fa-icon>
           <span class="truncate max-w-[120px]">{{ currentSubject?.name || 'Outline' }}</span>
         </button>
 
         <button
           (click)="goBackToDashboard()"
-          class="text-[#0EA5E9] hover:text-[#2563EB] flex items-center gap-1 text-sm font-medium transition-colors shrink-0">
+          class="text-accent-ink hover:text-accent-ink flex items-center gap-1 text-sm font-medium transition-colors shrink-0">
           <fa-icon [icon]="faArrowLeft" class="text-xs"></fa-icon>
           Dashboard
         </button>
@@ -155,7 +155,7 @@
           </button>
           <button
             (click)="goBackToDashboard()"
-            class="text-[#0EA5E9] hover:text-[#2563EB] flex items-center gap-2 font-medium text-sm transition-colors">
+            class="text-accent-ink hover:text-accent-ink flex items-center gap-2 font-medium text-sm transition-colors">
             <fa-icon [icon]="faArrowLeft"></fa-icon>
             Back to Dashboard
           </button>
@@ -177,13 +177,12 @@
     </header>
 
     <!-- Scrollable Content -->
-    <div class="flex-1 overflow-y-auto bg-slate-50 dark:bg-[#0F172A]">
+    <div class="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-900">
 
       <!-- Loading -->
       @if (loading || loadingContent) {
-        <div class="flex flex-col items-center justify-center h-full gap-4 py-24">
-          <div class="animate-spin rounded-full h-14 w-14 border-t-4 border-b-4 border-[#0EA5E9]"></div>
-          <p class="text-slate-500 dark:text-slate-400 text-sm">Loading content&hellip;</p>
+        <div class="flex items-center justify-center h-full">
+          <app-loading-spinner size="md" [fullPage]="false" label="Loading content…"></app-loading-spinner>
         </div>
       }
 
@@ -223,7 +222,7 @@
           @if (videoUrl) {
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 mb-6">
               <h3 class="text-base font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
-                <fa-icon [icon]="faBookOpen" class="text-[#0EA5E9]"></fa-icon>
+                <fa-icon [icon]="faBookOpen" class="text-accent-ink"></fa-icon>
                 Video Lesson
               </h3>
               <video controls class="w-full rounded-xl shadow-md max-h-96">
@@ -246,7 +245,7 @@
                 @if (content && content.includes('\\begin{cases}')) {
                   <button
                     (click)="mathRendererService.renderMathJax()"
-                    class="text-xs text-[#0EA5E9] hover:text-[#2563EB] mt-3 underline underline-offset-2 transition-colors">
+                    class="text-xs text-accent-ink hover:text-accent-ink mt-3 underline underline-offset-2 transition-colors">
                     Equations not rendering correctly? Click here to refresh.
                   </button>
                 }
@@ -259,13 +258,13 @@
             @if (!isTopicCompleted(topicId!)) {
               <button
                 (click)="markTopicComplete()"
-                class="bg-[#10B981] hover:bg-[#059669] text-white font-semibold px-6 py-2.5 rounded-xl flex items-center gap-2.5 shadow-sm transition-colors duration-200">
+                class="bg-brand-emerald-solid hover:bg-brand-emerald-solid-hover text-white font-semibold px-6 py-2.5 rounded-xl flex items-center gap-2.5 shadow-sm transition-colors duration-200">
                 <fa-icon [icon]="faCheckCircle"></fa-icon>
                 Mark as Complete
               </button>
             }
             @if (isTopicCompleted(topicId!)) {
-              <div class="bg-[#10B981]/10 border border-[#10B981]/30 text-[#10B981] font-semibold px-6 py-2.5 rounded-xl flex items-center gap-2.5">
+              <div class="bg-brand-emerald/10 border border-brand-emerald/30 text-emerald-ink font-semibold px-6 py-2.5 rounded-xl flex items-center gap-2.5">
                 <fa-icon [icon]="faCheckCircle"></fa-icon>
                 Completed
               </div>
@@ -303,7 +302,7 @@
           (click)="nextTopic()"
           [disabled]="!hasNextTopic"
           [ngClass]="{'opacity-40 cursor-not-allowed': !hasNextTopic}"
-          class="flex items-center gap-2 bg-[#0EA5E9] hover:bg-[#2563EB] disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm transition-colors duration-200">
+          class="flex items-center gap-2 bg-accent hover:bg-accent-strong disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm transition-colors duration-200">
           Next
           <fa-icon [icon]="faChevronRight"></fa-icon>
         </button>

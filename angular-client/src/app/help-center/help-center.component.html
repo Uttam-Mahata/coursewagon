@@ -1,27 +1,27 @@
 <div class="min-h-screen bg-slate-50 dark:bg-slate-900">
 
   <!-- ═══ HERO ═══ -->
-  <section class="relative bg-[#0F172A] overflow-hidden py-20 px-4">
+  <section class="dark-surface relative bg-slate-900 overflow-hidden py-20 px-4">
     <!-- Grid overlay -->
     <div class="absolute inset-0 opacity-[0.04]"
          style="background-image: linear-gradient(#94a3b8 1px, transparent 1px), linear-gradient(to right, #94a3b8 1px, transparent 1px); background-size: 40px 40px;">
     </div>
     <!-- Ambient orbs -->
-    <div class="absolute top-0 right-1/3 w-96 h-96 bg-[#0EA5E9]/20 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute bottom-0 left-1/4 w-80 h-80 bg-[#2563EB]/15 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-0 right-1/3 w-96 h-96 bg-accent/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 left-1/4 w-80 h-80 bg-accent-strong/15 rounded-full blur-3xl pointer-events-none"></div>
 
     <div class="relative max-w-4xl mx-auto text-center">
       <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-white/90 text-sm font-medium px-4 py-2 rounded-full mb-8 backdrop-blur-sm">
         <span class="relative flex h-2 w-2">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2 w-2 bg-[#10B981]"></span>
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-emerald opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-emerald"></span>
         </span>
         Support Center
       </div>
 
       <h1 class="text-5xl md:text-6xl font-black text-white mb-4 leading-tight tracking-tight">
         Help
-        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#0EA5E9] to-[#10B981]"> Center</span>
+        Center
       </h1>
       <p class="text-slate-400 text-lg mb-10 max-w-2xl mx-auto">
         Find answers to your questions and learn how to make the most of CourseWagon.
@@ -36,7 +36,7 @@
           (input)="searchQuery = $any($event.target).value"
           (keyup.enter)="onSearch()"
           placeholder="Search for answers…"
-          class="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl pl-12 pr-6 py-4 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/60 focus:border-[#0EA5E9]/60 transition-all" />
+          class="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl pl-12 pr-6 py-4 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-accent/60 focus:border-accent/60 transition-all" />
       </div>
     </div>
   </section>
@@ -47,22 +47,22 @@
 
       <div (click)="scrollToSection('getting-started')"
            class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6 hover:shadow-lg hover:-translate-y-1 cursor-pointer transition-all group">
-        <div class="w-12 h-12 rounded-xl bg-[#0EA5E9]/10 flex items-center justify-center text-2xl mb-4 group-hover:bg-[#0EA5E9]/20 transition-colors">
+        <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-2xl mb-4 group-hover:bg-accent/20 transition-colors">
           🚀
         </div>
         <h3 class="text-base font-semibold text-slate-800 dark:text-white mb-1">Getting Started</h3>
         <p class="text-sm text-slate-500 dark:text-slate-400">Learn the basics of using CourseWagon</p>
-        <span class="inline-block mt-3 text-xs font-medium text-[#0EA5E9] bg-[#0EA5E9]/10 px-2.5 py-1 rounded-full">3 articles</span>
+        <span class="inline-block mt-3 text-xs font-medium text-accent-ink bg-accent/10 px-2.5 py-1 rounded-full">3 articles</span>
       </div>
 
       <div (click)="scrollToSection('course-authoring')"
            class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6 hover:shadow-lg hover:-translate-y-1 cursor-pointer transition-all group">
-        <div class="w-12 h-12 rounded-xl bg-[#2563EB]/10 flex items-center justify-center text-2xl mb-4 group-hover:bg-[#2563EB]/20 transition-colors">
+        <div class="w-12 h-12 rounded-xl bg-accent-strong/10 flex items-center justify-center text-2xl mb-4 group-hover:bg-accent-strong/20 transition-colors">
           ✍️
         </div>
         <h3 class="text-base font-semibold text-slate-800 dark:text-white mb-1">Course Authoring</h3>
         <p class="text-sm text-slate-500 dark:text-slate-400">Create and structure your courses</p>
-        <span class="inline-block mt-3 text-xs font-medium text-[#2563EB] bg-[#2563EB]/10 px-2.5 py-1 rounded-full">4 articles</span>
+        <span class="inline-block mt-3 text-xs font-medium text-accent-ink bg-accent-strong/10 px-2.5 py-1 rounded-full">4 articles</span>
       </div>
 
       <div (click)="scrollToSection('troubleshooting')"
@@ -77,12 +77,12 @@
 
       <div (click)="scrollToSection('contact')"
            class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6 hover:shadow-lg hover:-translate-y-1 cursor-pointer transition-all group">
-        <div class="w-12 h-12 rounded-xl bg-[#10B981]/10 flex items-center justify-center text-2xl mb-4 group-hover:bg-[#10B981]/20 transition-colors">
+        <div class="w-12 h-12 rounded-xl bg-brand-emerald/10 flex items-center justify-center text-2xl mb-4 group-hover:bg-brand-emerald/20 transition-colors">
           💬
         </div>
         <h3 class="text-base font-semibold text-slate-800 dark:text-white mb-1">Contact Us</h3>
         <p class="text-sm text-slate-500 dark:text-slate-400">Get in touch with our support team</p>
-        <span class="inline-block mt-3 text-xs font-medium text-[#10B981] bg-[#10B981]/10 px-2.5 py-1 rounded-full">Email & links</span>
+        <span class="inline-block mt-3 text-xs font-medium text-emerald-ink bg-brand-emerald/10 px-2.5 py-1 rounded-full">Email & links</span>
       </div>
 
     </div>
@@ -94,7 +94,7 @@
     <!-- ── Getting Started ── -->
     <div id="getting-started" class="mb-16 scroll-mt-24">
       <div class="flex items-center gap-3 mb-8">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] flex items-center justify-center text-white text-base">🚀</div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-accent-strong flex items-center justify-center text-white text-base">🚀</div>
         <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Getting Started</h2>
       </div>
 
@@ -103,36 +103,23 @@
         <div class="border-b border-slate-100 dark:border-slate-700">
           <button (click)="toggleFaq(0)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <span class="font-semibold text-slate-800 dark:text-white">How do I create an account?</span>
-            <span class="text-[#0EA5E9] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[0] ? '−' : '+' }}</span>
+            <span class="text-accent-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[0] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[0]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
-              <p class="mb-3">You can create an account in two ways:</p>
-              <ol class="list-decimal ml-5 space-y-2 text-sm">
-                <li><strong class="text-slate-700 dark:text-slate-200">Email / Password:</strong> Click "Sign Up" on the authentication page, fill in your name, email, and password, then submit.</li>
-                <li><strong class="text-slate-700 dark:text-slate-200">Google Sign-In:</strong> Click "Sign up with Google" and authorize with your Google account for instant access.</li>
-              </ol>
-              <p class="mt-3 text-sm">After registration you will be automatically logged in and can start creating courses.</p>
+              <p>Select <strong>Continue with Google</strong> and choose your Google account. Your first sign-in creates a CourseWagon account if the email is new.</p>
             </div>
           }
         </div>
 
         <div class="border-b border-slate-100 dark:border-slate-700">
           <button (click)="toggleFaq(1)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
-            <span class="font-semibold text-slate-800 dark:text-white">What if I forget my password?</span>
-            <span class="text-[#0EA5E9] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[1] ? '−' : '+' }}</span>
+            <span class="font-semibold text-slate-800 dark:text-white">How do I access my existing CourseWagon account?</span>
+            <span class="text-accent-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[1] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[1]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
-              <p class="mb-3">To reset your password:</p>
-              <ol class="list-decimal ml-5 space-y-2 text-sm">
-                <li>Go to the login page and click "Forgot password?"</li>
-                <li>Enter your registered email address</li>
-                <li>Check your email for a password reset link</li>
-                <li>Click the link and enter your new password</li>
-                <li>Confirm the new password and submit</li>
-              </ol>
-              <p class="mt-3 text-sm">The reset link expires for security reasons. If it expires, simply request a new one.</p>
+              <p>Choose the Google account with the same email address as your CourseWagon account. If you can’t access that Google account, use Google Account recovery.</p>
             </div>
           }
         </div>
@@ -140,7 +127,7 @@
         <div>
           <button (click)="toggleFaq(2)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <span class="font-semibold text-slate-800 dark:text-white">How do I navigate the platform?</span>
-            <span class="text-[#0EA5E9] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[2] ? '−' : '+' }}</span>
+            <span class="text-accent-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[2] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[2]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
@@ -149,7 +136,7 @@
                 <li><strong class="text-slate-700 dark:text-slate-200">Home:</strong> Landing page with platform overview</li>
                 <li><strong class="text-slate-700 dark:text-slate-200">Create Course:</strong> AI-powered course generation tool</li>
                 <li><strong class="text-slate-700 dark:text-slate-200">My Courses:</strong> View and manage all your created courses</li>
-                <li><strong class="text-slate-700 dark:text-slate-200">Profile:</strong> Update your account details and change password</li>
+                <li><strong class="text-slate-700 dark:text-slate-200">Profile:</strong> Update your account details</li>
                 <li><strong class="text-slate-700 dark:text-slate-200">How It Works:</strong> Step-by-step guide to using the platform</li>
               </ul>
             </div>
@@ -162,7 +149,7 @@
     <!-- ── Course Authoring ── -->
     <div id="course-authoring" class="mb-16 scroll-mt-24">
       <div class="flex items-center gap-3 mb-8">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#7c3aed] flex items-center justify-center text-white text-base">✍️</div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent-strong to-[#7c3aed] flex items-center justify-center text-white text-base">✍️</div>
         <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Course Authoring</h2>
       </div>
 
@@ -171,7 +158,7 @@
         <div class="border-b border-slate-100 dark:border-slate-700">
           <button (click)="toggleFaq(3)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <span class="font-semibold text-slate-800 dark:text-white">How does the AI course generator work?</span>
-            <span class="text-[#2563EB] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[3] ? '−' : '+' }}</span>
+            <span class="text-accent-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[3] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[3]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
@@ -191,7 +178,7 @@
         <div class="border-b border-slate-100 dark:border-slate-700">
           <button (click)="toggleFaq(4)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <span class="font-semibold text-slate-800 dark:text-white">How do I use the voice recording feature?</span>
-            <span class="text-[#2563EB] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[4] ? '−' : '+' }}</span>
+            <span class="text-accent-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[4] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[4]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
@@ -212,7 +199,7 @@
         <div class="border-b border-slate-100 dark:border-slate-700">
           <button (click)="toggleFaq(5)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <span class="font-semibold text-slate-800 dark:text-white">Can I edit AI-generated content?</span>
-            <span class="text-[#2563EB] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[5] ? '−' : '+' }}</span>
+            <span class="text-accent-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[5] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[5]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
@@ -230,7 +217,7 @@
         <div>
           <button (click)="toggleFaq(6)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <span class="font-semibold text-slate-800 dark:text-white">What is the course structure hierarchy?</span>
-            <span class="text-[#2563EB] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[6] ? '−' : '+' }}</span>
+            <span class="text-accent-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[6] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[6]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
@@ -268,7 +255,7 @@
           @if (openFaqs[7]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
               <p class="mb-3">CourseWagon supports mathematical equations using LaTeX syntax with KaTeX and MathJax:</p>
-              <div class="bg-slate-900 text-green-400 p-4 rounded-xl font-mono text-sm mb-3 space-y-1">
+              <div class="dark-surface bg-slate-900 text-green-400 p-4 rounded-xl font-mono text-sm mb-3 space-y-1">
                 <p>Inline math: $E = mc^2$</p>
                 <p>Block math: $$\frac{{ '{{' }}n!{{ '}}' }}{{ '{{' }}k!(n-k)!{{ '}}' }} = \binom{{ '{{' }}n{{ '}}' }}{{ '{{' }}k{{ '}}' }}$$</p>
               </div>
@@ -332,24 +319,16 @@
 
         <div class="border-b border-slate-100 dark:border-slate-700">
           <button (click)="toggleFaq(10)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
-            <span class="font-semibold text-slate-800 dark:text-white">Why am I getting an "Invalid credentials" error?</span>
+            <span class="font-semibold text-slate-800 dark:text-white">Why can’t I sign in with Google?</span>
             <span class="text-red-500 text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[10] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[10]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
-              <p class="mb-3">This error occurs when:</p>
               <ul class="list-disc ml-5 space-y-1 text-sm">
-                <li>Your email or password is incorrect</li>
-                <li>Your account does not exist (you may need to sign up first)</li>
-                <li>There is a typo in your email address</li>
+                <li>Allow pop-ups for CourseWagon if the sign-in window was blocked.</li>
+                <li>Check your connection and try again.</li>
+                <li>Contact support if your CourseWagon account has been deactivated.</li>
               </ul>
-              <p class="mt-3 text-sm font-medium text-slate-700 dark:text-slate-200">Solutions:</p>
-              <ol class="list-decimal ml-5 space-y-1 text-sm mt-1">
-                <li>Double-check your email and password</li>
-                <li>Use "Forgot password?" to reset your password</li>
-                <li>Try signing in with Google if you registered that way</li>
-                <li>Create a new account if you have not registered yet</li>
-              </ol>
             </div>
           }
         </div>
@@ -436,7 +415,7 @@
     <!-- ── FAQs ── -->
     <div id="faqs" class="mb-16 scroll-mt-24">
       <div class="flex items-center gap-3 mb-8">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#10B981] to-[#059669] flex items-center justify-center text-white text-base">❓</div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-emerald-solid to-brand-emerald-solid-hover flex items-center justify-center text-white text-base">❓</div>
         <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Frequently Asked Questions</h2>
       </div>
 
@@ -445,7 +424,7 @@
         <div class="border-b border-slate-100 dark:border-slate-700">
           <button (click)="toggleFaq(15)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <span class="font-semibold text-slate-800 dark:text-white">Is my data secure?</span>
-            <span class="text-[#10B981] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[15] ? '−' : '+' }}</span>
+            <span class="text-emerald-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[15] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[15]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
@@ -453,7 +432,7 @@
               <ul class="list-disc ml-5 space-y-1 text-sm">
                 <li>All data is encrypted in transit using HTTPS/TLS</li>
                 <li>Authentication uses Firebase Auth with secure JWT tokens</li>
-                <li>Passwords are hashed and never stored in plain text</li>
+                <li>Google handles sign-in for your account</li>
                 <li>Course data is stored in secure cloud databases (MySQL)</li>
                 <li>Images are stored in Azure Blob Storage and Firebase Storage</li>
               </ul>
@@ -464,7 +443,7 @@
         <div class="border-b border-slate-100 dark:border-slate-700">
           <button (click)="toggleFaq(16)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <span class="font-semibold text-slate-800 dark:text-white">Can I export my courses?</span>
-            <span class="text-[#10B981] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[16] ? '−' : '+' }}</span>
+            <span class="text-emerald-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[16] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[16]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
@@ -483,7 +462,7 @@
         <div class="border-b border-slate-100 dark:border-slate-700">
           <button (click)="toggleFaq(17)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <span class="font-semibold text-slate-800 dark:text-white">Are there any usage limits?</span>
-            <span class="text-[#10B981] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[17] ? '−' : '+' }}</span>
+            <span class="text-emerald-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[17] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[17]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
@@ -502,7 +481,7 @@
         <div class="border-b border-slate-100 dark:border-slate-700">
           <button (click)="toggleFaq(18)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <span class="font-semibold text-slate-800 dark:text-white">Can I share my courses with others?</span>
-            <span class="text-[#10B981] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[18] ? '−' : '+' }}</span>
+            <span class="text-emerald-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[18] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[18]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
@@ -521,7 +500,7 @@
         <div class="border-b border-slate-100 dark:border-slate-700">
           <button (click)="toggleFaq(19)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <span class="font-semibold text-slate-800 dark:text-white">What happens if I delete my account?</span>
-            <span class="text-[#10B981] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[19] ? '−' : '+' }}</span>
+            <span class="text-emerald-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[19] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[19]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
@@ -540,14 +519,14 @@
         <div>
           <button (click)="toggleFaq(20)" class="w-full px-6 py-5 text-left flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
             <span class="font-semibold text-slate-800 dark:text-white">Which browsers are supported?</span>
-            <span class="text-[#10B981] text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[20] ? '−' : '+' }}</span>
+            <span class="text-emerald-ink text-xl font-light ml-4 flex-shrink-0">{{ openFaqs[20] ? '−' : '+' }}</span>
           </button>
           @if (openFaqs[20]) {
             <div class="px-6 pb-5 text-slate-600 dark:text-slate-300">
               <p class="mb-4 text-sm">CourseWagon works best on modern browsers:</p>
               <div class="grid grid-cols-2 gap-3">
-                <div class="bg-[#10B981]/5 dark:bg-[#10B981]/10 p-4 rounded-xl border border-[#10B981]/20">
-                  <p class="font-semibold text-[#059669] dark:text-[#10B981] text-sm mb-2">Fully Supported</p>
+                <div class="bg-brand-emerald/5 dark:bg-brand-emerald/10 p-4 rounded-xl border border-brand-emerald/20">
+                  <p class="font-semibold text-emerald-ink dark:text-emerald-ink text-sm mb-2">Fully Supported</p>
                   <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1">
                     <li>Chrome (latest)</li>
                     <li>Firefox (latest)</li>
@@ -555,8 +534,8 @@
                     <li>Safari 14+</li>
                   </ul>
                 </div>
-                <div class="bg-[#FBBF24]/5 dark:bg-[#FBBF24]/10 p-4 rounded-xl border border-[#FBBF24]/20">
-                  <p class="font-semibold text-[#F59E0B] text-sm mb-2">Limited Support</p>
+                <div class="bg-brand-amber/5 dark:bg-brand-amber/10 p-4 rounded-xl border border-brand-amber/20">
+                  <p class="font-semibold text-amber-ink text-sm mb-2">Limited Support</p>
                   <ul class="text-xs text-slate-600 dark:text-slate-400 space-y-1">
                     <li>Older browser versions</li>
                     <li>Internet Explorer (not recommended)</li>
@@ -574,23 +553,23 @@
     <!-- ── Contact ── -->
     <div id="contact" class="mb-8 scroll-mt-24">
       <div class="flex items-center gap-3 mb-8">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0EA5E9] to-[#10B981] flex items-center justify-center text-white text-base">💬</div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent to-brand-emerald-solid flex items-center justify-center text-white text-base">💬</div>
         <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Contact &amp; Support</h2>
       </div>
 
       <!-- Contact CTA box -->
-      <div class="bg-gradient-to-br from-[#0EA5E9]/10 to-[#2563EB]/10 dark:from-[#0EA5E9]/5 dark:to-[#2563EB]/5 border border-[#0EA5E9]/20 rounded-2xl p-8">
+      <div class="bg-gradient-to-br from-accent/10 to-accent-strong/10 dark:from-accent/5 dark:to-accent-strong/5 border border-accent/20 rounded-2xl p-8">
         <p class="text-slate-700 dark:text-slate-300 text-lg mb-8">Can't find the answer you're looking for? We're here to help!</p>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
           <div>
             <h3 class="font-bold text-slate-800 dark:text-white mb-4">Email Support</h3>
             <div class="flex items-center gap-4 mb-3">
-              <div class="w-11 h-11 rounded-xl bg-[#0EA5E9]/15 flex items-center justify-center text-xl flex-shrink-0">📧</div>
+              <div class="w-11 h-11 rounded-xl bg-accent/15 flex items-center justify-center text-xl flex-shrink-0">📧</div>
               <div>
                 <p class="text-slate-500 dark:text-slate-400 text-sm">Send us an email</p>
                 <a href="mailto:coursewagon@gmail.com"
-                   class="text-[#0EA5E9] hover:text-[#2563EB] font-semibold transition-colors">
+                   class="text-accent-ink hover:text-accent-ink font-semibold transition-colors">
                   coursewagon&#64;gmail.com
                 </a>
               </div>
@@ -603,37 +582,37 @@
             <ul class="space-y-3">
               <li>
                 <a routerLink="/how-it-works"
-                   class="border-b border-slate-100 dark:border-slate-800 py-1 flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-[#0EA5E9] transition-colors text-sm">
-                  <span class="text-[#0EA5E9]">→</span> How It Works Guide
+                   class="border-b border-slate-100 dark:border-slate-800 py-1 flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-accent-ink transition-colors text-sm">
+                  <span class="text-accent-ink">→</span> How It Works Guide
                 </a>
               </li>
               <li>
                 <a routerLink="/terms"
-                   class="border-b border-slate-100 dark:border-slate-800 py-1 flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-[#0EA5E9] transition-colors text-sm">
-                  <span class="text-[#0EA5E9]">→</span> Terms of Service
+                   class="border-b border-slate-100 dark:border-slate-800 py-1 flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-accent-ink transition-colors text-sm">
+                  <span class="text-accent-ink">→</span> Terms of Service
                 </a>
               </li>
               <li>
                 <a routerLink="/privacy-policy"
-                   class="border-b border-slate-100 dark:border-slate-800 py-1 flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-[#0EA5E9] transition-colors text-sm">
-                  <span class="text-[#0EA5E9]">→</span> Privacy Policy
+                   class="border-b border-slate-100 dark:border-slate-800 py-1 flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-accent-ink transition-colors text-sm">
+                  <span class="text-accent-ink">→</span> Privacy Policy
                 </a>
               </li>
               <li>
                 <a routerLink="/write-review"
-                   class="py-1 flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-[#0EA5E9] transition-colors text-sm">
-                  <span class="text-[#0EA5E9]">→</span> Share Your Feedback
+                   class="py-1 flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-accent-ink transition-colors text-sm">
+                  <span class="text-accent-ink">→</span> Share Your Feedback
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div class="mt-8 bg-white/60 dark:bg-slate-800/40 border border-[#0EA5E9]/15 rounded-xl p-6">
+        <div class="mt-8 bg-white/60 dark:bg-slate-800/40 border border-accent/15 rounded-xl p-6">
           <h4 class="font-bold text-slate-800 dark:text-white mb-2">Report a Bug or Request a Feature</h4>
           <p class="text-slate-600 dark:text-slate-400 text-sm mb-3">Help us improve CourseWagon by reporting issues or suggesting new features.</p>
           <p class="text-slate-600 dark:text-slate-400 text-sm">Email us at
-            <a href="mailto:coursewagon@gmail.com" class="text-[#0EA5E9] font-semibold hover:underline">coursewagon&#64;gmail.com</a>
+            <a href="mailto:coursewagon@gmail.com" class="text-accent-ink font-semibold hover:underline">coursewagon&#64;gmail.com</a>
             with a detailed description, steps to reproduce, screenshots if applicable, and your browser/device info.
           </p>
         </div>
@@ -646,7 +625,7 @@
   @if (showBackToTop) {
     <button
       (click)="scrollToTop()"
-      class="fixed bottom-8 right-8 bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] text-white w-12 h-12 rounded-full shadow-lg shadow-[#0EA5E9]/30 hover:shadow-[#0EA5E9]/50 hover:-translate-y-0.5 transition-all z-50 flex items-center justify-center"
+      class="fixed bottom-8 right-8 bg-gradient-to-br from-accent to-accent-strong text-white w-12 h-12 rounded-full shadow-lg shadow-accent/30 hover:shadow-accent/50 hover:-translate-y-0.5 transition-all z-50 flex items-center justify-center"
       aria-label="Back to top">
       <span class="text-lg leading-none">↑</span>
     </button>

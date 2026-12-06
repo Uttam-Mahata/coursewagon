@@ -247,15 +247,6 @@ nav ol {
   row-gap: 0.5rem;
 }
 
-/* Sticky mobile nav */
-.sticky {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background-color: white;
-  z-index: 20;  /* Lower than sidebar */
-}
-
 /* Smooth scrolling for better UX */
 html {
   scroll-behavior: smooth;

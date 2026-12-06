@@ -164,7 +164,9 @@ export class TopicsContentComponent implements OnInit, OnDestroy {
         console.log('Content loaded:', !!content);
       },
       error: (error) => {
-        console.error('Error loading content:', error);
+        if (error?.status !== 404) {
+          console.error('Error loading content:', error);
+        }
         this.content = null;
       }
     });

@@ -364,7 +364,9 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
           }
         },
         error: (err) => {
-          console.error('Error loading content:', err);
+          if (err?.status !== 404) {
+            console.error('Error loading content:', err);
+          }
           this.isLoadingContent = false;
         }
       })

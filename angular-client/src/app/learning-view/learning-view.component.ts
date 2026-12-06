@@ -334,7 +334,9 @@ export class LearningViewComponent implements OnInit, OnDestroy, AfterViewChecke
         this.loadingContent = false;
       },
       error: (err) => {
-        console.error('[LearningView] Error loading content:', err);
+        if (err?.status !== 404) {
+          console.error('[LearningView] Error loading content:', err);
+        }
         this.content = '';
         this.processedContent = null;
         this.videoUrl = null;

@@ -8,8 +8,9 @@ from utils.gemini_helper import GeminiHelper, extract_sql_query
 from utils.cache_helper import cache_helper, invalidate_cache
 from sqlalchemy.orm import Session
 import json
-from agents.curriculum_agents import get_chapter_agent
-from utils.async_helper import run_async_in_sync, run_agent_with_prompt
+from agents.curriculum_agents import CHAPTER_INSTRUCTION, get_chapter_agent
+from agents.schemas import ChapterListOutput
+from utils.llm_provider import LLMProviderFactory
 
 # Configure logging
 logging.basicConfig(
@@ -44,7 +45,7 @@ class ChapterService:
             
             logger.debug(f"Found course: {course.name}")
             
-            agent = get_chapter_agent(api_key=api_key)
+            provider = LLMProviderFactory.get_provider(api_key=api_key)
             prompt = f"""
             Course Name: {course.name}
             Course Description: {course.description}
@@ -52,10 +53,15 @@ class ChapterService:
 
             Generate chapters for this subject.
             """
-            
-            logger.debug("Calling Gemini API via ADK agent")
 
-            response_text = run_agent_with_prompt(agent, prompt)
+            logger.debug("Calling LLM provider for chapter generation")
+
+            response_text = provider.generate_structured(
+                prompt=prompt,
+                instruction=CHAPTER_INSTRUCTION,
+                output_schema=ChapterListOutput,
+                agent_factory=get_chapter_agent,
+            )
 
             response_data = json.loads(response_text)
             logger.debug(f"Received response from Gemini via ADK: {response_data}")

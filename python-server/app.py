@@ -95,6 +95,7 @@ from routes.chapter_routes import chapter_router
 from routes.topic_routes import topic_router
 from routes.content_routes import content_router
 from routes.auth_routes import auth_router
+from routes.oauth_routes import oauth_router
 from routes.testimonial_routes import testimonial_router
 from routes.image_routes import image_router
 from routes.enrollment_routes import enrollment_router
@@ -232,6 +233,7 @@ app.include_router(review_router, prefix="/api")
 app.include_router(admin_router, prefix="/api")
 app.include_router(utility_router, prefix="/api")
 app.include_router(test_auth_router, prefix="/api")
+app.include_router(oauth_router)
 
 # Health check endpoint
 @app.get("/health")

@@ -3,14 +3,14 @@ from repositories.course_repo import CourseRepository
 from models.course import Course
 from models.schemas import CourseContent
 from utils.gemini_helper import GeminiHelper
-from utils.gemini_image_generation_helper import GeminiImageGenerator
 from utils.unified_storage_helper import storage_helper
 from utils.cache_helper import cache_helper, invalidate_cache
 from sqlalchemy.orm import Session
 import logging
 import json
-from agents.curriculum_agents import get_course_agent
-from utils.async_helper import run_async_in_sync, run_agent_with_prompt
+from agents.curriculum_agents import COURSE_INSTRUCTION, get_course_agent
+from agents.schemas import CourseOutput
+from utils.llm_provider import LLMProviderFactory
 
 logger = logging.getLogger(__name__)
 
@@ -21,10 +21,15 @@ class CourseService:
 
     def add_course(self, course_name, user_id, api_key: str = None):
         try:
-            agent = get_course_agent(api_key=api_key)
+            provider = LLMProviderFactory.get_provider(api_key=api_key)
             prompt = f"Create a course based on this input: '{course_name}'"
 
-            response_text = run_agent_with_prompt(agent, prompt)
+            response_text = provider.generate_structured(
+                prompt=prompt,
+                instruction=COURSE_INSTRUCTION,
+                output_schema=CourseOutput,
+                agent_factory=get_course_agent,
+            )
             response_data = json.loads(response_text)
 
             course = Course(
@@ -35,7 +40,7 @@ class CourseService:
             created_course = self.course_repo.add_course(course)
 
             try:
-                image_generator = GeminiImageGenerator(api_key=api_key)
+                image_generator = LLMProviderFactory.get_image_generator(api_key=api_key)
                 image_bytes = image_generator.generate_course_image(created_course.name, created_course.description)
                 if image_bytes:
                     image_path = f"courses/{created_course.id}/cover"
@@ -105,8 +110,8 @@ class CourseService:
             
             # Try to generate an image using environment API key
             try:
-                # Initialize image generator using environment variables
-                image_generator = GeminiImageGenerator()
+                # Initialize image generator using configured provider
+                image_generator = LLMProviderFactory.get_image_generator()
                 
                 # Generate image
                 image_bytes = image_generator.generate_course_image(course.name, course.description)
@@ -196,10 +201,15 @@ class CourseService:
             
             logger.info(f"Transcribed text: {transcribed_text[:100]}...")
             
-            agent = get_course_agent(api_key=api_key)
+            provider = LLMProviderFactory.get_provider(api_key=api_key)
             prompt = f"Create a course based on this input: '{transcribed_text}'"
-            
-            response_text = run_agent_with_prompt(agent, prompt)
+
+            response_text = provider.generate_structured(
+                prompt=prompt,
+                instruction=COURSE_INSTRUCTION,
+                output_schema=CourseOutput,
+                agent_factory=get_course_agent,
+            )
             
             response_data = json.loads(response_text)
             
@@ -211,7 +221,7 @@ class CourseService:
             created_course = self.course_repo.add_course(course)
             
             try:
-                image_generator = GeminiImageGenerator(api_key=api_key)
+                image_generator = LLMProviderFactory.get_image_generator(api_key=api_key)
                 image_bytes = image_generator.generate_course_image(created_course.name, created_course.description)
                 if image_bytes:
                     image_path = f"courses/{created_course.id}/cover"

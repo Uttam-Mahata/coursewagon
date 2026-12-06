@@ -113,17 +113,92 @@ class AuthService:
             
         return self.user_repository.update_user(user, is_active=is_active)
 
+    def _upsert_google_user_and_issue_tokens(self, email: str, full_name: str = ""):
+        """Create or update a verified Google user and return JWT tokens + user dict."""
+        user = self.user_repository.get_user_by_email(email)
+
+        if not user:
+            is_valid, error_message = validate_email(email, check_smtp=False)
+            if not is_valid:
+                logger.warning(f"Email validation failed for Google user {email}: {error_message}")
+                raise ValueError(f"Invalid email address: {error_message}")
+
+        if user:
+            if not user.is_active:
+                raise ValueError("Your account has been deactivated. Please contact support for assistance.")
+
+            self.user_repository.update_last_login(user)
+
+            update_data = {} if user.email_verified else {"email_verified": True}
+            if full_name and not user.first_name:
+                name_parts = full_name.split(' ', 1)
+                update_data['first_name'] = name_parts[0]
+                if len(name_parts) > 1:
+                    update_data['last_name'] = name_parts[1]
+
+            if update_data:
+                self.user_repository.update_user(user, **update_data)
+
+            logger.info(f"Google login successful for existing user: {email}")
+        else:
+            name_parts = full_name.split(' ', 1) if full_name else ['', '']
+            first_name = name_parts[0] if name_parts else ''
+            last_name = name_parts[1] if len(name_parts) > 1 else ''
+
+            # Satisfy the existing non-null password columns for Google accounts.
+            random_password = secrets.token_urlsafe(32)
+
+            user = self.user_repository.create_user(
+                email=email,
+                password=random_password,
+                first_name=first_name,
+                last_name=last_name,
+                email_verified=True
+            )
+
+            logger.info(f"Google registration successful for new user: {email}")
+
+            try:
+                background_task_service.send_email_async(
+                    self.email_service,
+                    'send_welcome_email',
+                    user
+                )
+                self.user_repository.update_user(user, welcome_email_sent=True)
+            except Exception as e:
+                logger.error(f"Failed to schedule Google user welcome email: {e}")
+
+        access_token = self._create_access_token(user.id)
+        refresh_token = self._create_refresh_token(user.id)
+
+        if isinstance(access_token, bytes):
+            access_token = access_token.decode('utf-8')
+        if isinstance(refresh_token, bytes):
+            refresh_token = refresh_token.decode('utf-8')
+
+        return {
+            'access_token': access_token,
+            'refresh_token': refresh_token,
+            'user': user.to_dict()
+        }
+
+    def authenticate_google_oauth_user(self, email: str, full_name: str = ""):
+        """Authenticate or register a user via verified Google OAuth2 userinfo."""
+        if not email:
+            raise ValueError("Email is required from Google authentication")
+        return self._upsert_google_user_and_issue_tokens(email=email, full_name=full_name)
+
     def authenticate_google_user(self, firebase_token, user_data):
         """Authenticate or register a user via Google Firebase token"""
         try:
             # Import Firebase Admin service
             from services.firebase_admin_service import firebase_admin_service
-            
+
             # Verify the Firebase ID token
             firebase_user = firebase_admin_service.verify_id_token(firebase_token)
             if not firebase_user:
                 raise ValueError("Invalid Firebase token")
-            
+
             if firebase_user.get('provider') != 'google.com' or firebase_user.get('email_verified') is not True:
                 raise ValueError("Sign in with a verified Google account.")
 
@@ -131,90 +206,15 @@ class AuthService:
             email = firebase_user.get('email')
             if not email:
                 raise ValueError("Email is required from Google authentication")
-            
+
             # Ensure email matches the user data (security check)
             if user_data.get('email') and user_data.get('email') != email:
                 raise ValueError("Email mismatch between token and user data")
-            
+
             logger.info(f"Firebase token verified for email: {email}")
-            
-            # Validate email deliverability (only for new users)
-            user = self.user_repository.get_user_by_email(email)
+            full_name = firebase_user.get('name') or user_data.get('displayName', '')
+            return self._upsert_google_user_and_issue_tokens(email=email, full_name=full_name)
 
-            if not user:
-                # Validate email before creating new user
-                is_valid, error_message = validate_email(email, check_smtp=False)
-                if not is_valid:
-                    logger.warning(f"Email validation failed for Google user {email}: {error_message}")
-                    raise ValueError(f"Invalid email address: {error_message}")
-
-            if user:
-                if not user.is_active:
-                    raise ValueError("Your account has been deactivated. Please contact support for assistance.")
-
-                # User exists, update last login and return auth data
-                self.user_repository.update_last_login(user)
-                
-                # Update user info from verified Firebase data if available
-                update_data = {} if user.email_verified else {"email_verified": True}
-                firebase_name = firebase_user.get('name')
-                if firebase_name and not user.first_name:
-                    # Parse display name into first and last name
-                    name_parts = firebase_name.split(' ', 1)
-                    update_data['first_name'] = name_parts[0]
-                    if len(name_parts) > 1:
-                        update_data['last_name'] = name_parts[1]
-                
-                if update_data:
-                    self.user_repository.update_user(user, **update_data)
-                
-                logger.info(f"Google login successful for existing user: {email}")
-            else:
-                # Create new user from verified Firebase data
-                firebase_name = firebase_user.get('name') or user_data.get('displayName', '')
-                name_parts = firebase_name.split(' ', 1) if firebase_name else ['', '']
-                first_name = name_parts[0] if name_parts else ''
-                last_name = name_parts[1] if len(name_parts) > 1 else ''
-                
-                # Satisfy the existing non-null password columns for Google accounts.
-                random_password = secrets.token_urlsafe(32)
-                
-                user = self.user_repository.create_user(
-                    email=email,
-                    password=random_password,
-                    first_name=first_name,
-                    last_name=last_name,
-                    email_verified=True
-                )
-                
-                logger.info(f"Google registration successful for new user: {email}")
-
-                try:
-                    background_task_service.send_email_async(
-                        self.email_service,
-                        'send_welcome_email',
-                        user
-                    )
-                    self.user_repository.update_user(user, welcome_email_sent=True)
-                except Exception as e:
-                    logger.error(f"Failed to schedule Google user welcome email: {e}")
-
-            # Generate JWT tokens
-            access_token = self._create_access_token(user.id)
-            refresh_token = self._create_refresh_token(user.id)
-            
-            # Ensure tokens are strings, not bytes
-            if isinstance(access_token, bytes):
-                access_token = access_token.decode('utf-8')
-            if isinstance(refresh_token, bytes):
-                refresh_token = refresh_token.decode('utf-8')
-            
-            return {
-                'access_token': access_token,
-                'refresh_token': refresh_token,
-                'user': user.to_dict()
-            }
-            
         except Exception as e:
             logger.error(f"Google authentication error: {str(e)}")
             raise ValueError(f"Google authentication failed: {str(e)}")

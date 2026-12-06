@@ -4,6 +4,7 @@ This ensures that API endpoints are only accessible from allowed frontend domain
 """
 import os
 import logging
+from urllib.parse import urlparse
 from fastapi import Request, HTTPException
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -42,26 +43,24 @@ class OriginValidationMiddleware(BaseHTTPMiddleware):
         
         # For API endpoints, validate origin/referer
         if request.url.path.startswith("/api/"):
-            # Check if endpoint requires authentication (has Authorization or Cookie)
-            has_auth = (
-                request.headers.get("Authorization") or 
-                request.cookies.get("access_token")
-            )
-            
-            # If endpoint has authentication, let the auth middleware handle it
-            # Only validate origin for public (unauthenticated) requests
-            if not has_auth:
+            auth_header = (request.headers.get("Authorization") or "").strip()
+            has_cookie_auth = bool(request.cookies.get("access_token"))
+            is_state_changing = request.method in ("POST", "PUT", "PATCH", "DELETE")
+
+            # Enforce origin validation on unauthenticated requests and on all
+            # state-changing browser requests that lack an Authorization header
+            # (e.g., cookie-authenticated POST/PUT/PATCH/DELETE).
+            if not auth_header and (is_state_changing or not has_cookie_auth):
                 origin = request.headers.get("Origin") or request.headers.get("Referer", "")
                 
                 # Clean up referer to get just the origin
                 if origin.startswith("http"):
                     # Extract just the protocol and domain from referer
-                    from urllib.parse import urlparse
                     parsed = urlparse(origin)
                     origin = f"{parsed.scheme}://{parsed.netloc}"
                 
-                # Check if origin is in allowed list
-                if not any(allowed in origin for allowed in self.allowed_origins):
+                # Check if origin matches an allowed origin exactly
+                if origin not in self.allowed_origins:
                     logger.warning(
                         f"Blocked request to {request.url.path} from unauthorized origin: {origin}"
                     )

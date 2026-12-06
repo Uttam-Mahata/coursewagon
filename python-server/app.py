@@ -228,7 +228,8 @@ app.include_router(learning_router, prefix="/api")
 app.include_router(review_router, prefix="/api")
 app.include_router(admin_router, prefix="/api")
 app.include_router(utility_router, prefix="/api")
-app.include_router(test_auth_router, prefix="/api")
+if not IS_PRODUCTION:
+    app.include_router(test_auth_router, prefix="/api")
 app.include_router(oauth_router)
 
 # Health check endpoint

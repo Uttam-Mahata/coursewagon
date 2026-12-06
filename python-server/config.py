@@ -58,7 +58,7 @@ class Config:
     MAIL_CONTACT_EMAIL = os.getenv('MAIL_CONTACT_EMAIL', 'contact@coursewagon.live')
     
     # Frontend URL for links in emails
-    FRONTEND_URL = os.getenv('FRONTEND_URL', 'https://coursewagon.live')
+    FRONTEND_URL = os.getenv('FRONTEND_URL', 'https://coursewagon.gradientgeeks.com')
     
     # Application name
     APP_NAME = os.getenv('APP_NAME', 'Course Wagon')

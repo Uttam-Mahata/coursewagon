@@ -27,7 +27,7 @@ class EmailService:
         self.sender_email = os.environ.get('MAIL_DEFAULT_SENDER', 'coursewagon@gradientgeeks.tech')
         self.contact_email = os.environ.get('MAIL_CONTACT_EMAIL', 'coursewagon@gradientgeeks.tech')
         self.app_name = os.environ.get('APP_NAME', 'CourseWagon')
-        self.frontend_url = os.environ.get('FRONTEND_URL', 'https://coursewagon.gradientgeeks.tech')
+        self.frontend_url = os.environ.get('FRONTEND_URL', 'https://coursewagon.gradientgeeks.com')
 
         # Set up Jinja2 environment for email templates
         template_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'templates', 'emails')

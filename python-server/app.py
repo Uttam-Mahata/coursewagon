@@ -141,10 +141,8 @@ app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 if IS_PRODUCTION:
     # Production: ONLY allow production domains (NO localhost!)
     allowed_origins = [
-        "https://coursewagon.live",
-        "https://www.coursewagon.live",
-        "https://coursewagon.web.app",
-        "https://coursewagon.gradientgeeks.tech"
+        "https://coursewagon.gradientgeeks.com",
+        "https://coursewagon.web.app"
     ]
     logger.info("CORS configured for PRODUCTION - localhost access disabled")
 else:
@@ -152,10 +150,8 @@ else:
     allowed_origins = [
         "http://localhost:4200",
         "http://127.0.0.1:4200",
-        "https://coursewagon.live",
-        "https://www.coursewagon.live",
-        "https://coursewagon.web.app",
-        "https://coursewagon.gradientgeeks.tech"
+        "https://coursewagon.gradientgeeks.com",
+        "https://coursewagon.web.app"
     ]
     logger.info("CORS configured for DEVELOPMENT - localhost access enabled")
 

@@ -68,7 +68,7 @@ def _verify_signed_state(state: str) -> dict:
 
 
 def _frontend_error_redirect(message: str) -> RedirectResponse:
-    base = (Config.FRONTEND_URL or "https://coursewagon.live").rstrip("/")
+    base = (Config.FRONTEND_URL or "https://coursewagon.gradientgeeks.com").rstrip("/")
     query = urlencode({"oauth_error": message})
     return RedirectResponse(url=f"{base}/auth?{query}", status_code=302)
 
@@ -155,7 +155,7 @@ async def google_oauth_callback(
             full_name=userinfo.get("name", ""),
         )
 
-        base = (Config.FRONTEND_URL or "https://coursewagon.live").rstrip("/")
+        base = (Config.FRONTEND_URL or "https://coursewagon.gradientgeeks.com").rstrip("/")
         return_url = _sanitize_return_url(state_payload.get("return_url"))
         query = urlencode({"oauth": "success", "returnUrl": return_url})
         redirect = RedirectResponse(url=f"{base}/auth?{query}", status_code=302)

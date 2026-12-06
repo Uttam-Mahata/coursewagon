@@ -92,6 +92,8 @@ class Config:
     AGY_BIN = os.getenv('AGY_BIN', 'agy')
     AGY_MODEL = os.getenv('AGY_MODEL', '')
     AGY_TIMEOUT_SECONDS = int(os.getenv('AGY_TIMEOUT_SECONDS', '180'))
+    AGY_RUNNER_URL = os.getenv('AGY_RUNNER_URL', '').rstrip('/')
+    AGY_RUNNER_TOKEN = os.getenv('AGY_RUNNER_TOKEN', '')
 
     # Google OAuth2 (Client ID / Client Secret)
     GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', '')

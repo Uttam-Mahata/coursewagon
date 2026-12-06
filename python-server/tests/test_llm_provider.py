@@ -10,6 +10,11 @@ if "dotenv" not in sys.modules:
     _dotenv_stub.load_dotenv = lambda *args, **kwargs: None
     sys.modules["dotenv"] = _dotenv_stub
 
+if "requests" not in sys.modules:
+    _req_stub = types.ModuleType("requests")
+    _req_stub.post = MagicMock()
+    sys.modules["requests"] = _req_stub
+
 for _mod_name in (
     "google",
     "google.adk",
@@ -162,6 +167,44 @@ class TestAgyCLIProvider(unittest.TestCase):
         cmd = mock_run.call_args.args[0]
         self.assertIn("--add-dir", cmd)
         self.assertIn("--dangerously-skip-permissions", cmd)
+
+    @patch("utils.llm_provider.requests.post")
+    def test_remote_runner_structured_and_image(self, mock_post):
+        import base64
+
+        mock_post.side_effect = [
+            MagicMock(
+                status_code=200,
+                json=lambda: {
+                    "status": "SUCCESS",
+                    "response": {"name": "Go 101", "description": "Intro"},
+                },
+            ),
+            MagicMock(
+                status_code=200,
+                json=lambda: {
+                    "status": "SUCCESS",
+                    "image_b64": base64.b64encode(b"pngbytes").decode("ascii"),
+                },
+            ),
+        ]
+
+        provider = AgyCLIProvider(
+            runner_url="http://100.117.201.65:8787",
+            runner_token="secret-tok",
+        )
+        structured = provider.generate_structured(
+            prompt="Create Go course",
+            instruction="Design",
+            output_schema=_DummySchema,
+        )
+        self.assertEqual(json.loads(structured), {"name": "Go 101", "description": "Intro"})
+        img = provider.generate_image("Course cover", prefix="go")
+        self.assertEqual(img, b"pngbytes")
+        self.assertEqual(
+            mock_post.call_args_list[0].kwargs["headers"]["Authorization"],
+            "Bearer secret-tok",
+        )
 
 
 class TestGeminiADKProvider(unittest.TestCase):

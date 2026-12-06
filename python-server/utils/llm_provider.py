@@ -1,6 +1,7 @@
 """Provider factory for switching between Gemini ADK and headless agy CLI."""
 
 from abc import ABC, abstractmethod
+import base64
 import json
 import logging
 import os
@@ -8,6 +9,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 from typing import TYPE_CHECKING, Any, Callable, Optional, Type
+
+import requests
 
 if TYPE_CHECKING:
     from pydantic import BaseModel
@@ -129,7 +132,7 @@ class GeminiADKProvider(LLMProvider):
 
 
 class AgyCLIProvider(LLMProvider):
-    """Uses headless `agy -p --dangerously-skip-permissions` for generation."""
+    """Uses headless `agy -p --dangerously-skip-permissions` (local or via remote agy-runner)."""
 
     def __init__(
         self,
@@ -137,11 +140,39 @@ class AgyCLIProvider(LLMProvider):
         agy_bin: Optional[str] = None,
         model: Optional[str] = None,
         timeout_seconds: Optional[int] = None,
+        runner_url: Optional[str] = None,
+        runner_token: Optional[str] = None,
     ):
         super().__init__(api_key=api_key)
         self.agy_bin = agy_bin or Config.AGY_BIN
         self.model = model if model is not None else Config.AGY_MODEL
         self.timeout_seconds = timeout_seconds or Config.AGY_TIMEOUT_SECONDS
+        self.runner_url = (runner_url if runner_url is not None else Config.AGY_RUNNER_URL).rstrip("/")
+        self.runner_token = runner_token if runner_token is not None else Config.AGY_RUNNER_TOKEN
+
+    def _runner_headers(self) -> dict[str, str]:
+        headers = {"Content-Type": "application/json"}
+        if self.runner_token:
+            headers["Authorization"] = f"Bearer {self.runner_token}"
+        return headers
+
+    def _run_remote_agy(
+        self,
+        endpoint: str,
+        body: dict[str, Any],
+    ) -> dict[str, Any]:
+        resp = requests.post(
+            f"{self.runner_url}{endpoint}",
+            json=body,
+            headers=self._runner_headers(),
+            timeout=self.timeout_seconds + 15,
+        )
+        if resp.status_code != 200:
+            raise RuntimeError(f"agy-runner HTTP {resp.status_code}: {resp.text[:500]}")
+        payload = resp.json()
+        if payload.get("status") != "SUCCESS":
+            raise RuntimeError(f"agy-runner returned non-success status: {payload}")
+        return payload
 
     def _run_agy(
         self,
@@ -149,6 +180,20 @@ class AgyCLIProvider(LLMProvider):
         output_schema: Optional[Type["BaseModel"]] = None,
         extra_args: Optional[list[str]] = None,
     ) -> str:
+        if self.runner_url:
+            body: dict[str, Any] = {
+                "prompt": prompt,
+                "model": self.model,
+                "timeout_seconds": self.timeout_seconds,
+            }
+            if output_schema is not None:
+                body["json_schema"] = output_schema.model_json_schema()
+            payload = self._run_remote_agy("/run", body)
+            response = payload.get("response", "")
+            if isinstance(response, (dict, list)):
+                return json.dumps(response)
+            return str(response).strip()
+
         cmd = [
             self.agy_bin,
             "-p",
@@ -219,6 +264,19 @@ class AgyCLIProvider(LLMProvider):
     def generate_image(self, prompt: str, prefix: str = "image") -> Optional[bytes]:
         safe_prefix = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in prefix) or "image"
         try:
+            if self.runner_url:
+                payload = self._run_remote_agy(
+                    "/generate-image",
+                    {
+                        "prompt": prompt,
+                        "prefix": safe_prefix,
+                        "model": self.model,
+                        "timeout_seconds": self.timeout_seconds,
+                    },
+                )
+                image_b64 = payload.get("image_b64")
+                return base64.b64decode(image_b64) if image_b64 else None
+
             with tempfile.TemporaryDirectory(prefix="agy_img_") as tmp_dir:
                 target_path = Path(tmp_dir) / f"{safe_prefix}.png"
                 image_prompt = (

@@ -4,14 +4,14 @@ from models.subject import Subject
 from models.schemas import SubjectContent
 from repositories.course_repo import CourseRepository
 from utils.gemini_helper import GeminiHelper, extract_sql_query
-from utils.gemini_image_generation_helper import GeminiImageGenerator
 from utils.unified_storage_helper import storage_helper
 from utils.cache_helper import cache_helper, invalidate_cache
 from sqlalchemy.orm import Session
 import logging
 import json
-from agents.curriculum_agents import get_subject_agent
-from utils.async_helper import run_async_in_sync, run_agent_with_prompt
+from agents.curriculum_agents import SUBJECT_INSTRUCTION, get_subject_agent
+from agents.schemas import SubjectListOutput
+from utils.llm_provider import LLMProviderFactory
 
 logger = logging.getLogger(__name__)
 
@@ -27,16 +27,21 @@ class SubjectService:
         if not course:
             raise Exception("Course not found")
 
-        agent = get_subject_agent(api_key=api_key)
+        provider = LLMProviderFactory.get_provider(api_key=api_key)
         prompt = f"""
         Course Name: {course.name}
         Course Description: {course.description}
 
         Generate subjects for this course.
         """
-        
+
         try:
-            response_text = run_agent_with_prompt(agent, prompt)
+            response_text = provider.generate_structured(
+                prompt=prompt,
+                instruction=SUBJECT_INSTRUCTION,
+                output_schema=SubjectListOutput,
+                agent_factory=get_subject_agent,
+            )
 
             response_data = json.loads(response_text)
             
@@ -44,7 +49,7 @@ class SubjectService:
             if course.has_subjects:
                 self.subject_repo.delete_subjects_by_course_id(course_id)
             
-            image_generator = GeminiImageGenerator(api_key=api_key)
+            image_generator = LLMProviderFactory.get_image_generator(api_key=api_key)
             created_subjects = []
             
             for subject_name in response_data['subjects']:
@@ -115,7 +120,7 @@ class SubjectService:
             # Try to generate an image using environment API key
             try:
                 # Initialize image generator
-                image_generator = GeminiImageGenerator()
+                image_generator = LLMProviderFactory.get_image_generator()
                 
                 # Generate image
                 image_bytes = image_generator.generate_subject_image(name, course.name)

@@ -9,8 +9,9 @@ from utils.gemini_helper import GeminiHelper
 from utils.cache_helper import cache_helper, invalidate_cache
 from sqlalchemy.orm import Session
 import json
-from agents.curriculum_agents import get_topic_agent
-from utils.async_helper import run_async_in_sync, run_agent_with_prompt
+from agents.curriculum_agents import TOPIC_INSTRUCTION, get_topic_agent
+from agents.schemas import TopicListOutput
+from utils.llm_provider import LLMProviderFactory
 
 logger = logging.getLogger(__name__)
 
@@ -38,18 +39,23 @@ class TopicService:
                 raise Exception("Subject not Found")
             subject_name = [item for item in subject if item.id == subject_id][0].name
             
-            # Use ADK Agent
-            agent = get_topic_agent(api_key=api_key)
+            # Use configured LLM Provider
+            provider = LLMProviderFactory.get_provider(api_key=api_key)
             prompt = f"""
             Subject Name: {subject_name}
             Chapter Name: {chapter.name}
 
             Generate topics for this chapter.
             """
-            
-            logger.debug("Calling Gemini API via ADK agent")
 
-            response_text = run_agent_with_prompt(agent, prompt)
+            logger.debug("Calling LLM provider for topic generation")
+
+            response_text = provider.generate_structured(
+                prompt=prompt,
+                instruction=TOPIC_INSTRUCTION,
+                output_schema=TopicListOutput,
+                agent_factory=get_topic_agent,
+            )
 
             response_data = json.loads(response_text)
             logger.debug(f"Received response from Gemini via ADK: {response_data}")

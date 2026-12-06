@@ -18,24 +18,38 @@ export class AuthComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    const oauthStatus = this.route.snapshot.queryParamMap.get('oauth');
+    const oauthError = this.route.snapshot.queryParamMap.get('oauth_error');
+
+    if (oauthError) {
+      this.errorMessage = oauthError;
+      return;
+    }
+
+    if (oauthStatus === 'success') {
+      this.isGoogleLoading = true;
+      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/home';
+      void this.authService.completeGoogleOAuthLogin()
+        .then(() => this.router.navigateByUrl(returnUrl))
+        .catch((err) => {
+          this.errorMessage = this.getErrorMessage(err);
+        })
+        .finally(() => {
+          this.isGoogleLoading = false;
+        });
+      return;
+    }
+
     if (this.authService.getCurrentUser()) {
       void this.router.navigateByUrl('/home');
     }
   }
 
-  async onGoogleSignIn(): Promise<void> {
+  onGoogleSignIn(): void {
     this.clearMessages();
     this.isGoogleLoading = true;
-
-    try {
-      await this.authService.signInWithGoogle();
-      const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/home';
-      await this.router.navigateByUrl(returnUrl);
-    } catch (error: any) {
-      this.errorMessage = this.getErrorMessage(error);
-    } finally {
-      this.isGoogleLoading = false;
-    }
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/home';
+    this.authService.signInWithGoogle(returnUrl);
   }
 
   clearMessages(): void {

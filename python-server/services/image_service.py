@@ -1,4 +1,4 @@
-from utils.gemini_image_generation_helper import GeminiImageGenerator
+from utils.llm_provider import LLMProviderFactory
 from utils.unified_storage_helper import storage_helper
 from repositories.course_repo import CourseRepository
 from repositories.subject_repo import SubjectRepository
@@ -22,7 +22,7 @@ class ImageService:
             if not course:
                 raise ValueError(f"Course not found: {course_id}")
                 
-            generator = GeminiImageGenerator(api_key=self.user_api_key)
+            generator = LLMProviderFactory.get_image_generator(api_key=self.user_api_key)
             logger.info(f"Generating image for course '{course.name}' (ID: {course_id})")
             image_bytes = generator.generate_course_image(course.name, course.description)
             if not image_bytes:
@@ -74,7 +74,7 @@ class ImageService:
             if not course:
                 raise ValueError(f"Course not found: {course_id}")
                 
-            generator = GeminiImageGenerator(api_key=self.user_api_key)
+            generator = LLMProviderFactory.get_image_generator(api_key=self.user_api_key)
             image_bytes = generator.generate_subject_image(subject.name, course.name)
             if not image_bytes:
                 raise ValueError("Failed to generate image")

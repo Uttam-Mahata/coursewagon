@@ -46,8 +46,12 @@ def _build_required_api_key_dep():
         current_user_id: int = Depends(get_current_user_id),
         db: Session = Depends(get_db),
     ) -> str:
+        from config import Config
+
         key = get_user_gemini_key(current_user_id, db)
         if not key:
+            if Config.LLM_PROVIDER == "agy":
+                return ""
             raise HTTPException(
                 status_code=403,
                 detail="Gemini API key not configured. Add your key in Profile → API Key."

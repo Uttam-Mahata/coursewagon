@@ -110,39 +110,23 @@ export class AuthService {
     );
   }
 
-  // Google Authentication Methods
-  async signInWithGoogle(): Promise<any> {
-    try {
-      const firebaseResult = await this.firebaseAuthService.signInWithGoogle();
+  // Google Authentication Methods (OAuth2 via backend)
+  signInWithGoogle(returnUrl: string = '/home'): void {
+    const backendOrigin = this.authUrl.replace(/\/api\/auth\/?$/, '');
+    const encodedReturn = encodeURIComponent(returnUrl || '/home');
+    window.location.href = `${backendOrigin}/oauth/google/login?return_url=${encodedReturn}`;
+  }
 
-      // Extract user information from Firebase
-      const { user, accessToken } = firebaseResult;
-
-      // Send the Firebase ID token to your backend for verification and registration/login
-      const backendResponse = await lastValueFrom(
-        this.http.post(`${this.authUrl}/google-auth`, {
-          firebase_token: accessToken,
-          user_data: {
-            uid: user.uid,
-            email: user.email,
-            display_name: user.displayName,
-            photo_url: user.photoURL,
-            email_verified: user.emailVerified
-          }
-        }, { withCredentials: true })
-      );
-
-      // Store user data (tokens are in HttpOnly cookies)
-      if (backendResponse && (backendResponse as any).user) {
-        this.storeUser((backendResponse as any).user);
-        return backendResponse;
-      }
-
-      throw new Error('Invalid response from backend');
-    } catch (error) {
-      console.error('Google sign-in error:', error);
-      throw error;
+  async completeGoogleOAuthLogin(): Promise<any> {
+    const response: any = await lastValueFrom(
+      this.http.get(`${this.authUrl}/profile`, { withCredentials: true })
+    );
+    const user = response?.user || response;
+    if (user && user.email) {
+      this.storeUser(user);
+      return user;
     }
+    throw new Error('Invalid profile response after OAuth login');
   }
 
   private storeUser(user: any): void {

@@ -86,3 +86,17 @@ class Config:
     REDIS_PORT = int(os.getenv('REDIS_PORT', '6379'))
     REDIS_DB = int(os.getenv('REDIS_DB', '0'))
     REDIS_PASSWORD = os.getenv('REDIS_PASSWORD', None)
+
+    # LLM Provider Factory configurations ("gemini" | "agy")
+    LLM_PROVIDER = os.getenv('LLM_PROVIDER', 'gemini').strip().lower()
+    AGY_BIN = os.getenv('AGY_BIN', 'agy')
+    AGY_MODEL = os.getenv('AGY_MODEL', '')
+    AGY_TIMEOUT_SECONDS = int(os.getenv('AGY_TIMEOUT_SECONDS', '180'))
+
+    # Google OAuth2 (Client ID / Client Secret)
+    GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', '')
+    GOOGLE_CLIENT_SECRET = os.getenv('GOOGLE_CLIENT_SECRET', '')
+    GOOGLE_OAUTH_REDIRECT_URI = os.getenv(
+        'GOOGLE_OAUTH_REDIRECT_URI',
+        'https://coursewagonapi.gradientgeeks.com/oauth/google/callback',
+    )

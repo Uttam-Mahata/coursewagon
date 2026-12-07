@@ -11,6 +11,7 @@ import json
 from agents.curriculum_agents import CHAPTER_INSTRUCTION, get_chapter_agent
 from agents.schemas import ChapterListOutput
 from utils.llm_provider import LLMProviderFactory
+from utils.generation_lock import generation_lock
 
 # Configure logging
 logging.basicConfig(
@@ -25,67 +26,72 @@ class ChapterService:
         self.subject_repo = SubjectRepository(db)
         self.course_repo = CourseRepository(db)
 
-    def generate_chapters(self, course_id, subject_id, api_key: str = None):
+    def generate_chapters(self, course_id, subject_id, api_key: str = None, force: bool = False):
         try:
-            logger.info(f"Starting chapter generation for subject_id: {subject_id}, course_id: {course_id}")
-            
-            subject = self.subject_repo.get_subjects_by_course_id(course_id)
-            if not subject:
-                logger.error(f"No subjects found for course_id: {course_id}")
-                raise Exception("Subject not Found")
-                
-            subject_info = [item for item in subject if item.id == subject_id][0]
-            subject_name = subject_info.name
-            logger.debug(f"Found subject: {subject_name}")
-            
-            course = self.course_repo.get_course_by_id(course_id)
-            if not course:
-                logger.error(f"Course not found with id: {course_id}")
-                raise Exception("Course Not Found")
-            
-            logger.debug(f"Found course: {course.name}")
-            
-            provider = LLMProviderFactory.get_provider(api_key=api_key)
-            prompt = f"""
-            Course Name: {course.name}
-            Course Description: {course.description}
-            Subject Name: {subject_name}
+            with generation_lock(f"chapters:{subject_id}"):
+                if hasattr(self.chapter_repo, "db"):
+                    self.chapter_repo.db.expire_all()
+                if not force and self.chapter_repo.get_chapters_by_subject_id(subject_id):
+                    logger.info(f"Chapters already exist for subject_id={subject_id}; skipping duplicate generation")
+                    return {"message": "Chapters already generated", "already_exists": True}
 
-            Generate chapters for this subject.
-            """
+                logger.info(f"Starting chapter generation for subject_id: {subject_id}, course_id: {course_id}")
 
-            logger.debug("Calling LLM provider for chapter generation")
+                subject = self.subject_repo.get_subjects_by_course_id(course_id)
+                if not subject:
+                    logger.error(f"No subjects found for course_id: {course_id}")
+                    raise Exception("Subject not Found")
 
-            response_text = provider.generate_structured(
-                prompt=prompt,
-                instruction=CHAPTER_INSTRUCTION,
-                output_schema=ChapterListOutput,
-                agent_factory=get_chapter_agent,
-            )
+                subject_info = [item for item in subject if item.id == subject_id][0]
+                subject_name = subject_info.name
+                logger.debug(f"Found subject: {subject_name}")
 
-            response_data = json.loads(response_text)
-            logger.debug(f"Received response from Gemini via ADK: {response_data}")
-            
-            # If updating, clear existing chapters first
-            if subject_info.has_chapters:
-                self.chapter_repo.delete_chapters_by_subject_id(subject_id)
-            
-            chapters_added = 0
-            for chapter_name in response_data['chapters']:
-                chapter = Chapter(
-                    subject_id=subject_id,
-                    name=chapter_name
+                course = self.course_repo.get_course_by_id(course_id)
+                if not course:
+                    logger.error(f"Course not found with id: {course_id}")
+                    raise Exception("Course Not Found")
+
+                logger.debug(f"Found course: {course.name}")
+
+                provider = LLMProviderFactory.get_provider(api_key=api_key)
+                prompt = f"""
+                Course Name: {course.name}
+                Course Description: {course.description}
+                Subject Name: {subject_name}
+
+                Generate chapters for this subject.
+                """
+
+                logger.debug("Calling LLM provider for chapter generation")
+
+                response_text = provider.generate_structured(
+                    prompt=prompt,
+                    instruction=CHAPTER_INSTRUCTION,
+                    output_schema=ChapterListOutput,
+                    agent_factory=get_chapter_agent,
                 )
-                self.chapter_repo.add_chapter(chapter)
-                chapters_added += 1
-            
-            # Mark that the subject has chapters
-            self.subject_repo.set_has_chapters(subject_id, True)
-            
-            logger.info(f"Successfully added {chapters_added} chapters")
-            invalidate_cache(f"chapters:subject:{subject_id}")
-            invalidate_cache(f"subjects:course:{course_id}")
-            return {"message": f"Successfully generated {chapters_added} chapters"}
+
+                response_data = json.loads(response_text)
+                logger.debug(f"Received response from Gemini via ADK: {response_data}")
+
+                if subject_info.has_chapters:
+                    self.chapter_repo.delete_chapters_by_subject_id(subject_id)
+
+                chapters_added = 0
+                for chapter_name in response_data['chapters']:
+                    chapter = Chapter(
+                        subject_id=subject_id,
+                        name=chapter_name
+                    )
+                    self.chapter_repo.add_chapter(chapter)
+                    chapters_added += 1
+
+                self.subject_repo.set_has_chapters(subject_id, True)
+
+                logger.info(f"Successfully added {chapters_added} chapters")
+                invalidate_cache(f"chapters:subject:{subject_id}")
+                invalidate_cache(f"subjects:course:{course_id}")
+                return {"message": f"Successfully generated {chapters_added} chapters"}
 
         except Exception as e:
             logger.error(f"Error in generate_chapters: {str(e)}", exc_info=True)

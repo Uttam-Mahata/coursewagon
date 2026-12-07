@@ -13,6 +13,7 @@ from agents.curriculum_agents import SUBJECT_INSTRUCTION, get_subject_agent
 from agents.schemas import SubjectListOutput
 from utils.llm_provider import LLMProviderFactory
 from services.image_service import queue_subject_cover_image
+from utils.generation_lock import generation_lock
 
 logger = logging.getLogger(__name__)
 
@@ -22,63 +23,66 @@ class SubjectService:
         self.course_repo = CourseRepository(db)
         self.storage_helper = storage_helper
 
-    def generate_subjects(self, course_id, api_key: str = None):
-        course = self.course_repo.get_course_by_id(course_id)
+    def generate_subjects(self, course_id, api_key: str = None, force: bool = False):
+        with generation_lock(f"subjects:{course_id}"):
+            if hasattr(self.subject_repo, "db"):
+                self.subject_repo.db.expire_all()
+            if not force and self.subject_repo.get_subjects_by_course_id(course_id):
+                logger.info(f"Subjects already exist for course_id={course_id}; skipping duplicate generation")
+                return {"message": "Subjects already generated", "already_exists": True}
 
-        if not course:
-            raise Exception("Course not found")
+            course = self.course_repo.get_course_by_id(course_id)
+            if not course:
+                raise Exception("Course not found")
 
-        provider = LLMProviderFactory.get_provider(api_key=api_key)
-        prompt = f"""
-        Course Name: {course.name}
-        Course Description: {course.description}
+            provider = LLMProviderFactory.get_provider(api_key=api_key)
+            prompt = f"""
+            Course Name: {course.name}
+            Course Description: {course.description}
 
-        Generate subjects for this course.
-        """
+            Generate subjects for this course.
+            """
 
-        try:
-            response_text = provider.generate_structured(
-                prompt=prompt,
-                instruction=SUBJECT_INSTRUCTION,
-                output_schema=SubjectListOutput,
-                agent_factory=get_subject_agent,
-            )
-
-            response_data = json.loads(response_text)
-            
-            # If updating, clear existing subjects first
-            if course.has_subjects:
-                self.subject_repo.delete_subjects_by_course_id(course_id)
-            
-            created_subjects = []
-
-            for subject_name in response_data['subjects']:
-                subject = Subject(
-                    course_id=course_id,
-                    name=subject_name
+            try:
+                response_text = provider.generate_structured(
+                    prompt=prompt,
+                    instruction=SUBJECT_INSTRUCTION,
+                    output_schema=SubjectListOutput,
+                    agent_factory=get_subject_agent,
                 )
-                created_subject = self.subject_repo.add_subject(subject)
-                created_subjects.append(created_subject)
 
-                queue_subject_cover_image(
-                    course_id=course_id,
-                    subject_id=created_subject.id,
-                    subject_name=subject_name,
-                    course_name=course.name,
-                    api_key=api_key,
-                )
-            
-            # Mark that the course has subjects
-            self.course_repo.set_has_subjects(course_id, True)
-            
-            # Invalidate caches
-            invalidate_cache(f"subjects:course:{course_id}")
-            invalidate_cache(f"course:{course_id}")
+                response_data = json.loads(response_text)
 
-            return {"message": "Subjects generated successfully"}
-            
-        except Exception as e:
-            raise Exception(f"Error generating subjects: {e}")
+                if course.has_subjects:
+                    self.subject_repo.delete_subjects_by_course_id(course_id)
+
+                created_subjects = []
+
+                for subject_name in response_data['subjects']:
+                    subject = Subject(
+                        course_id=course_id,
+                        name=subject_name
+                    )
+                    created_subject = self.subject_repo.add_subject(subject)
+                    created_subjects.append(created_subject)
+
+                    queue_subject_cover_image(
+                        course_id=course_id,
+                        subject_id=created_subject.id,
+                        subject_name=subject_name,
+                        course_name=course.name,
+                        api_key=api_key,
+                    )
+
+                self.course_repo.set_has_subjects(course_id, True)
+
+                invalidate_cache(f"subjects:course:{course_id}")
+                invalidate_cache(f"course:{course_id}")
+
+                return {"message": "Subjects generated successfully"}
+
+            except Exception as e:
+                raise Exception(f"Error generating subjects: {e}")
 
     def get_subjects_by_course_id(self, course_id):
         # Cache subjects for 5 minutes

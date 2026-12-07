@@ -12,6 +12,7 @@ import json
 from agents.curriculum_agents import TOPIC_INSTRUCTION, get_topic_agent
 from agents.schemas import TopicListOutput
 from utils.llm_provider import LLMProviderFactory
+from utils.generation_lock import generation_lock
 
 logger = logging.getLogger(__name__)
 
@@ -22,66 +23,69 @@ class TopicService:
         self.subject_repo = SubjectRepository(db)
         self.course_repo = CourseRepository(db)
 
-    def generate_topics(self, course_id, subject_id, chapter_id, api_key: str = None):
+    def generate_topics(self, course_id, subject_id, chapter_id, api_key: str = None, force: bool = False):
         try:
-            logger.info(f"Starting topic generation for chapter_id: {chapter_id}")
-            
-            chapter = self.chapter_repo.get_chapter_by_id(chapter_id)
-            if not chapter:
-                logger.error(f"Chapter not found for id: {chapter_id}")
-                raise Exception("Chapter not found")
-            
-            logger.debug(f"Found chapter: {chapter.name}")
+            with generation_lock(f"topics:{chapter_id}"):
+                if hasattr(self.topic_repo, "db"):
+                    self.topic_repo.db.expire_all()
+                if not force and self.topic_repo.get_topics_by_chapter_id(chapter_id):
+                    logger.info(f"Topics already exist for chapter_id={chapter_id}; skipping duplicate generation")
+                    return {"message": "Topics already generated", "already_exists": True}
 
-            subject = self.subject_repo.get_subjects_by_course_id(course_id)
-            if not subject:
-                logger.error(f"Subject not found for course_id: {course_id}")
-                raise Exception("Subject not Found")
-            subject_name = [item for item in subject if item.id == subject_id][0].name
-            
-            # Use configured LLM Provider
-            provider = LLMProviderFactory.get_provider(api_key=api_key)
-            prompt = f"""
-            Subject Name: {subject_name}
-            Chapter Name: {chapter.name}
+                logger.info(f"Starting topic generation for chapter_id: {chapter_id}")
 
-            Generate topics for this chapter.
-            """
+                chapter = self.chapter_repo.get_chapter_by_id(chapter_id)
+                if not chapter:
+                    logger.error(f"Chapter not found for id: {chapter_id}")
+                    raise Exception("Chapter not found")
 
-            logger.debug("Calling LLM provider for topic generation")
+                logger.debug(f"Found chapter: {chapter.name}")
 
-            response_text = provider.generate_structured(
-                prompt=prompt,
-                instruction=TOPIC_INSTRUCTION,
-                output_schema=TopicListOutput,
-                agent_factory=get_topic_agent,
-            )
+                subject = self.subject_repo.get_subjects_by_course_id(course_id)
+                if not subject:
+                    logger.error(f"Subject not found for course_id: {course_id}")
+                    raise Exception("Subject not Found")
+                subject_name = [item for item in subject if item.id == subject_id][0].name
 
-            response_data = json.loads(response_text)
-            logger.debug(f"Received response from Gemini via ADK: {response_data}")
-            
-            # If updating, clear existing topics first
-            if chapter.has_topics:
-                self.topic_repo.delete_topics_by_chapter_id(chapter_id)
-            
-            topics_added = 0
-            for topic_name in response_data['topics']:
-                topic = Topic(
-                    chapter_id=chapter_id,
-                    name=topic_name
+                provider = LLMProviderFactory.get_provider(api_key=api_key)
+                prompt = f"""
+                Subject Name: {subject_name}
+                Chapter Name: {chapter.name}
+
+                Generate topics for this chapter.
+                """
+
+                logger.debug("Calling LLM provider for topic generation")
+
+                response_text = provider.generate_structured(
+                    prompt=prompt,
+                    instruction=TOPIC_INSTRUCTION,
+                    output_schema=TopicListOutput,
+                    agent_factory=get_topic_agent,
                 )
-                self.topic_repo.add_topic(topic)
-                topics_added += 1
-            
-            # Mark that the chapter has topics
-            self.chapter_repo.set_has_topics(chapter_id, True)
-            
-            # Invalidate caches
-            invalidate_cache(f"topics:chapter:{chapter_id}")
-            invalidate_cache(f"chapter:{chapter_id}")
-            
-            logger.info(f"Successfully added {topics_added} topics")
-            return {"message": f"Successfully generated {topics_added} topics"}
+
+                response_data = json.loads(response_text)
+                logger.debug(f"Received response from Gemini via ADK: {response_data}")
+
+                if chapter.has_topics:
+                    self.topic_repo.delete_topics_by_chapter_id(chapter_id)
+
+                topics_added = 0
+                for topic_name in response_data['topics']:
+                    topic = Topic(
+                        chapter_id=chapter_id,
+                        name=topic_name
+                    )
+                    self.topic_repo.add_topic(topic)
+                    topics_added += 1
+
+                self.chapter_repo.set_has_topics(chapter_id, True)
+
+                invalidate_cache(f"topics:chapter:{chapter_id}")
+                invalidate_cache(f"chapter:{chapter_id}")
+
+                logger.info(f"Successfully added {topics_added} topics")
+                return {"message": f"Successfully generated {topics_added} topics"}
             
         except Exception as e:
             logger.error(f"Error in generate_topics: {str(e)}", exc_info=True)

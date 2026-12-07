@@ -7,6 +7,7 @@ from repositories.subject_repo import SubjectRepository
 from repositories.course_repo import CourseRepository
 from utils.gemini_helper import GeminiHelper, mermaid_content, chart_content, extract_markdown
 from utils.diagram_helper import resolve_diagram_placeholders
+from utils.generation_lock import generation_lock
 from utils.unified_storage_helper import storage_helper
 from utils.cache_helper import cache_helper, invalidate_cache
 from sqlalchemy.orm import Session
@@ -24,54 +25,59 @@ class ContentService:
         self.subject_repo = SubjectRepository(db)
         self.course_repo = CourseRepository(db)
 
-    def generate_content(self, course_id, subject_id, chapter_id, topic_id, api_key: str = None):
-        topic = self.topic_repo.get_topic_by_id(topic_id)
-        if not topic:
-            raise Exception("Topic Not Found")
-        topic_name = topic.name
-        
-        chapter = self.chapter_repo.get_chapter_by_id(chapter_id)
-        if not chapter:
-            raise Exception("Chapter Not Found")
-        chapter_name = chapter.name
+    def generate_content(self, course_id, subject_id, chapter_id, topic_id, api_key: str = None, force: bool = False):
+        with generation_lock(f"content:{topic_id}"):
+            if hasattr(self.content_repo, "db"):
+                self.content_repo.db.expire_all()
+            if not force and self.content_repo.get_content_by_topic_id(topic_id):
+                logger.info(f"Content already exists for topic_id={topic_id}; skipping duplicate generation")
+                return {"message": "Content already generated", "already_exists": True}
 
-        subject = self.subject_repo.get_subjects_by_course_id(course_id)
-        if not subject:
-            raise Exception("Subject not Found")
-        subject_name = [item for item in subject if item.id == subject_id][0].name
+            topic = self.topic_repo.get_topic_by_id(topic_id)
+            if not topic:
+                raise Exception("Topic Not Found")
+            topic_name = topic.name
 
-        course = self.course_repo.get_course_by_id(course_id)
-        if not course:
-            raise Exception("Course Not Found")
-        course_name = course.name
-        
-        # Use ADK Service
-        adk_service = ADKContentService()
+            chapter = self.chapter_repo.get_chapter_by_id(chapter_id)
+            if not chapter:
+                raise Exception("Chapter Not Found")
+            chapter_name = chapter.name
 
-        context_data = {
-            "course_name": course_name,
-            "subject_name": subject_name,
-            "chapter_name": chapter_name,
-            "topic_name": topic_name,
-            "topic_id": topic_id
-        }
+            subject = self.subject_repo.get_subjects_by_course_id(course_id)
+            if not subject:
+                raise Exception("Subject not Found")
+            subject_name = [item for item in subject if item.id == subject_id][0].name
 
-        generated_text = adk_service.generate_content(context_data, api_key=api_key)
+            course = self.course_repo.get_course_by_id(course_id)
+            if not course:
+                raise Exception("Course Not Found")
+            course_name = course.name
 
-        content = Content(topic_id=topic_id, content=generated_text)
-        content.content = extract_markdown(content.content)
-        content.content = resolve_diagram_placeholders(
-            content.content,
-            course_id=course_id,
-            topic_id=topic_id,
-            api_key=api_key,
-        )
-        self.content_repo.add_content(content)
-        
-        # Invalidate cache
-        invalidate_cache(f"content:topic:{topic_id}")
-        
-        return {"message": "Content generated successfully"}
+            adk_service = ADKContentService()
+
+            context_data = {
+                "course_name": course_name,
+                "subject_name": subject_name,
+                "chapter_name": chapter_name,
+                "topic_name": topic_name,
+                "topic_id": topic_id
+            }
+
+            generated_text = adk_service.generate_content(context_data, api_key=api_key)
+
+            content = Content(topic_id=topic_id, content=generated_text)
+            content.content = extract_markdown(content.content)
+            content.content = resolve_diagram_placeholders(
+                content.content,
+                course_id=course_id,
+                topic_id=topic_id,
+                api_key=api_key,
+            )
+            self.content_repo.add_content(content)
+
+            invalidate_cache(f"content:topic:{topic_id}")
+
+            return {"message": "Content generated successfully"}
     
     def get_content_by_topic_id(self, topic_id):
         # Cache content for 10 minutes (content is expensive to generate)

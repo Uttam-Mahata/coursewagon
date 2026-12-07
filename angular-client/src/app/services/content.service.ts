@@ -17,19 +17,16 @@ export class ContentService {
   ) { }
   
   generateContent(courseId: number, subjectId: number, chapterId: number, topicId: number): Observable<any> {
-    console.log(`Generating content for course: ${courseId}, subject: ${subjectId}, chapter: ${chapterId}, topic: ${topicId}`);
     return this.http.post(`${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters/${chapterId}/topics/${topicId}/generate_content`, {}).pipe(
       tap(() => {
         // Invalidate content cache after generation
         const cachePattern = `http:${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters/${chapterId}/topics/${topicId}/content`;
         this.cacheService.invalidate(cachePattern);
-        console.log(`[Cache] Invalidated content cache for topic ${topicId}`);
       })
     );
   }
 
   getContent(courseId: number, subjectId: number, chapterId: number, topicId: number): Observable<any> {
-    console.log(`[ContentService] Fetching content for course: ${courseId}, subject: ${subjectId}, chapter: ${chapterId}, topic: ${topicId}`);
     return this.http.get(`${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters/${chapterId}/topics/${topicId}/content`);
   }
 
@@ -73,7 +70,6 @@ export class ContentService {
     const formData = new FormData();
     formData.append('video', videoFile);
 
-    console.log(`[ContentService] Uploading video for course: ${courseId}, subject: ${subjectId}, chapter: ${chapterId}, topic: ${topicId}`);
     return this.http.post(`${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters/${chapterId}/topics/${topicId}/video`, formData).pipe(
       tap(() => {
         // Invalidate content cache after video upload
@@ -84,7 +80,6 @@ export class ContentService {
   }
 
   deleteVideo(courseId: number, subjectId: number, chapterId: number, topicId: number): Observable<any> {
-    console.log(`[ContentService] Deleting video for course: ${courseId}, subject: ${subjectId}, chapter: ${chapterId}, topic: ${topicId}`);
     return this.http.delete(`${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters/${chapterId}/topics/${topicId}/video`).pipe(
       tap(() => {
         // Invalidate content cache after video deletion

@@ -156,7 +156,6 @@ export class CourseComponent implements OnInit {
     this.courseService.addCourseFromAudio(this.audioBlob).subscribe({
       next: (response) => {
         this.isLoading = false;
-        console.log('Course created from audio:', response);
         this.router.navigate(['/courses']);
       },
       error: (error) => {

@@ -237,11 +237,11 @@
           <!-- Markdown Content -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 md:p-8 prose prose-slate prose-sm md:prose-base dark:prose-invert max-w-none">
             @if (!processedContent) {
-              <div markdown [data]="content" mermaid katex class="markdown-content"></div>
+              <div markdown [data]="content" mermaid katex [katexOptions]="mathRendererService.katexOptions" class="markdown-content"></div>
             }
             @if (processedContent) {
               <div class="markdown-content">
-                <div markdown [data]="processedContent" mermaid katex class="markdown-content"></div>
+                <div markdown [data]="processedContent" mermaid katex [katexOptions]="mathRendererService.katexOptions" class="markdown-content"></div>
                 @if (content && content.includes('\\begin{cases}')) {
                   <button
                     (click)="mathRendererService.renderMathJax()"

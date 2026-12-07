@@ -15,6 +15,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { MarkdownModule } from 'ngx-markdown';
+import { MathRendererService } from '../services/math-renderer.service';
 
 @Component({
   selector: 'app-topics-content',
@@ -69,7 +70,8 @@ export class TopicsContentComponent implements OnInit, OnDestroy {
     private contentService: ContentService,
     private route: ActivatedRoute,
     private router: Router,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    public mathRendererService: MathRendererService
   ) {
     // Extract route params
     this.courseId = +this.route.snapshot.paramMap.get('course_id')!;
@@ -146,7 +148,6 @@ export class TopicsContentComponent implements OnInit, OnDestroy {
         this.currentTopicIndex = this.topics.findIndex(topic => topic.id === this.topicId);
         // Set the current topic
         this.currentTopic = this.topics.find(topic => topic.id === this.topicId) || null;
-        console.log(`Current topic is at index ${this.currentTopicIndex} of ${this.topics.length} topics`);
       },
       error: (err) => console.error('Error loading topics:', err)
     });
@@ -155,13 +156,12 @@ export class TopicsContentComponent implements OnInit, OnDestroy {
   loadContent() {
     this.contentService.getContent(this.courseId, this.subjectId, this.chapterId, this.topicId).subscribe({
       next: (content: any) => {
-        this.content = this.prepareMarkdownContent(content); 
+        this.content = this.prepareMarkdownContent(typeof content === 'string' ? content : content?.content);
         
         // If we have content, mark this topic as having content in our local data
-        if (content && this.currentTopic) {
+        if (this.content && this.currentTopic) {
           this.currentTopic.has_content = true;
         }
-        console.log('Content loaded:', !!content);
       },
       error: (error) => {
         if (error?.status !== 404) {
@@ -203,7 +203,6 @@ export class TopicsContentComponent implements OnInit, OnDestroy {
     // Trigger content generation for the topic
     this.contentService.generateContent(this.courseId, this.subjectId, this.chapterId, this.topicId).subscribe({
       next: (response) => {
-        console.log(`Content ${actionVerb} response:`, response);
         
         // Mark this topic as having content in our local data
         if (currentTopic) {

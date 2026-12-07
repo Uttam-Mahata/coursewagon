@@ -214,7 +214,6 @@ export class CoursesComponent implements OnInit, OnDestroy {
     
     this.courseService.generateCourseImage(courseId).subscribe({
       next: (updatedCourse) => {
-        console.log('Received updated course with image:', updatedCourse);
         
         // Update the course in our array with new image URL
         const index = this.courses.findIndex(c => c.id === courseId);
@@ -222,7 +221,6 @@ export class CoursesComponent implements OnInit, OnDestroy {
           // Add timestamp to URL to prevent caching issues
           this.courses[index].image_url = updatedCourse.image_url + '?t=' + new Date().getTime();
           this.courses[index].isGeneratingImage = false;
-          console.log('Updated course image URL:', this.courses[index].image_url);
         } else {
           console.warn('Failed to update course image - missing data:', updatedCourse);
           if (course) {

@@ -176,6 +176,21 @@ export class AdminComponent implements OnInit {
       });
   }
 
+  updateLlmProvider(event: {userId: number, llmProvider: 'gemini' | 'agy'}): void {
+    this.adminService.updateUserLlmProvider(event.userId, event.llmProvider)
+      .subscribe({
+        next: (updatedUser) => {
+          const userIndex = this.users.findIndex(u => u.id === event.userId);
+          if (userIndex !== -1) {
+            this.users[userIndex].llm_provider = updatedUser.llm_provider;
+          }
+        },
+        error: (err) => {
+          console.error('Error updating user LLM provider', err);
+        }
+      });
+  }
+
   approveTestimonial(testimonialId: number): void {
     this.adminService.approveTestimonial(testimonialId, true)
       .subscribe({

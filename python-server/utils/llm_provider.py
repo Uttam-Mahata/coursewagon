@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 import base64
+from contextvars import ContextVar
 import json
 import logging
 import os
@@ -18,6 +19,19 @@ if TYPE_CHECKING:
 from config import Config
 
 logger = logging.getLogger(__name__)
+
+_current_llm_provider: ContextVar[Optional[str]] = ContextVar("current_llm_provider", default=None)
+
+
+def set_current_llm_provider(provider_name: Optional[str]) -> None:
+    """Bind the active request's resolved LLM provider to the current execution context."""
+    normalized = provider_name.strip().lower() if provider_name else None
+    _current_llm_provider.set(normalized)
+
+
+def get_current_llm_provider() -> Optional[str]:
+    """Return the active request's resolved LLM provider, if set."""
+    return _current_llm_provider.get()
 
 
 def _build_content_prompt(context_data: dict) -> str:
@@ -338,7 +352,7 @@ class LLMProviderFactory:
         provider_name: Optional[str] = None,
         api_key: Optional[str] = None,
     ) -> LLMProvider:
-        name = (provider_name or Config.LLM_PROVIDER or "gemini").strip().lower()
+        name = (provider_name or get_current_llm_provider() or Config.LLM_PROVIDER or "gemini").strip().lower()
         provider_cls = cls._PROVIDERS.get(name)
         if provider_cls is None:
             supported = ", ".join(sorted(cls._PROVIDERS))

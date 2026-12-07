@@ -43,7 +43,12 @@ if "nest_asyncio" not in sys.modules:
 import utils.async_helper  # noqa: E402,F401
 
 from config import Config
-from utils.llm_provider import AgyCLIProvider, GeminiADKProvider, LLMProviderFactory
+from utils.llm_provider import (
+    AgyCLIProvider,
+    GeminiADKProvider,
+    LLMProviderFactory,
+    set_current_llm_provider,
+)
 
 
 class _DummySchema:
@@ -69,9 +74,18 @@ class TestLLMProviderFactory(unittest.TestCase):
         self.assertIsInstance(agy, AgyCLIProvider)
 
     def test_factory_uses_config_default(self):
+        set_current_llm_provider(None)
         with patch.object(Config, "LLM_PROVIDER", "agy"):
             provider = LLMProviderFactory.get_provider()
             self.assertIsInstance(provider, AgyCLIProvider)
+
+    def test_factory_uses_context_override(self):
+        with patch.object(Config, "LLM_PROVIDER", "gemini"):
+            set_current_llm_provider("agy")
+            try:
+                self.assertIsInstance(LLMProviderFactory.get_provider(), AgyCLIProvider)
+            finally:
+                set_current_llm_provider(None)
 
     def test_factory_rejects_unknown_provider(self):
         with self.assertRaises(ValueError):

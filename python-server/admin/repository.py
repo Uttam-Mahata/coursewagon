@@ -254,3 +254,18 @@ class AdminRepository:
             logger.error(f"Error toggling admin status: {str(e)}")
             self.db.rollback()
             raise
+
+    def update_user_llm_provider(self, user_id, llm_provider):
+        """Set a user's allowed LLM provider ('gemini' or 'agy')"""
+        try:
+            user = self.db.query(User).filter_by(id=user_id).first()
+            if not user:
+                return None
+
+            user.llm_provider = llm_provider
+            self.db.commit()
+            return user.to_dict()
+        except Exception as e:
+            logger.error(f"Error updating user LLM provider: {str(e)}")
+            self.db.rollback()
+            raise

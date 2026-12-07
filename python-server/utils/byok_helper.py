@@ -23,6 +23,23 @@ def get_user_gemini_key(user_id: int, db) -> Optional[str]:
         return None
 
 
+def get_user_llm_provider(user_id: int, db) -> str:
+    """Return the user's configured LLM provider ('gemini' or 'agy'), falling back to Config.LLM_PROVIDER."""
+    from config import Config
+
+    default_provider = Config.LLM_PROVIDER or "gemini"
+    try:
+        from repositories.user_repository import UserRepository
+
+        user = UserRepository(db).get_user_by_id(user_id)
+        provider = (getattr(user, "llm_provider", None) or "").strip().lower()
+        if provider in ("gemini", "agy"):
+            return provider
+    except Exception as e:
+        logger.warning(f"Could not retrieve user LLM provider for user {user_id}: {str(e)}")
+    return default_provider
+
+
 def get_required_api_key(
     current_user_id: int = Depends(lambda: None),  # replaced at import time below
     db: Session = Depends(lambda: None),
@@ -46,11 +63,14 @@ def _build_required_api_key_dep():
         current_user_id: int = Depends(get_current_user_id),
         db: Session = Depends(get_db),
     ) -> str:
-        from config import Config
+        from utils.llm_provider import set_current_llm_provider
+
+        provider_name = get_user_llm_provider(current_user_id, db)
+        set_current_llm_provider(provider_name)
 
         key = get_user_gemini_key(current_user_id, db)
         if not key:
-            if Config.LLM_PROVIDER == "agy":
+            if provider_name == "agy":
                 return ""
             raise HTTPException(
                 status_code=403,

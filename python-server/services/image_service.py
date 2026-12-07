@@ -1,4 +1,4 @@
-from utils.llm_provider import LLMProviderFactory
+from utils.llm_provider import LLMProviderFactory, get_current_llm_provider
 from utils.unified_storage_helper import storage_helper
 from repositories.course_repo import CourseRepository
 from repositories.subject_repo import SubjectRepository
@@ -183,8 +183,10 @@ def queue_course_cover_image(
     if user_id is not None:
         cache_keys.append(f"courses:user:{user_id}")
 
+    resolved_provider = get_current_llm_provider()
+
     def _task():
-        generator = LLMProviderFactory.get_image_generator(api_key=api_key)
+        generator = LLMProviderFactory.get_image_generator(provider_name=resolved_provider, api_key=api_key)
         _run_background_cover_image(
             generate_fn=lambda: generator.generate_course_image(course_name, course_description),
             storage_path=f"courses/{course_id}/cover",
@@ -206,8 +208,10 @@ def queue_subject_cover_image(
     """Queue subject cover image generation and OCI upload in the background."""
     from services.background_task_service import background_task_service
 
+    resolved_provider = get_current_llm_provider()
+
     def _task():
-        generator = LLMProviderFactory.get_image_generator(api_key=api_key)
+        generator = LLMProviderFactory.get_image_generator(provider_name=resolved_provider, api_key=api_key)
         _run_background_cover_image(
             generate_fn=lambda: generator.generate_subject_image(subject_name, course_name),
             storage_path=f"courses/{course_id}/subjects/{subject_id}/cover",

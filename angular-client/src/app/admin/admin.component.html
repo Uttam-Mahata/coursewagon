@@ -104,6 +104,7 @@
           [error]="error.users"
           (toggleUserStatus)="toggleUserStatus($event)"
           (toggleAdminStatus)="toggleAdminStatus($event)"
+          (updateLlmProvider)="updateLlmProvider($event)"
           (retryLoad)="loadAllUsers()">
         </app-admin-users>
       </div>

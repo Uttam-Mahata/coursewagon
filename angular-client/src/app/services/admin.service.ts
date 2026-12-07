@@ -93,6 +93,15 @@ export class AdminService {
   }
 
   /**
+   * Update user LLM provider ('gemini' | 'agy')
+   */
+  updateUserLlmProvider(userId: number, llmProvider: 'gemini' | 'agy'): Observable<any> {
+    this.clearDashboardCache();
+    this.clearUsersCache();
+    return this.http.put<any>(`${this.apiUrl}/users/${userId}/llm-provider`, { llm_provider: llmProvider });
+  }
+
+  /**
    * Approve or reject testimonial
    */
   approveTestimonial(testimonialId: number, approved: boolean): Observable<any> {

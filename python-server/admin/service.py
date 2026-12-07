@@ -169,3 +169,23 @@ class AdminService:
         except Exception as e:
             logger.error(f"Error toggling admin status: {str(e)}")
             raise
+
+    def update_user_llm_provider(self, admin_id, user_id, llm_provider):
+        """Set a user's LLM provider ('gemini' or 'agy')"""
+        try:
+            admin = self.user_repo.get_user_by_id(admin_id)
+            if not admin or not admin.is_admin:
+                raise ValueError("You don't have administrator privileges")
+
+            normalized = (llm_provider or "").strip().lower()
+            if normalized not in ("gemini", "agy"):
+                raise ValueError("Invalid LLM provider. Must be 'gemini' or 'agy'")
+
+            result = self.admin_repo.update_user_llm_provider(user_id, normalized)
+            if not result:
+                raise ValueError(f"User with ID {user_id} not found")
+
+            return result
+        except Exception as e:
+            logger.error(f"Error updating user LLM provider: {str(e)}")
+            raise

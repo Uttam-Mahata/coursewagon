@@ -7,7 +7,7 @@ from services.auth_service import AuthService
 from utils.cache_helper import invalidate_cache
 from utils.rate_limiter import limiter, get_admin_rate_limit
 import logging
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Literal
 from extensions import get_db
 from sqlalchemy.orm import Session
 
@@ -29,6 +29,9 @@ class UserStatusUpdate(BaseModel):
 
 class AdminStatusUpdate(BaseModel):
     is_admin: bool
+
+class UserLlmProviderUpdate(BaseModel):
+    llm_provider: Literal['gemini', 'agy']
 
 @admin_router.get('/dashboard')
 @limiter.limit(get_admin_rate_limit("dashboard"))
@@ -120,4 +123,27 @@ async def toggle_admin_status(
         raise HTTPException(status_code=403, detail=str(e))
     except Exception as e:
         logger.error(f"Error toggling admin status: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@admin_router.put('/users/{user_id}/llm-provider')
+@limiter.limit(get_admin_rate_limit("user_management"))
+def update_user_llm_provider(
+    request: Request,
+    response: Response,
+    user_id: int,
+    provider_update: UserLlmProviderUpdate,
+    current_admin_id: int = Depends(get_current_admin_user_id),
+    admin_service: AdminService = Depends(get_admin_service)
+) -> Dict[str, Any]:
+    """Set a user's LLM provider ('gemini' or 'agy')"""
+    try:
+        result = admin_service.update_user_llm_provider(
+            current_admin_id, user_id, provider_update.llm_provider
+        )
+        invalidate_cache("admin:*")
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    except Exception as e:
+        logger.error(f"Error updating user LLM provider: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))

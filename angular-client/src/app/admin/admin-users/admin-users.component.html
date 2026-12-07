@@ -53,6 +53,7 @@
             <th class="text-xs font-semibold text-slate-500 uppercase tracking-wider text-left px-6 py-3">Joined</th>
             <th class="text-xs font-semibold text-slate-500 uppercase tracking-wider text-left px-6 py-3">Status</th>
             <th class="text-xs font-semibold text-slate-500 uppercase tracking-wider text-left px-6 py-3">Role</th>
+            <th class="text-xs font-semibold text-slate-500 uppercase tracking-wider text-left px-6 py-3">LLM Provider</th>
             <th class="text-xs font-semibold text-slate-500 uppercase tracking-wider text-right px-6 py-3">Actions</th>
           </tr>
         </thead>
@@ -101,6 +102,17 @@
                   [class.dark:bg-slate-700]="!user.is_admin">
                   {{user.is_admin ? 'Admin' : 'User'}}
                 </span>
+              </td>
+              <!-- LLM Provider -->
+              <td class="px-6 py-4 whitespace-nowrap">
+                <select
+                  aria-label="LLM Provider"
+                  class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-accent/40"
+                  [value]="user.llm_provider || 'gemini'"
+                  (change)="onUpdateLlmProvider(user.id, $event)">
+                  <option value="gemini">gemini</option>
+                  <option value="agy">agy</option>
+                </select>
               </td>
               <!-- Actions -->
               <td class="px-6 py-4 whitespace-nowrap text-right">

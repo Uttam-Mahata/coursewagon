@@ -23,6 +23,7 @@ class User(Base):
     email_verified = db.Column(db.Boolean, default=False)  # Track if email has been verified
     email_verification_sent_at = db.Column(db.DateTime)  # Track when verification email was sent
     encrypted_gemini_api_key = db.Column(db.Text, nullable=True)  # BYOK: user-supplied Gemini API key (encrypted)
+    llm_provider = db.Column(db.String(20), default='gemini', nullable=False)  # 'gemini' or 'agy'
 
     # Relationship with courses
     courses = db.relationship('Course', backref='creator', lazy=True)
@@ -54,5 +55,6 @@ class User(Base):
             'profile_image_url': self.profile_image_url,
             'welcome_email_sent': self.welcome_email_sent,
             'email_verified': self.email_verified,
-            'has_api_key': bool(self.encrypted_gemini_api_key)
+            'has_api_key': bool(self.encrypted_gemini_api_key),
+            'llm_provider': self.llm_provider or 'gemini'
         }

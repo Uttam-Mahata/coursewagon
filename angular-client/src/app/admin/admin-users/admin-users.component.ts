@@ -17,6 +17,7 @@ export class AdminUsersComponent {
   @Input() error: string = '';
   @Output() toggleUserStatus = new EventEmitter<{userId: number, isActive: boolean}>();
   @Output() toggleAdminStatus = new EventEmitter<{userId: number, isAdmin: boolean}>();
+  @Output() updateLlmProvider = new EventEmitter<{userId: number, llmProvider: 'gemini' | 'agy'}>();
   @Output() retryLoad = new EventEmitter<void>();
 
   // FontAwesome icons
@@ -31,6 +32,11 @@ export class AdminUsersComponent {
 
   onToggleAdminStatus(userId: number, isAdmin: boolean) {
     this.toggleAdminStatus.emit({ userId, isAdmin });
+  }
+
+  onUpdateLlmProvider(userId: number, event: Event) {
+    const value = (event.target as HTMLSelectElement).value as 'gemini' | 'agy';
+    this.updateLlmProvider.emit({ userId, llmProvider: value });
   }
 
   onRetryLoad() {

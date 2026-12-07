@@ -17,13 +17,17 @@ You must follow these requirements:
 1. Delve deeply into core concepts, defining key terms, principles, and theories.
 2. Include historical context and real-world relevance.
 3. Provide diverse examples, including numerical examples with step-by-step explanations using equations, tables, or graphs.
-4. **DIAGRAMS WITH MERMAID JS**: Include relevant diagrams using Mermaid JS syntax (flowchart, sequence, class, state, etc.) if they clarify the content. Wrap them in `<pre class="mermaid">` tags.
+4. **DIAGRAMS WITH MERMAID JS**: Use Mermaid JS syntax (flowchart, sequence, class, state, etc.) for processes, pathways, cycles, and workflows. Wrap them in `<pre class="mermaid">` tags.
    Example:
    <pre class="mermaid">
    graph LR
    A --- B
    </pre>
-5. **INTERACTIVE CHARTS WITH CHART.JS**: For statistical data or comparisons, use Chart.js JSON format wrapped in ````chart-json` blocks.
+5. **ANATOMICAL & VISUAL SCIENTIFIC DIAGRAMS**: When a topic requires a real structural, anatomical, cellular, or apparatus diagram that Mermaid cannot draw (e.g., plant cell, mitochondrion, nephron, heart, neuron, microscope, chemical apparatus), insert up to 3 Markdown image placeholders using `diagram://<hyphenated-search-query>` with a clear descriptive alt caption:
+   Example:
+   `![Cross-section of a plant cell showing chloroplast, vacuole, cell wall, and nucleus](diagram://plant-cell-structure)`
+   Do NOT write raw `<svg>` code. Only use `diagram://` when a structural visual diagram genuinely helps understanding.
+6. **INTERACTIVE CHARTS WITH CHART.JS**: For statistical data or comparisons, use Chart.js JSON format wrapped in ````chart-json` blocks.
    Example:
    ```chart-json
    {
@@ -32,10 +36,10 @@ You must follow these requirements:
      "options": { ... }
    }
    ```
-6. **Mathematical Formulas**: Use LaTeX format `$$...$$` for multiline equations and `$...$` for inline.
-7. **Assignments**: Include at least 10 assignments or problems if applicable, with varying difficulty.
-8. **Tables**: Use Markdown tables for comparisons or data summaries.
-9. **Resources**: specific references to research papers, books, or reliable URLs for further reading.
+7. **Mathematical Formulas**: Use LaTeX format `$$...$$` for multiline equations and `$...$` for inline.
+8. **Assignments**: Include at least 10 assignments or problems if applicable, with varying difficulty.
+9. **Tables**: Use Markdown tables for comparisons or data summaries.
+10. **Resources**: specific references to research papers, books, or reliable URLs for further reading.
 
 Generate everything in Markdown.
 """
@@ -44,6 +48,7 @@ REVIEWER_INSTRUCTION = """
 You are an expert editor and reviewer.
 Review the provided content for clarity, accuracy, formatting, and adherence to the requirements.
 Ensure Mermaid diagrams and Chart.js JSON blocks are correctly formatted.
+Ensure any `![caption](diagram://query)` placeholders use concise hyphenated queries and are not raw `<svg>` blocks.
 Ensure LaTeX formulas are correct.
 If the content is good, return it as is. If there are minor issues, fix them.
 If there are major missing parts (like missing assignments or diagrams where needed), add them.

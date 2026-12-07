@@ -6,6 +6,7 @@ from repositories.chapter_repo import ChapterRepository
 from repositories.subject_repo import SubjectRepository
 from repositories.course_repo import CourseRepository
 from utils.gemini_helper import GeminiHelper, mermaid_content, chart_content, extract_markdown
+from utils.diagram_helper import resolve_diagram_placeholders
 from utils.unified_storage_helper import storage_helper
 from utils.cache_helper import cache_helper, invalidate_cache
 from sqlalchemy.orm import Session
@@ -59,6 +60,12 @@ class ContentService:
 
         content = Content(topic_id=topic_id, content=generated_text)
         content.content = extract_markdown(content.content)
+        content.content = resolve_diagram_placeholders(
+            content.content,
+            course_id=course_id,
+            topic_id=topic_id,
+            api_key=api_key,
+        )
         self.content_repo.add_content(content)
         
         # Invalidate cache

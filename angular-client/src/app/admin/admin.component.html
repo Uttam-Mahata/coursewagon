@@ -1,78 +1,76 @@
-<div class="flex min-h-screen bg-slate-50 dark:bg-slate-900">
+<div class="grid min-h-screen min-w-0 grid-cols-1 content-start bg-slate-50 dark:bg-slate-900 lg:grid-cols-[15rem_minmax(0,1fr)] lg:content-stretch">
 
   <!-- Left Sidebar -->
-  <aside class="dark-surface w-60 bg-slate-900 min-h-screen flex flex-col border-r border-slate-800 shrink-0">
+  <aside class="dark-surface min-w-0 border-b border-slate-800 bg-slate-900 lg:border-r lg:border-b-0">
     <!-- Brand -->
-    <div class="px-5 py-6 border-b border-slate-800">
+    <div class="border-b border-slate-800 px-4 py-3 sm:px-6 lg:px-5 lg:py-6">
       <div class="flex items-center gap-3">
         <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-accent-strong flex items-center justify-center">
           <fa-icon [icon]="faChartLine" class="text-white text-xs"></fa-icon>
         </div>
-        <span class="text-white font-bold text-base tracking-tight">CourseWagon</span>
+        <span class="text-base font-bold text-white">Admin</span>
       </div>
-      <p class="text-slate-500 text-xs mt-1 pl-11">Admin Panel</p>
     </div>
 
     <!-- Navigation -->
-    <nav class="flex-1 px-3 py-4 space-y-1">
+    <nav aria-label="Admin sections" class="grid grid-cols-3 gap-1 p-2 sm:px-4 lg:grid-cols-1 lg:gap-2 lg:p-3">
       <button
-        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left"
+        type="button" class="relative flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-lg border px-1 py-2 text-center transition-colors sm:px-3 lg:justify-start lg:text-left"
         [class.bg-accent/10]="activeTab === 'dashboard'"
         [class.text-accent-ink]="activeTab === 'dashboard'"
-        [class.border]="activeTab === 'dashboard'"
+        [attr.aria-pressed]="activeTab === 'dashboard'"
         [class.border-accent/20]="activeTab === 'dashboard'"
+        [class.border-transparent]="activeTab !== 'dashboard'"
         [class.text-slate-400]="activeTab !== 'dashboard'"
         [class.hover:text-white]="activeTab !== 'dashboard'"
         [class.hover:bg-slate-800]="activeTab !== 'dashboard'"
         (click)="setActiveTab('dashboard')">
-        <fa-icon [icon]="faChartLine" class="w-4 text-center"></fa-icon>
-        <span class="text-sm font-medium">Dashboard</span>
+        <fa-icon [icon]="faChartLine" class="hidden w-4 shrink-0 text-center sm:inline-block"></fa-icon>
+        <span class="min-w-0 text-xs font-semibold wrap-anywhere sm:text-sm">Dashboard</span>
       </button>
 
       <button
-        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left"
+        type="button" class="relative flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-lg border px-1 py-2 text-center transition-colors sm:px-3 lg:justify-start lg:text-left"
         [class.bg-accent/10]="activeTab === 'users'"
         [class.text-accent-ink]="activeTab === 'users'"
-        [class.border]="activeTab === 'users'"
+        [attr.aria-pressed]="activeTab === 'users'"
         [class.border-accent/20]="activeTab === 'users'"
+        [class.border-transparent]="activeTab !== 'users'"
         [class.text-slate-400]="activeTab !== 'users'"
         [class.hover:text-white]="activeTab !== 'users'"
         [class.hover:bg-slate-800]="activeTab !== 'users'"
         (click)="setActiveTab('users')">
-        <fa-icon [icon]="faUsers" class="w-4 text-center"></fa-icon>
-        <span class="text-sm font-medium">Users</span>
+        <fa-icon [icon]="faUsers" class="hidden w-4 shrink-0 text-center sm:inline-block"></fa-icon>
+        <span class="min-w-0 text-xs font-semibold wrap-anywhere sm:text-sm">Users</span>
       </button>
 
       <button
-        class="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-left"
+        type="button" class="relative flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-lg border px-1 py-2 text-center transition-colors sm:px-3 lg:justify-start lg:text-left"
         [class.bg-accent/10]="activeTab === 'testimonials'"
         [class.text-accent-ink]="activeTab === 'testimonials'"
-        [class.border]="activeTab === 'testimonials'"
+        [attr.aria-pressed]="activeTab === 'testimonials'"
         [class.border-accent/20]="activeTab === 'testimonials'"
+        [class.border-transparent]="activeTab !== 'testimonials'"
         [class.text-slate-400]="activeTab !== 'testimonials'"
         [class.hover:text-white]="activeTab !== 'testimonials'"
         [class.hover:bg-slate-800]="activeTab !== 'testimonials'"
         (click)="setActiveTab('testimonials')">
-        <fa-icon [icon]="faStar" class="w-4 text-center"></fa-icon>
-        <span class="text-sm font-medium">Testimonials</span>
+        <fa-icon [icon]="faStar" class="hidden w-4 shrink-0 text-center sm:inline-block"></fa-icon>
+        <span class="min-w-0 text-xs font-semibold wrap-anywhere sm:text-sm">Testimonials</span>
         @if (dashboardStats.pending_testimonials) {
-          <span class="ml-auto inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full">
+          <span class="absolute end-1 top-0 inline-flex min-w-4 items-center justify-center rounded-full bg-red-700 px-1 text-[10px] font-bold text-white sm:static sm:ml-auto">
             {{dashboardStats.pending_testimonials}}
           </span>
         }
       </button>
     </nav>
 
-    <!-- Sidebar Footer -->
-    <div class="px-5 py-4 border-t border-slate-800">
-      <p class="text-slate-600 text-xs">Admin Portal v1.0</p>
-    </div>
   </aside>
 
   <!-- Main Content -->
-  <main class="flex-1 bg-slate-50 dark:bg-slate-900 overflow-auto">
+  <main class="min-w-0 bg-slate-50 dark:bg-slate-900">
     <!-- Top Bar -->
-    <header class="sticky top-0 z-10 bg-white/80 dark:bg-slate-900/80 backdrop-blur border-b border-slate-100 dark:border-slate-800 px-8 py-4 flex items-center justify-between">
+    <header class="border-b border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-900 sm:px-6 lg:px-8">
       <div>
         <h1 class="text-lg font-bold text-slate-900 dark:text-white">
           @if (activeTab === 'dashboard') { Overview }
@@ -88,7 +86,7 @@
     </header>
 
     <!-- Tab Panels -->
-    <div class="p-8">
+    <div class="min-w-0 p-4 sm:p-6 lg:p-8">
       <div [ngClass]="{'block': activeTab === 'dashboard', 'hidden': activeTab !== 'dashboard'}">
         <app-admin-dashboard
           [dashboardStats]="dashboardStats"

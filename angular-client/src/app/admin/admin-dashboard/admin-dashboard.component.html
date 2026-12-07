@@ -24,11 +24,11 @@
 
 @if (!loading && !error) {
   <!-- Primary Stats Row -->
-  <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+  <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4 mb-6">
 
     <!-- Total Users -->
-    <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6">
-      <div class="flex items-center justify-between mb-4">
+    <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div class="w-10 h-10 rounded-xl bg-accent/10 text-accent-ink flex items-center justify-center">
           <fa-icon [icon]="faUsers"></fa-icon>
         </div>
@@ -50,8 +50,8 @@
     </div>
 
     <!-- Total Courses -->
-    <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6">
-      <div class="flex items-center justify-between mb-4">
+    <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div class="w-10 h-10 rounded-xl bg-brand-emerald/10 text-emerald-ink flex items-center justify-center">
           <fa-icon [icon]="faGraduationCap"></fa-icon>
         </div>
@@ -62,7 +62,7 @@
       @if (dashboardStats.recent_courses?.length) {
         <div class="mt-4 space-y-1">
           @for (course of dashboardStats.recent_courses?.slice(0,2); track course) {
-            <div class="text-xs text-slate-500 dark:text-slate-400 truncate flex items-center gap-1">
+            <div class="text-xs text-slate-500 dark:text-slate-400 flex items-baseline gap-1 wrap-anywhere">
               <span class="w-1.5 h-1.5 rounded-full bg-brand-emerald shrink-0"></span>
               {{course.name}}
             </div>
@@ -72,8 +72,8 @@
     </div>
 
     <!-- Testimonials -->
-    <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-6 col-span-2 lg:col-span-1">
-      <div class="flex items-center justify-between mb-4">
+    <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div class="w-10 h-10 rounded-xl bg-brand-amber/10 text-amber-ink flex items-center justify-center">
           <fa-icon [icon]="faStar"></fa-icon>
         </div>
@@ -101,7 +101,7 @@
   <!-- Content Overview -->
   <div class="mb-6">
     <h2 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Content Overview</h2>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-4">
 
       <!-- Subjects -->
       <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 p-5 flex flex-col gap-3">
@@ -162,7 +162,7 @@
     <div class="mb-6">
       <h2 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Course Breakdown</h2>
       <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 overflow-hidden">
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto" role="region" aria-label="Recent courses table" tabindex="0">
           <table class="w-full">
             <thead class="bg-slate-50 dark:bg-slate-900/50">
               <tr>
@@ -220,7 +220,7 @@
           View all
         </button>
       </div>
-      <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 overflow-hidden">
+      <div class="bg-white dark:bg-slate-800/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 overflow-x-auto" role="region" aria-label="Recent users table" tabindex="0">
         <table class="w-full">
           <thead class="bg-slate-50 dark:bg-slate-900/50">
             <tr>

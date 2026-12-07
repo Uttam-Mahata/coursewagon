@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
+import { afterNextRender, Component, ElementRef, inject, Injector, OnInit, OnDestroy, AfterViewChecked, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CourseService } from '../services/course.service';
 import { SubjectService } from '../services/subject.service';
@@ -9,7 +9,7 @@ import { MathRendererService } from '../services/math-renderer.service';
 import { ChartRendererService } from '../services/chart-renderer.service';
 import { AuthService } from '../services/auth/auth.service';
 import {
-  faHome, faBook, faLayerGroup, faEye, faMagic,
+  faBook, faLayerGroup, faEye, faMagic,
   faBookOpen, faChevronRight, faChevronDown, faChevronUp,
   faFileAlt, faSpinner, faInfoCircle, faChevronLeft, faList,
   faEdit, faTrash, faPlus, faVideo, faUpload, faTrashAlt
@@ -54,7 +54,10 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
   generatingChapterId: number | null = null;
   isGeneratingContent: boolean = false;
   errorMessage: string = '';
-  isSidebarOpen: boolean = true;
+  isSidebarOpen = false;
+  private readonly injector = inject(Injector);
+  @ViewChild('outlineToggle') private outlineToggle?: ElementRef<HTMLButtonElement>;
+  @ViewChild('outlineClose') private outlineClose?: ElementRef<HTMLButtonElement>;
   isLoadingSubjects: boolean = false;
   isLoadingChapters: boolean = false;
   isLoadingContent: boolean = false;
@@ -78,7 +81,6 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
   isDeletingVideo: boolean = false;
   uploadProgress: number = 0;
 
-  faHome = faHome;
   faBook = faBook;
   faLayerGroup = faLayerGroup;
   faEye = faEye;
@@ -165,14 +167,11 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
       })
     );
     
-    this.adjustSidebarForScreenSize();
-    window.addEventListener('resize', this.adjustSidebarForScreenSize.bind(this));
   }
   
   ngOnDestroy() {
     this.subscriptions.unsubscribe();
     this.chartRendererService.destroyAllCharts(); // Cleanup charts
-    window.removeEventListener('resize', this.adjustSidebarForScreenSize.bind(this));
   }
   
   ngAfterViewChecked() {
@@ -274,19 +273,15 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
     );
   }
   
-  selectTopic(topic: any) {
+  selectTopic(topic: any, closeOutline = false) {
     this.selectedTopicId = topic.id;
     this.selectedTopic = topic;
     this.loadContent(topic.id);
     
     this.updateUrlWithTopicId(topic.id);
     
-    if (window.innerWidth < 768) {
-      this.isSidebarOpen = false;
-      
-      setTimeout(() => {
-        window.scrollTo(0, 0);
-      }, 100);
+    if (closeOutline && this.isSidebarOpen) {
+      this.toggleSidebar();
     }
   }
   
@@ -498,36 +493,14 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
     window.history.replaceState({}, '', url);
   }
   
-  toggleSidebar() {
+  toggleSidebar(): void {
     this.isSidebarOpen = !this.isSidebarOpen;
-    
-    if (!this.isSidebarOpen && window.innerWidth < 768) {
-      setTimeout(() => {
-        const contentArea = document.querySelector('.flex-1.overflow-y-auto');
-        if (contentArea) {
-          contentArea.scrollTop = 0;
-        }
-      }, 300);
-    }
+    afterNextRender(() => {
+      const button = this.isSidebarOpen ? this.outlineClose : this.outlineToggle;
+      button?.nativeElement.focus();
+    }, { injector: this.injector });
+  }
 
-    if (this.isSidebarOpen && window.innerWidth < 768) {
-      setTimeout(() => {
-        const sidebar = document.querySelector('.bg-gray-900.text-white');
-        if (sidebar) {
-          sidebar.scrollTop = 0;
-        }
-      }, 100);
-    }
-  }
-  
-  adjustSidebarForScreenSize() {
-    if (window.innerWidth < 768) {
-      this.isSidebarOpen = false;
-    } else {
-      this.isSidebarOpen = true;
-    }
-  }
-  
   prepareMarkdownContent(content: string): string {
     if (!content) return '';
     

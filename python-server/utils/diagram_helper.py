@@ -176,7 +176,7 @@ def _resolve_and_update_topic_diagrams(
 ) -> None:
     """Resolve `diagram://` placeholders and persist updated Markdown in an isolated DB session."""
     from extensions import SessionLocal
-    from models.schemas import Content
+    from models.content import Content
     from utils.cache_helper import invalidate_cache
 
     updated_markdown = resolve_diagram_placeholders(

@@ -8,6 +8,7 @@ from repositories.course_repo import CourseRepository
 from utils.gemini_helper import GeminiHelper, mermaid_content, chart_content, extract_markdown
 from utils.diagram_helper import format_pending_diagrams, queue_topic_diagrams
 from utils.generation_lock import generation_lock
+from utils.llm_provider import get_current_llm_provider, set_current_llm_provider
 from utils.unified_storage_helper import storage_helper
 from utils.cache_helper import cache_helper, invalidate_cache
 from sqlalchemy.orm import Session
@@ -80,6 +81,35 @@ class ContentService:
             )
 
             return {"message": "Content generated successfully"}
+
+    def queue_generate_content(self, course_id, subject_id, chapter_id, topic_id, api_key: str = None):
+        """Queue topic content generation in the background to avoid HTTP gateway timeouts."""
+        if self.content_repo.get_content_by_topic_id(topic_id):
+            return {"status": "completed", "already_exists": True, "message": "Content already generated"}
+
+        from services.background_task_service import background_task_service
+
+        resolved_provider = get_current_llm_provider()
+
+        def _task():
+            from extensions import SessionLocal
+
+            set_current_llm_provider(resolved_provider)
+            db = SessionLocal()
+            try:
+                ContentService(db).generate_content(
+                    course_id, subject_id, chapter_id, topic_id, api_key=api_key
+                )
+                db.commit()
+            except Exception as e:
+                db.rollback()
+                logger.error(f"Background content generation failed for topic {topic_id}: {e}", exc_info=True)
+            finally:
+                set_current_llm_provider(None)
+                db.close()
+
+        background_task_service.run_in_background(_task)
+        return {"status": "generating", "message": "Content generation started"}
     
     def get_content_by_topic_id(self, topic_id):
         # Cache content for 10 minutes (content is expensive to generate)

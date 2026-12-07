@@ -202,14 +202,14 @@ export class TopicsContentComponent implements OnInit, OnDestroy {
     
     // Trigger content generation for the topic
     this.contentService.generateContent(this.courseId, this.subjectId, this.chapterId, this.topicId).subscribe({
-      next: (response) => {
-        
-        // Mark this topic as having content in our local data
+      next: (response: any) => {
+        if (response?.status === 'generating') {
+          this.pollForGeneratedContent(this.topicId, 0);
+          return;
+        }
         if (currentTopic) {
           currentTopic.has_content = true;
         }
-        
-        // Immediately load the new content without requiring a page refresh
         this.loadContent();
         this.isGenerating = false;
       },
@@ -217,6 +217,40 @@ export class TopicsContentComponent implements OnInit, OnDestroy {
         console.error(`Error ${actionVerb} content:`, error);
         this.isGenerating = false;
         this.errorMessage = `Failed to ${actionVerb.replace('ing', '')} content. Please try again.`;
+      }
+    });
+  }
+
+  private pollForGeneratedContent(targetTopicId: number, attempt: number) {
+    if (this.topicId !== targetTopicId) {
+      this.isGenerating = false;
+      return;
+    }
+
+    this.contentService.getContent(this.courseId, this.subjectId, this.chapterId, targetTopicId).subscribe({
+      next: (content: any) => {
+        if (!content) {
+          if (attempt < 60) {
+            setTimeout(() => this.pollForGeneratedContent(targetTopicId, attempt + 1), 5000);
+          } else {
+            this.isGenerating = false;
+          }
+          return;
+        }
+        this.content = this.prepareMarkdownContent(content);
+        const currentTopic = this.topics.find(t => t.id === targetTopicId);
+        if (currentTopic) {
+          currentTopic.has_content = true;
+        }
+        this.isGenerating = false;
+      },
+      error: (err) => {
+        if (err?.status === 404 && attempt < 60) {
+          setTimeout(() => this.pollForGeneratedContent(targetTopicId, attempt + 1), 5000);
+          return;
+        }
+        console.error('Error loading generated content:', err);
+        this.isGenerating = false;
       }
     });
   }

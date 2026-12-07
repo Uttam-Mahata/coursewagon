@@ -443,46 +443,64 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
         this.expandedChapterId,
         this.selectedTopicId
       ).subscribe({
-        next: () => {
-          if (this.selectedTopic) {
-            this.selectedTopic.has_content = true;
+        next: (genResp: any) => {
+          const chapterId = this.expandedChapterId!;
+          const topicId = this.selectedTopicId!;
+          if (genResp?.status === 'generating') {
+            this.pollForGeneratedContent(chapterId, topicId, 0);
+          } else {
+            this.pollForGeneratedContent(chapterId, topicId, 60);
           }
-
-          this.contentService.getContent(
-            this.courseId,
-            this.subjectId,
-            this.expandedChapterId!,
-            this.selectedTopicId!
-          ).subscribe({
-            next: (response) => {
-              // Handle both string response (old format) and object response (new format with video_url)
-              if (typeof response === 'string') {
-                this.content = response;
-                this.videoUrl = null;
-              } else if (response && typeof response === 'object') {
-                this.content = response.content ?? null;
-                this.videoUrl = response.video_url || null;
-              } else {
-                this.content = response;
-              }
-
-              if (this.content) {
-                this.processedContent = this.mathRendererService.processContent(this.content);
-                this.needsMathJaxUpdate = true;
-              }
-
-              this.isGeneratingContent = false;
-            },
-            error: (err) => {
-              console.error('Error loading generated content:', err);
-              this.isGeneratingContent = false;
-            }
-          });
         },
         error: (err) => {
           console.error('Error generating content:', err);
           this.isGeneratingContent = false;
           this.errorMessage = 'Failed to generate content. Please try again.';
+        }
+      })
+    );
+  }
+
+  private pollForGeneratedContent(chapterId: number, topicId: number, attempt: number): void {
+    if (this.selectedTopicId !== topicId) {
+      this.isGeneratingContent = false;
+      return;
+    }
+
+    this.subscriptions.add(
+      this.contentService.getContent(this.courseId, this.subjectId, chapterId, topicId).subscribe({
+        next: (response) => {
+          const text = typeof response === 'string'
+            ? response
+            : (response && typeof response === 'object' ? (response.content ?? null) : null);
+
+          if (!text) {
+            if (attempt < 60) {
+              setTimeout(() => this.pollForGeneratedContent(chapterId, topicId, attempt + 1), 5000);
+            } else {
+              this.isGeneratingContent = false;
+              this.errorMessage = 'Content generation is still running. Please refresh in a moment.';
+            }
+            return;
+          }
+
+          this.content = text;
+          this.videoUrl = (response && typeof response === 'object') ? (response.video_url || null) : null;
+          this.processedContent = this.mathRendererService.processContent(text);
+          this.needsMathJaxUpdate = true;
+          if (this.selectedTopic) {
+            this.selectedTopic.has_content = true;
+          }
+          this.isGeneratingContent = false;
+        },
+        error: (err) => {
+          if (err?.status === 404 && attempt < 60) {
+            setTimeout(() => this.pollForGeneratedContent(chapterId, topicId, attempt + 1), 5000);
+            return;
+          }
+          console.error('Error loading generated content:', err);
+          this.isGeneratingContent = false;
+          this.errorMessage = 'Content generation timed out. Please refresh to check.';
         }
       })
     );

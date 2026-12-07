@@ -57,7 +57,11 @@ def generate_content(
     content_service: ContentService = Depends(get_content_service),
 ):
     try:
-        result = content_service.generate_content(course_id, subject_id, chapter_id, topic_id, api_key=api_key)
+        result = content_service.queue_generate_content(
+            course_id, subject_id, chapter_id, topic_id, api_key=api_key
+        )
+        if result.get("status") == "generating":
+            response.status_code = 202
         return result
     except HTTPException:
         raise

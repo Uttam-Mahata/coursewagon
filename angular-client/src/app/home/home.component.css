@@ -40,6 +40,14 @@
   gap: 0.75rem;
 }
 
+@media (width < 56rem) {
+  .course-hero-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    max-inline-size: 29rem;
+  }
+}
+
 .course-hero-actions a {
   display: inline-flex;
   align-items: center;
@@ -50,6 +58,7 @@
   border: 1px solid transparent;
   border-radius: 0.625rem;
   font-weight: 700;
+  text-align: center;
 }
 
 .course-hero-primary {

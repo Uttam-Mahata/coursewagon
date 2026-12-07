@@ -65,13 +65,11 @@ export class AuthService {
         // Valid session - store/update user data
         this.storeUser(userData);
         this.isCheckingAuthSource.next(false);
-        console.log('Auth state checked - User is logged in', {user: userData});
       },
       error: () => {
         // No valid session - clear any stale data
         this.clearAuthData();
         this.isCheckingAuthSource.next(false);
-        console.log('Auth state checked - User is not logged in');
       }
     });
   }

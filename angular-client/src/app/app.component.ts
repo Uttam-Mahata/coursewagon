@@ -34,7 +34,6 @@ export class AppComponent implements OnInit {
     // Use isLoggedIn$ directly instead of isAuthenticated method
     this.authService.isLoggedIn$.subscribe(
       (isAuth: boolean) => {
-        console.log('App component - authentication state changed:', isAuth);
         this.isAuthenticated = isAuth;
 
         // Check user roles

@@ -33,7 +33,7 @@ export class CacheInterceptor implements HttpInterceptor {
     }
 
     // Check if request should skip cache
-    if (req.headers.has('X-Skip-Cache')) {
+    if (req.headers.has('X-Skip-Cache') || /\/topics\/\d+\/content$/.test(req.url)) {
       return next.handle(req);
     }
 
@@ -43,12 +43,9 @@ export class CacheInterceptor implements HttpInterceptor {
     // Try to get from cache
     const cached = this.cacheService.get<HttpResponse<any>>(cacheKey);
     if (cached) {
-      console.log(`[Cache] Hit: ${req.urlWithParams}`);
       return of(cached);
     }
 
-    // Cache miss - make request and cache response
-    console.log(`[Cache] Miss: ${req.urlWithParams}`);
     return next.handle(req).pipe(
       tap(event => {
         if (event instanceof HttpResponse && event.status === 200) {

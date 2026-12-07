@@ -107,7 +107,7 @@
         <!-- Content Display -->
         @if (content) {
           <div class="bg-slate-50 dark:bg-slate-900/50 rounded-xl p-6 prose prose-slate dark:prose-invert max-w-none">
-            <div markdown [data]="content" mermaid katex class="markdown-content"></div>
+            <div markdown [data]="content" mermaid katex [katexOptions]="mathRendererService.katexOptions" class="markdown-content"></div>
           </div>
         }
 

@@ -63,7 +63,6 @@ export class SubjectsChaptersComponent implements OnInit {
     // Fetch subjects for the given course
     this.subjectService.getSubjects(this.courseId).subscribe((subjects: any[]) => {
       this.subjects = subjects;
-      console.log('Loaded subjects:', subjects);
     });
   }
 
@@ -76,7 +75,6 @@ export class SubjectsChaptersComponent implements OnInit {
     // Fetch chapters for the selected subject
     this.chapterService.getChapters(this.courseId, subjectId).subscribe((chapters: any[]) => {
       this.chapters = chapters;
-      console.log('Loaded chapters:', chapters);
       
       // Reset topics when loading new chapters
       this.topics = {};
@@ -145,7 +143,6 @@ export class SubjectsChaptersComponent implements OnInit {
     this.topicService.getTopics(this.courseId, subjectId, chapterId).subscribe({
       next: (topics: any[]) => {
         if (topics && topics.length > 0) {
-          console.log('Found topics:', topics);
           this.topics[chapterId] = topics;
           this.showTopics = true;
           
@@ -155,7 +152,6 @@ export class SubjectsChaptersComponent implements OnInit {
             topicsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
         } else {
-          console.log('No topics found, generating topics first');
           this.generateTopics(chapterId);
         }
       },

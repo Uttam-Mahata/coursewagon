@@ -28,7 +28,6 @@ export class CourseService {
     private authService: AuthService,
     private cacheService: CacheService
   ) {
-    console.log('CourseService initialized with apiUrl:', this.apiUrl);
     
     // Subscribe to auth state changes to handle user switching
     this.authService.currentUser$.subscribe(user => {
@@ -36,7 +35,6 @@ export class CourseService {
       
       // If user changed (or logged out/in), reset courses cache
       if (this.currentUserId !== newUserId) {
-        console.log('User changed, resetting courses cache');
         this.currentUserId = newUserId;
         this.myCoursesSubject.next([]);
         
@@ -56,7 +54,6 @@ export class CourseService {
   refreshMyCourses() {
     // Only fetch courses if there's a logged-in user
     if (!this.authService.getCurrentUser()) {
-      console.log('No logged-in user, skipping course refresh');
       this.myCoursesSubject.next([]);
       return;
     }
@@ -114,7 +111,6 @@ export class CourseService {
   
   // Get course details by ID with shareReplay for deduplication
   getCourseDetails(courseId: number, forceRefresh = false): Observable<any> {
-    console.log(`Fetching course details for ID: ${courseId}`);
     
     // First try to get from in-memory cache
     const cachedCourse = this.myCoursesSubject.value.find(c => c.id === courseId);
@@ -124,7 +120,6 @@ export class CourseService {
     
     // Check if we already have a pending request for this course
     if (!forceRefresh && this.courseDetailsCache.has(courseId)) {
-      console.log(`Using shared request for course ${courseId}`);
       return this.courseDetailsCache.get(courseId)!;
     }
     
@@ -181,14 +176,11 @@ export class CourseService {
 
   // Image generation endpoint
   generateCourseImage(courseId: number): Observable<any> {
-    console.log(`Generating image for course ${courseId}`);
     return this.http.post(`${this.imageApiUrl}/courses/${courseId}/generate`, {}).pipe(
       tap((updatedCourse: any) => {
-        console.log('Course image generated:', updatedCourse);
         
         // Check if we received a valid image URL
         if (updatedCourse && updatedCourse.image_url) {
-          console.log('Updating image URL in cache:', updatedCourse.image_url);
           
           // Add a timestamp query parameter to force browser to reload the image
           const timestamp = new Date().getTime();

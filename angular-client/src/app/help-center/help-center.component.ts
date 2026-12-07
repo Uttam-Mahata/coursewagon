@@ -29,7 +29,6 @@ export class HelpCenterComponent implements OnInit {
   onSearch(): void {
     // Search functionality can be implemented here
     // For now, it's a placeholder for future enhancement
-    console.log('Searching for:', this.searchQuery);
   }
 
   scrollToSection(sectionId: string): void {

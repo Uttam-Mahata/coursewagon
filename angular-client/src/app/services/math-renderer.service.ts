@@ -5,7 +5,16 @@ import { Injectable } from '@angular/core';
 })
 export class MathRendererService {
   
-  constructor() { }
+  readonly katexOptions = {
+    throwOnError: false,
+    preProcess: (equation: string): string => {
+      // Preserve comments with a line terminator. Treat bare percentages on
+      // the final line as literal text so they cannot swallow the equation.
+      const lastLine = equation.lastIndexOf('\n') + 1;
+      return equation.slice(0, lastLine)
+        + equation.slice(lastLine).replace(/(?<!\\)((?:\\\\)*)%/g, '$1\\%');
+    },
+  };
 
   /**
    * Process markdown content to handle math expressions

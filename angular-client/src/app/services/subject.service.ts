@@ -37,7 +37,6 @@ export class SubjectService {
   
   // Get subject details by ID
   getSubjectDetails(courseId: number, subjectId: number): Observable<any> {
-    console.log(`Fetching subject details for course: ${courseId}, subject: ${subjectId}`);
     return this.http.get(`${this.apiUrl}/${courseId}/subjects/${subjectId}`);
   }
   
@@ -61,7 +60,6 @@ export class SubjectService {
       {}
     ).pipe(
       tap(updatedSubject => {
-        console.log('Subject image updated:', updatedSubject);
       }),
       catchError(error => {
         console.error('Error generating subject image:', error);
@@ -76,7 +74,6 @@ export class SubjectService {
       {}
     ).pipe(
       tap(response => {
-        console.log('All subject images generated:', response);
       }),
       catchError(error => {
         console.error('Error generating all subject images:', error);

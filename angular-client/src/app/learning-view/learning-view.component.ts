@@ -330,7 +330,6 @@ export class LearningViewComponent implements OnInit, OnDestroy, AfterViewChecke
           this.processedContent = null;
         }
 
-        console.log(`[LearningView] Content loaded successfully for topic ${this.currentTopic.id}, length: ${this.content?.length || 0}, has video: ${!!this.videoUrl}`);
         this.loadingContent = false;
       },
       error: (err) => {
@@ -370,7 +369,6 @@ export class LearningViewComponent implements OnInit, OnDestroy, AfterViewChecke
       time_spent_seconds: 0
     }).subscribe({
       next: () => {
-        console.log('Progress tracked');
       },
       error: (err) => {
         console.error('Error tracking progress:', err);

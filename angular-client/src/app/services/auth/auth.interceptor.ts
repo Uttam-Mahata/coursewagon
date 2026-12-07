@@ -66,7 +66,6 @@ export class AuthInterceptor implements HttpInterceptor {
         catchError((error) => {
           this.isRefreshing = false;
           // Refresh failed - clear auth and redirect
-          console.log('Token refresh failed, clearing auth data and redirecting to login...');
 
           // Clear user data from localStorage (tokens are in httpOnly cookies, cleared by backend)
           localStorage.removeItem('current_user');

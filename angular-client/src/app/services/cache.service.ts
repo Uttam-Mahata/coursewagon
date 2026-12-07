@@ -30,10 +30,6 @@ export class CacheService {
   private readonly DEFAULT_TTL = 5 * 60 * 1000; // 5 minutes
   private readonly CACHE_PREFIX = 'cw_cache_';
 
-  constructor() {
-    console.log('CacheService initialized');
-  }
-
   /**
    * Set value in memory cache with TTL
    * @param key Cache key
@@ -104,7 +100,6 @@ export class CacheService {
       }
     });
 
-    console.log(`[Cache] Invalidated ${invalidatedCount} HTTP cache entries matching: ${urlPattern}`);
     return invalidatedCount;
   }
 

@@ -69,11 +69,9 @@ export class ProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    console.log('Profile component initialized');
 
     this.authService.currentUser$.subscribe(user => {
       this.user = user;
-      console.log('Current user in profile:', user);
 
       // Populate profile form when user data is available
       if (user) {
@@ -89,7 +87,6 @@ export class ProfileComponent implements OnInit {
     // Check if user is logged in
     const currentUser = this.authService.getCurrentUser();
     if (!currentUser) {
-      console.log('No user found, redirecting to login');
       this.errorMessage = 'You need to log in first';
       setTimeout(() => {
         this.router.navigate(['/auth']);

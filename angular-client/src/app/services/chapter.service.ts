@@ -22,7 +22,6 @@ export class ChapterService {
         // Invalidate chapters cache after successful generation
         const cachePattern = `http:${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters`;
         this.cacheService.invalidate(cachePattern);
-        console.log(`[Cache] Invalidated chapters cache for subject ${subjectId}`);
       })
     );
   }
@@ -33,13 +32,11 @@ export class ChapterService {
   
   // Get chapter details by ID
   getChapterDetails(courseId: number, subjectId: number, chapterId: number): Observable<any> {
-    console.log(`Fetching chapter details for course: ${courseId}, subject: ${subjectId}, chapter: ${chapterId}`);
     return this.http.get(`${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters/${chapterId}`);
   }
   
   // Enhanced CRUD operations
   createChapter(courseId: number, subjectId: number, name: string): Observable<any> {
-    console.log(`Creating chapter for course: ${courseId}, subject: ${subjectId}, name: ${name}`);
     return this.http.post(`${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters`, { name }).pipe(
       tap(() => {
         // Invalidate chapters cache after creation
@@ -50,7 +47,6 @@ export class ChapterService {
   }
 
   updateChapter(courseId: number, subjectId: number, chapterId: number, name: string): Observable<any> {
-    console.log(`Updating chapter for course: ${courseId}, subject: ${subjectId}, chapter: ${chapterId}`);
     return this.http.put(`${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters/${chapterId}`, { name }).pipe(
       tap(() => {
         // Invalidate chapters cache after update
@@ -61,7 +57,6 @@ export class ChapterService {
   }
 
   deleteChapter(courseId: number, subjectId: number, chapterId: number): Observable<any> {
-    console.log(`Deleting chapter for course: ${courseId}, subject: ${subjectId}, chapter: ${chapterId}`);
     return this.http.delete(`${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters/${chapterId}`).pipe(
       tap(() => {
         // Invalidate chapters cache after deletion

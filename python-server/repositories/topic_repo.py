@@ -1,4 +1,7 @@
 # repositories/topic_repo.py
+from models.chapter import Chapter
+from models.course import Course
+from models.subject import Subject
 from models.topic import Topic
 from sqlalchemy.orm import Session
 
@@ -17,6 +20,23 @@ class TopicRepository:
     def get_topic_by_id(self, topic_id):
         return self.db.query(Topic).filter(Topic.id == topic_id).first()
         
+    def get_course_for_topic_path(
+        self, course_id: int, subject_id: int, chapter_id: int, topic_id: int
+    ) -> Course | None:
+        return (
+            self.db.query(Course)
+            .join(Subject, Subject.course_id == Course.id)
+            .join(Chapter, Chapter.subject_id == Subject.id)
+            .join(Topic, Topic.chapter_id == Chapter.id)
+            .filter(
+                Course.id == course_id,
+                Subject.id == subject_id,
+                Chapter.id == chapter_id,
+                Topic.id == topic_id,
+            )
+            .one_or_none()
+        )
+
     def delete_topics_by_chapter_id(self, chapter_id):
         self.db.query(Topic).filter(Topic.chapter_id == chapter_id).delete()
         self.db.commit()

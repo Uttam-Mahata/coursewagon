@@ -6,7 +6,7 @@ from repositories.chapter_repo import ChapterRepository
 from repositories.subject_repo import SubjectRepository
 from repositories.course_repo import CourseRepository
 from utils.gemini_helper import GeminiHelper, mermaid_content, chart_content, extract_markdown
-from utils.diagram_helper import resolve_diagram_placeholders
+from utils.diagram_helper import format_pending_diagrams, queue_topic_diagrams
 from utils.generation_lock import generation_lock
 from utils.unified_storage_helper import storage_helper
 from utils.cache_helper import cache_helper, invalidate_cache
@@ -67,15 +67,17 @@ class ContentService:
 
             content = Content(topic_id=topic_id, content=generated_text)
             content.content = extract_markdown(content.content)
-            content.content = resolve_diagram_placeholders(
-                content.content,
-                course_id=course_id,
-                topic_id=topic_id,
-                api_key=api_key,
-            )
-            self.content_repo.add_content(content)
+            saved_content = self.content_repo.add_content(content)
 
             invalidate_cache(f"content:topic:{topic_id}")
+
+            queue_topic_diagrams(
+                course_id=course_id,
+                topic_id=topic_id,
+                content_id=saved_content.id,
+                markdown_text=content.content,
+                api_key=api_key,
+            )
 
             return {"message": "Content generated successfully"}
     
@@ -89,8 +91,9 @@ class ContentService:
         
         content = self.content_repo.get_content_by_topic_id(topic_id)
         if content:
-            # Process both mermaid and chart content
-            processed_content = mermaid_content(content.content)
+            # Process mermaid, chart, and any still-pending background diagram placeholders
+            processed_content = format_pending_diagrams(content.content)
+            processed_content = mermaid_content(processed_content)
             processed_content = chart_content(processed_content)
             
             # Return object with both content and video_url

@@ -154,3 +154,78 @@ def resolve_diagram_placeholders(
     for (start, end), replacement in reversed(replacements):
         result = result[:start] + replacement + result[end:]
     return result
+
+
+def format_pending_diagrams(markdown_text: str) -> str:
+    """Render unresolved `diagram://` placeholders cleanly while background generation runs."""
+    if not markdown_text or "diagram://" not in markdown_text:
+        return markdown_text
+    return DIAGRAM_PATTERN.sub(
+        lambda m: f"> *Generating diagram: {(m.group(1) or 'Scientific diagram').strip()}...*",
+        markdown_text,
+    )
+
+
+def _resolve_and_update_topic_diagrams(
+    course_id: int,
+    topic_id: int,
+    content_id: int,
+    markdown_text: str,
+    api_key: Optional[str],
+    provider_name: Optional[str],
+) -> None:
+    """Resolve `diagram://` placeholders and persist updated Markdown in an isolated DB session."""
+    from extensions import SessionLocal
+    from models.schemas import Content
+    from utils.cache_helper import invalidate_cache
+
+    updated_markdown = resolve_diagram_placeholders(
+        markdown_text,
+        course_id=course_id,
+        topic_id=topic_id,
+        api_key=api_key,
+        provider_name=provider_name,
+    )
+    if updated_markdown == markdown_text:
+        return
+
+    db = SessionLocal()
+    try:
+        row = db.query(Content).filter(Content.id == content_id).first()
+        if not row:
+            row = db.query(Content).filter(Content.topic_id == topic_id).first()
+        if row:
+            row.content = updated_markdown
+            db.commit()
+            invalidate_cache(f"content:topic:{topic_id}")
+            logger.info(f"Updated topic {topic_id} content with resolved diagrams")
+    except Exception as e:
+        db.rollback()
+        logger.error(f"Failed saving background diagrams for topic {topic_id}: {e}")
+    finally:
+        db.close()
+
+
+def queue_topic_diagrams(
+    course_id: int,
+    topic_id: int,
+    content_id: int,
+    markdown_text: str,
+    api_key: Optional[str] = None,
+) -> None:
+    """Queue `diagram://` resolution in the background so content generation stays under HTTP timeouts."""
+    if not markdown_text or "diagram://" not in markdown_text:
+        return
+
+    from services.background_task_service import background_task_service
+
+    resolved_provider = get_current_llm_provider()
+    background_task_service.run_in_background(
+        _resolve_and_update_topic_diagrams,
+        course_id,
+        topic_id,
+        content_id,
+        markdown_text,
+        api_key,
+        resolved_provider,
+    )

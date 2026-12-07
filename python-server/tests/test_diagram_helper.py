@@ -20,7 +20,11 @@ else:
     if not hasattr(sys.modules["requests"], "head"):
         sys.modules["requests"].head = MagicMock()
 
-from utils.diagram_helper import resolve_diagram_placeholders  # noqa: E402
+from utils.diagram_helper import (  # noqa: E402
+    format_pending_diagrams,
+    queue_topic_diagrams,
+    resolve_diagram_placeholders,
+)
 
 
 class TestDiagramHelper(unittest.TestCase):
@@ -89,6 +93,21 @@ class TestDiagramHelper(unittest.TestCase):
 
         self.assertEqual(out, "> *Diagram: D1*\n> *Diagram: D2*\n")
         self.assertEqual(fake_provider.generate_image.call_count, 1)
+
+    def test_format_pending_diagrams_hides_raw_diagram_scheme(self):
+        md = "Before\n![Plant cell](diagram://plant-cell)\nAfter"
+        self.assertEqual(
+            format_pending_diagrams(md),
+            "Before\n> *Generating diagram: Plant cell...*\nAfter",
+        )
+
+    @patch("services.background_task_service.background_task_service.run_in_background")
+    def test_queue_topic_diagrams_submits_only_when_placeholders_exist(self, mock_submit):
+        queue_topic_diagrams(1, 2, 3, "Plain markdown")
+        mock_submit.assert_not_called()
+
+        queue_topic_diagrams(1, 2, 3, "![Cell](diagram://plant-cell)")
+        mock_submit.assert_called_once()
 
 
 if __name__ == "__main__":

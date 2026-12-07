@@ -7,6 +7,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 from typing import TYPE_CHECKING, Any, Callable, Optional, Type
@@ -21,6 +22,32 @@ from config import Config
 logger = logging.getLogger(__name__)
 
 _current_llm_provider: ContextVar[Optional[str]] = ContextVar("current_llm_provider", default=None)
+
+
+class QuotaExhaustedError(RuntimeError):
+    """Raised when an upstream LLM/image model reports HTTP 429 / quota exhaustion."""
+
+    def __init__(self, message: str, retry_after_seconds: int = 1800):
+        super().__init__(message)
+        self.retry_after_seconds = max(60, int(retry_after_seconds))
+
+
+def parse_retry_after_seconds(text: str, default_seconds: int = 1800) -> int:
+    """Extract reset delay like '4h10m43s' or '90s' from a quota error message."""
+    if not text:
+        return default_seconds
+    match = re.search(
+        r"(?:(\d+)h)?(?:(\d+)m)?(\d+)s",
+        text,
+        re.IGNORECASE,
+    )
+    if not match:
+        return default_seconds
+    hours = int(match.group(1) or 0)
+    minutes = int(match.group(2) or 0)
+    seconds = int(match.group(3) or 0)
+    total = hours * 3600 + minutes * 60 + seconds
+    return max(60, total + 60) if total > 0 else default_seconds
 
 
 def set_current_llm_provider(provider_name: Optional[str]) -> None:
@@ -136,7 +163,7 @@ class GeminiADKProvider(LLMProvider):
         result = run_agent_with_prompt(pipeline, _build_content_prompt(context_data))
         return str(result) if result else ""
 
-    def generate_image(self, prompt: str, prefix: str = "image") -> Optional[bytes]:
+    def generate_image(self, prompt: str, prefix: str = "image", raise_on_quota: bool = False) -> Optional[bytes]:
         from utils.gemini_image_generation_helper import GeminiImageGenerator
 
         if not self.api_key:
@@ -181,6 +208,12 @@ class AgyCLIProvider(LLMProvider):
             headers=self._runner_headers(),
             timeout=self.timeout_seconds + 15,
         )
+        if resp.status_code == 429 or "resource_exhausted" in resp.text.lower() or "quota" in resp.text.lower():
+            retry_after = parse_retry_after_seconds(resp.text)
+            raise QuotaExhaustedError(
+                f"agy-runner HTTP {resp.status_code}: {resp.text[:500]}",
+                retry_after_seconds=retry_after,
+            )
         if resp.status_code != 200:
             raise RuntimeError(f"agy-runner HTTP {resp.status_code}: {resp.text[:500]}")
         payload = resp.json()
@@ -275,7 +308,7 @@ class AgyCLIProvider(LLMProvider):
         )
         return self._run_agy(combined_prompt)
 
-    def generate_image(self, prompt: str, prefix: str = "image") -> Optional[bytes]:
+    def generate_image(self, prompt: str, prefix: str = "image", raise_on_quota: bool = False) -> Optional[bytes]:
         safe_prefix = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in prefix) or "image"
         try:
             if self.runner_url:
@@ -298,7 +331,7 @@ class AgyCLIProvider(LLMProvider):
                     f"Save the generated image file to: {target_path}\n"
                     "Reply with only the saved file path."
                 )
-                self._run_agy(image_prompt, extra_args=["--add-dir", tmp_dir])
+                resp_text = self._run_agy(image_prompt, extra_args=["--add-dir", tmp_dir])
 
                 if target_path.is_file():
                     return target_path.read_bytes()
@@ -308,8 +341,20 @@ class AgyCLIProvider(LLMProvider):
                     if matches:
                         return matches[0].read_bytes()
 
+                low = (resp_text or "").lower()
+                if "resource_exhausted" in low or "429" in low or "quota" in low:
+                    raise QuotaExhaustedError(
+                        f"agy image quota exhausted: {(resp_text or '')[:300]}",
+                        retry_after_seconds=parse_retry_after_seconds(resp_text or ""),
+                    )
+
                 logger.warning("agy CLI completed image generation but no image file was found in %s", tmp_dir)
                 return None
+        except QuotaExhaustedError as qe:
+            logger.warning(f"Image generation quota exhausted: {qe}")
+            if raise_on_quota:
+                raise
+            return None
         except Exception as e:
             logger.error(f"Error generating image via agy CLI: {str(e)}")
             return None

@@ -11,6 +11,7 @@ from models.email_verification import EmailVerification
 from models.enrollment import Enrollment
 from models.learning_progress import LearningProgress
 from models.course_review import CourseReview
+from models.diagram_job import DiagramJob
 
 __all__ = [
     'User',
@@ -24,5 +25,6 @@ __all__ = [
     'EmailVerification',
     'Enrollment',
     'LearningProgress',
-    'CourseReview'
+    'CourseReview',
+    'DiagramJob',
 ]

@@ -67,10 +67,26 @@ async def lifespan(app: FastAPI):
         logger.error(f"Migration runner failed: {str(e)}")
         # Non-fatal — server continues
     
-    # Initialize background task service
+    # Initialize background task service & deferred diagram retry scheduler
+    diagram_scheduler = None
     try:
         from services.background_task_service import background_task_service
         logger.info("Background task service initialized")
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            from apscheduler.schedulers.background import BackgroundScheduler
+            from utils.diagram_helper import process_pending_diagram_jobs
+
+            diagram_scheduler = BackgroundScheduler()
+            diagram_scheduler.add_job(
+                process_pending_diagram_jobs,
+                "interval",
+                minutes=5,
+                id="process_pending_diagram_jobs",
+                max_instances=1,
+                coalesce=True,
+            )
+            diagram_scheduler.start()
+            logger.info("Deferred diagram retry scheduler started (every 5 minutes)")
     except Exception as e:
         logger.error(f"Failed to initialize background task service: {str(e)}")
     
@@ -79,8 +95,10 @@ async def lifespan(app: FastAPI):
     # Shutdown
     logger.info("FastAPI application shutting down")
     
-    # Cleanup background task service
+    # Cleanup scheduler & background task service
     try:
+        if diagram_scheduler is not None:
+            diagram_scheduler.shutdown(wait=False)
         from services.background_task_service import background_task_service
         background_task_service.shutdown()
         logger.info("Background task service shutdown completed")

@@ -6,6 +6,7 @@ import { ChapterService } from '../services/chapter.service';
 import { TopicService } from '../services/topic.service';
 import { ContentService } from '../services/content.service';
 import { MathRendererService } from '../services/math-renderer.service';
+import { MermaidService } from '../services/mermaid.service';
 import { ChartRendererService } from '../services/chart-renderer.service';
 import { AuthService } from '../services/auth/auth.service';
 import {
@@ -113,6 +114,7 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
     private topicService: TopicService,
     private contentService: ContentService,
     public mathRendererService: MathRendererService,
+    private mermaidService: MermaidService,
     private chartRendererService: ChartRendererService,
     private route: ActivatedRoute,
     private router: Router,
@@ -169,6 +171,12 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
     
   }
   
+  private formatContent(raw: string): string {
+    return this.mermaidService.processMermaidInMarkdown(
+      this.mathRendererService.processContent(raw)
+    );
+  }
+
   ngOnDestroy() {
     this.subscriptions.unsubscribe();
     this.chartRendererService.destroyAllCharts(); // Cleanup charts
@@ -348,7 +356,7 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
           }
 
           if (this.content) {
-            this.processedContent = this.mathRendererService.processContent(this.content);
+            this.processedContent = this.formatContent(this.content);
             this.needsMathJaxUpdate = true;
           }
 
@@ -486,7 +494,7 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
 
           this.content = text;
           this.videoUrl = (response && typeof response === 'object') ? (response.video_url || null) : null;
-          this.processedContent = this.mathRendererService.processContent(text);
+          this.processedContent = this.formatContent(text);
           this.needsMathJaxUpdate = true;
           if (this.selectedTopic) {
             this.selectedTopic.has_content = true;
@@ -790,7 +798,7 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
         this.content = response.content || newContent;
         
         if (this.content) {
-          this.processedContent = this.mathRendererService.processContent(this.content);
+          this.processedContent = this.formatContent(this.content);
           this.needsMathJaxUpdate = true;
         }
         
@@ -970,7 +978,7 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
         this.content = response.content || newContent;
         
         if (this.content) {
-          this.processedContent = this.mathRendererService.processContent(this.content);
+          this.processedContent = this.formatContent(this.content);
           this.needsMathJaxUpdate = true;
         }
         

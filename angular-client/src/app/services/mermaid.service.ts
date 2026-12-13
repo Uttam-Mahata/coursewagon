@@ -6,8 +6,9 @@ import { Injectable } from '@angular/core';
 export class MermaidService {
   private readonly VALID_DIAGRAM_TYPES = [
     'graph', 'flowchart', 'sequenceDiagram', 'classDiagram', 'stateDiagram',
-    'erDiagram', 'journey', 'gantt', 'pie', 'quadrantChart', 'requirementDiagram',
-    'gitGraph', 'c4Diagram', 'mindmap', 'timeline'
+    'stateDiagram-v2', 'erDiagram', 'journey', 'gantt', 'pie', 'quadrantChart',
+    'requirementDiagram', 'gitGraph', 'c4Diagram', 'C4Context', 'C4Container',
+    'C4Component', 'mindmap', 'timeline', 'xychart-beta', 'sankey-beta', 'block-beta'
   ];
 
   constructor() { }
@@ -22,10 +23,18 @@ export class MermaidService {
       return false;
     }
 
-    // Check if diagram starts with a valid diagram type
-    const firstLine = code.trim().split('\n')[0].trim();
-    const hasValidStart = this.VALID_DIAGRAM_TYPES.some(type => 
-      firstLine.startsWith(type) || firstLine.match(new RegExp(`^${type}\\s+`))
+    // Ignore leading empty lines and %% comment lines when checking diagram type
+    const lines = code
+      .split('\n')
+      .map(l => l.trim())
+      .filter(l => l.length > 0 && !l.startsWith('%%'));
+    if (lines.length === 0) {
+      return false;
+    }
+
+    const firstLine = lines[0];
+    const hasValidStart = this.VALID_DIAGRAM_TYPES.some(type =>
+      firstLine === type || firstLine.match(new RegExp(`^${type}\\b`))
     );
 
     if (!hasValidStart) {
@@ -33,30 +42,31 @@ export class MermaidService {
       return false;
     }
 
-    // Check for balanced brackets and quotes
+    // Check for balanced brackets and double quotes (ignore single quotes/apostrophes in prose)
     const brackets = { '{': '}', '(': ')', '[': ']' };
     const stack: string[] = [];
-    let inQuotes = false;
-    let quoteChar = '';
+    let inDoubleQuotes = false;
 
     for (let i = 0; i < code.length; i++) {
       const char = code[i];
-      
-      // Handle quotes
-      if ((char === '"' || char === "'") && (i === 0 || code[i-1] !== '\\')) {
-        if (!inQuotes) {
-          inQuotes = true;
-          quoteChar = char;
-        } else if (char === quoteChar) {
-          inQuotes = false;
-        }
+
+      if (char === '"' && (i === 0 || code[i - 1] !== '\\')) {
+        inDoubleQuotes = !inDoubleQuotes;
         continue;
       }
-      
-      // Skip characters inside quotes
-      if (inQuotes) continue;
-      
-      // Handle brackets
+
+      if (inDoubleQuotes) continue;
+
+      // Support Mermaid asymmetric flag nodes like A>Label] (exclude arrows like -->)
+      if (char === '>' && i > 0 && /[A-Za-z0-9_]/.test(code[i - 1])) {
+        const lineEnd = code.indexOf('\n', i);
+        const restOfLine = lineEnd === -1 ? code.slice(i + 1) : code.slice(i + 1, lineEnd);
+        if (restOfLine.includes(']') && !restOfLine.trimStart().startsWith('=')) {
+          stack.push(']');
+          continue;
+        }
+      }
+
       if ('{(['.includes(char)) {
         stack.push(brackets[char as keyof typeof brackets]);
       } else if ('})]'.includes(char)) {
@@ -66,9 +76,8 @@ export class MermaidService {
         }
       }
     }
-    
-    // If we have unclosed brackets or quotes
-    if (stack.length > 0 || inQuotes) {
+
+    if (stack.length > 0 || inDoubleQuotes) {
       console.warn('Unclosed brackets or quotes in mermaid diagram');
       return false;
     }
@@ -77,24 +86,27 @@ export class MermaidService {
   }
 
   /**
-   * Add error handling to mermaid diagrams in markdown
+   * Normalize fenced ```mermaid blocks and validate mermaid diagrams in markdown.
    * @param markdownContent The markdown content containing mermaid diagrams
    * @returns Processed markdown with error handling for diagrams
    */
   processMermaidInMarkdown(markdownContent: string): string {
     if (!markdownContent) return '';
-    
-    return markdownContent.replace(
-      /<pre class="mermaid">([\s\S]*?)<\/pre>/g, 
-      (match, diagramCode) => {
+
+    const normalized = markdownContent.replace(
+      /```mermaid[ \t]*\r?\n([\s\S]*?)```/gi,
+      (_match, diagramCode) => `<pre class="mermaid">\n${diagramCode.trim()}\n</pre>`
+    );
+
+    return normalized.replace(
+      /<pre class="mermaid">([\s\S]*?)<\/pre>/g,
+      (_match, diagramCode) => {
         const trimmedCode = diagramCode.trim();
-        
-        // If diagram code passes validation
+
         if (this.validateMermaidCode(trimmedCode)) {
           return `<pre class="mermaid">\n${trimmedCode}\n</pre>`;
         }
-        
-        // Return a message for invalid diagrams
+
         return '<div class="mermaid-error-message">Diagram cannot be displayed due to syntax errors</div>';
       }
     );

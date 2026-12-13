@@ -16,6 +16,7 @@ import { ChapterService } from '../services/chapter.service';
 import { TopicService } from '../services/topic.service';
 import { ContentService } from '../services/content.service';
 import { MathRendererService } from '../services/math-renderer.service';
+import { MermaidService } from '../services/mermaid.service';
 import { ChartRendererService } from '../services/chart-renderer.service';
 import { LoadingSpinnerComponent } from '../shared/loading-spinner/loading-spinner.component';
 
@@ -86,6 +87,7 @@ export class LearningViewComponent implements OnInit, OnDestroy, AfterViewChecke
     private topicService: TopicService,
     private contentService: ContentService,
     public mathRendererService: MathRendererService,
+    private mermaidService: MermaidService,
     private chartRendererService: ChartRendererService
   ) {}
 
@@ -322,9 +324,11 @@ export class LearningViewComponent implements OnInit, OnDestroy, AfterViewChecke
           this.videoUrl = null;
         }
 
-        // Process content for math and charts
+        // Process content for math, mermaid, and charts
         if (this.content) {
-          this.processedContent = this.mathRendererService.processContent(this.content);
+          this.processedContent = this.mermaidService.processMermaidInMarkdown(
+            this.mathRendererService.processContent(this.content)
+          );
           this.needsMathJaxUpdate = true;
         } else {
           this.processedContent = null;

@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "verify:render": "node scripts/verify-rendering.mjs"
   },
   "private": true,
   "dependencies": {

@@ -16,6 +16,7 @@ import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { MarkdownModule } from 'ngx-markdown';
 import { MathRendererService } from '../services/math-renderer.service';
+import { MermaidService } from '../services/mermaid.service';
 
 @Component({
   selector: 'app-topics-content',
@@ -71,7 +72,8 @@ export class TopicsContentComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private sanitizer: DomSanitizer,
-    public mathRendererService: MathRendererService
+    public mathRendererService: MathRendererService,
+    private mermaidService: MermaidService
   ) {
     // Extract route params
     this.courseId = +this.route.snapshot.paramMap.get('course_id')!;
@@ -175,20 +177,13 @@ export class TopicsContentComponent implements OnInit, OnDestroy {
   // Helper method to fix common markdown rendering issues
   prepareMarkdownContent(content: string): string {
     if (!content) return '';
-    
-    // Fix line breaks and spacing issues
-    let formatted = content
-      //.replace(/```/g, '\n```\n')       // Ensure code blocks have proper spacing
-      //.replace(/<pre class="mermaid">/g, '\n<pre class="mermaid">\n')  // Fix mermaid diagram spacing
-      //.replace(/<\/pre>/g, '\n</pre>\n')  // Fix closing pre tag spacing
-      .replace(/\$\$/g, '\n$$\n')       // Fix math expressions spacing
-      .replace(/\$\n\$/g, '$$ $$')       // Fix inline math expressions
-      .replace(/\n{3,}/g, '\n\n');       // Remove excessive line breaks
-    
-    // Make sure each heading has a proper space after the # symbol
-    formatted = formatted.replace(/^(#{1,6})([^ ])/gm, '$1 $2');
-    
-    return formatted;
+
+    // Ensure each heading has a proper space after the # symbol
+    const formatted = content.replace(/^(#{1,6})([^ ])/gm, '$1 $2');
+
+    return this.mermaidService.processMermaidInMarkdown(
+      this.mathRendererService.processContent(formatted)
+    );
   }
 
   generateContent() {

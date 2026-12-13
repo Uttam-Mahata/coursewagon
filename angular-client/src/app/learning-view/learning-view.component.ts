@@ -20,11 +20,13 @@ import { MermaidService } from '../services/mermaid.service';
 import { ChartRendererService } from '../services/chart-renderer.service';
 import { InteractiveContentService } from '../services/interactive-content.service';
 import { LoadingSpinnerComponent } from '../shared/loading-spinner/loading-spinner.component';
+import { TopicQuizComponent } from '../shared/topic-quiz/topic-quiz.component';
+import { FlashcardDeckComponent } from '../shared/flashcard-deck/flashcard-deck.component';
 
 @Component({
   selector: 'app-learning-view',
   standalone: true,
-  imports: [CommonModule, RouterModule, FontAwesomeModule, MarkdownModule, LoadingSpinnerComponent],
+  imports: [CommonModule, RouterModule, FontAwesomeModule, MarkdownModule, LoadingSpinnerComponent, TopicQuizComponent, FlashcardDeckComponent],
   templateUrl: './learning-view.component.html',
   styleUrl: './learning-view.component.css'
 })

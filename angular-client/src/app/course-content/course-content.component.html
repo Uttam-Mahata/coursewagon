@@ -484,6 +484,14 @@
         </div>
       }
 
+      <!-- Interactive Study Tools: Topic Quiz & SM-2 Flashcards -->
+      @if (selectedTopicId && content && !isLoadingContent) {
+        <div class="mt-8 space-y-6">
+          <app-topic-quiz [topicId]="selectedTopicId"></app-topic-quiz>
+          <app-flashcard-deck [topicId]="selectedTopicId"></app-flashcard-deck>
+        </div>
+      }
+
       <!-- Desktop topic navigation -->
       @if (selectedTopicId && !isLoadingContent) {
         <div class="hidden md:flex justify-between mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">

@@ -23,11 +23,13 @@ import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { MarkdownModule } from 'ngx-markdown';
 import { LoadingSpinnerComponent } from '../shared/loading-spinner/loading-spinner.component';
+import { TopicQuizComponent } from '../shared/topic-quiz/topic-quiz.component';
+import { FlashcardDeckComponent } from '../shared/flashcard-deck/flashcard-deck.component';
 
 @Component({
   selector: 'app-course-content',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, FontAwesomeModule, MarkdownModule, LoadingSpinnerComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, FontAwesomeModule, MarkdownModule, LoadingSpinnerComponent, TopicQuizComponent, FlashcardDeckComponent],
   templateUrl: './course-content.component.html',
   styleUrls: ['./course-content.component.css'],
 })

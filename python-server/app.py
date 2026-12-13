@@ -49,6 +49,7 @@ async def lifespan(app: FastAPI):
         from migrations.add_course_reviews import run_migration as run_course_reviews_migration
         from migrations.add_enrollment_composite_index import add_enrollment_composite_index
         from migrations.add_gemini_api_key import add_gemini_api_key_column
+        from migrations.add_content_mode import add_content_mode
 
         # Single DB round-trip to load applied migrations
         with db.engine.connect() as conn:
@@ -62,6 +63,7 @@ async def lifespan(app: FastAPI):
         mt.run("add_enrollment_composite_index",  add_enrollment_composite_index)
         mt.run("add_course_reviews",              run_course_reviews_migration)
         mt.run("add_gemini_api_key",              add_gemini_api_key_column)
+        mt.run("add_content_mode",                add_content_mode)
         logger.info("Migrations complete")
     except Exception as e:
         logger.error(f"Migration runner failed: {str(e)}")
@@ -122,6 +124,9 @@ from routes.review_routes import review_router
 from admin.routes import admin_router
 from routes.utility_routes import utility_router
 from routes.test_auth_routes import test_auth_router
+from routes.quiz_routes import quiz_router
+from routes.flashcard_routes import flashcard_router
+from routes.export_routes import export_router
 
 # Import rate limiter
 from utils.rate_limiter import limiter, rate_limit_exceeded_handler
@@ -249,6 +254,9 @@ app.include_router(utility_router, prefix="/api")
 if not IS_PRODUCTION:
     app.include_router(test_auth_router, prefix="/api")
 app.include_router(oauth_router)
+app.include_router(quiz_router)
+app.include_router(flashcard_router)
+app.include_router(export_router)
 
 # Health check endpoint
 @app.get("/health")

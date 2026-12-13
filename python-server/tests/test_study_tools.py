@@ -257,6 +257,8 @@ except ModuleNotFoundError:
     _sa_decl.declarative_base = lambda: _Base
     _sa_orm.sessionmaker = lambda *a, **kw: MagicMock()
     _sa_orm.relationship = lambda *a, **kw: None
+    _sa_orm.backref = lambda *a, **kw: None
+    _sa_orm.joinedload = lambda *a, **kw: None
     _sa_orm.Session = object
 
     sys.modules["sqlalchemy"] = _sa

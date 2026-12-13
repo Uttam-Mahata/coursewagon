@@ -76,13 +76,15 @@ class CourseRepository:
             raise
             
     # New CRUD operations
-    def update_course(self, course_id, name, description=None):
+    def update_course(self, course_id, name, description=None, content_mode=None):
         try:
             course = self.get_course_by_id(course_id)
             if course:
                 course.name = name
-                if description:
+                if description is not None:
                     course.description = description
+                if content_mode is not None:
+                    course.content_mode = content_mode
                 self.db.commit()
                 return course
             return None
@@ -112,9 +114,14 @@ class CourseRepository:
             logger.error(f"Error deleting course: {e}")
             raise
         
-    def create_course(self, name, description, user_id):
+    def create_course(self, name, description, user_id, content_mode='auto'):
         try:
-            course = Course(name=name, description=description, user_id=user_id)
+            course = Course(
+                name=name,
+                description=description,
+                user_id=user_id,
+                content_mode=content_mode or 'auto',
+            )
             self.db.add(course)
             self.db.commit()
             return course

@@ -1,7 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Request, Response
 from pydantic import BaseModel
 from middleware.auth_middleware import get_current_user_id
-from services.content_service import ContentService
+from services.content_service import (
+    ContentService,
+    GENERATION_STAGE_LABELS,
+    get_generation_stage,
+)
 from repositories.enrollment_repository import EnrollmentRepository
 from repositories.topic_repo import TopicRepository
 from extensions import get_db
@@ -99,7 +103,73 @@ def get_content(
 
     response.headers["Cache-Control"] = "private, no-store"
     content = content_service.get_content_by_topic_id(topic_id)
-    return content if content is not None else {"content": None, "video_url": None}
+    gen_status = get_generation_stage(topic_id)
+    if content is None:
+        return {
+            "content": None,
+            "video_url": None,
+            "generation_status": gen_status,
+        }
+    if gen_status and gen_status.get("stage") == "resolving_diagrams":
+        return {**content, "generation_status": gen_status}
+    return content
+
+
+@content_router.get(
+    '/{course_id}/subjects/{subject_id}/chapters/{chapter_id}/topics/{topic_id}/generation_status'
+)
+@limiter.limit(get_public_rate_limit("get_content"))
+def get_generation_status(
+    request: Request,
+    response: Response,
+    course_id: int,
+    subject_id: int,
+    chapter_id: int,
+    topic_id: int,
+    current_user_id: int = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+    content_service: ContentService = Depends(get_content_service),
+):
+    course = TopicRepository(db).get_course_for_topic_path(
+        course_id, subject_id, chapter_id, topic_id
+    )
+    if course is None:
+        raise HTTPException(status_code=404, detail="Topic not found")
+    if course.user_id != current_user_id:
+        enrollment = (
+            EnrollmentRepository(db).get_enrollment(current_user_id, course_id)
+            if course.is_published else None
+        )
+        if enrollment is None or enrollment.status not in ("active", "completed"):
+            raise HTTPException(status_code=403, detail="You do not have access to this course")
+
+    response.headers["Cache-Control"] = "private, no-store"
+    status = get_generation_stage(topic_id)
+    if status is not None:
+        return status
+
+    existing = content_service.content_repo.get_content_by_topic_id(topic_id)
+    if existing:
+        if existing.content and "diagram://" in existing.content:
+            return {
+                "topic_id": topic_id,
+                "stage": "resolving_diagrams",
+                "label": GENERATION_STAGE_LABELS["resolving_diagrams"],
+                "updated_at": None,
+            }
+        return {
+            "topic_id": topic_id,
+            "stage": "completed",
+            "label": GENERATION_STAGE_LABELS["completed"],
+            "updated_at": None,
+        }
+
+    return {
+        "topic_id": topic_id,
+        "stage": "idle",
+        "label": "Not started",
+        "updated_at": None,
+    }
 
 
 @content_router.post(

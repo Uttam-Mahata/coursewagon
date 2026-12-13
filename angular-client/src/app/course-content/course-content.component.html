@@ -278,6 +278,22 @@
       <!-- Content action buttons -->
       @if (selectedTopicId && !isLoadingContent) {
         <div class="mb-5 flex flex-wrap gap-2 sm:justify-end">
+          <button
+            type="button"
+            (click)="exportCurrentScope('markdown', expandedChapterId ? 'chapter' : 'course')"
+            [disabled]="isExportingMarkdown"
+            class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-accent/50 hover:text-accent-ink px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all disabled:opacity-60">
+            <fa-icon [icon]="faDownload"></fa-icon>
+            {{ isExportingMarkdown ? 'Exporting...' : 'Export Markdown' }}
+          </button>
+          <button
+            type="button"
+            (click)="exportCurrentScope('html', expandedChapterId ? 'chapter' : 'course')"
+            [disabled]="isExportingPdf"
+            class="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-accent/50 hover:text-accent-ink px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all disabled:opacity-60">
+            <fa-icon [icon]="faFilePdf"></fa-icon>
+            {{ isExportingPdf ? 'Preparing...' : 'Export PDF' }}
+          </button>
           @if (content) {
             <button
               (click)="openEditContentModal()"
@@ -302,6 +318,52 @@
             }
             {{ isGeneratingContent ? 'Generating...' : (content ? 'Update Content' : 'Generate with AI') }}
           </button>
+        </div>
+      }
+
+      <!-- Live Generation Stage Stepper Banner -->
+      @if (isGeneratingContent) {
+        <div class="bg-white dark:bg-slate-800/80 border border-accent/30 rounded-2xl p-4 sm:p-5 mb-6 shadow-sm" role="status" aria-live="polite">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-accent-ink">Generating Topic Content</span>
+            @if (generationLabel) {
+              <span class="text-xs text-slate-500 dark:text-slate-400">{{ generationLabel }}</span>
+            }
+          </div>
+          <ol class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+            @for (step of generationSteps; track step.key; let i = $index) {
+              @let state = getGenerationStepState(step.key);
+              <li class="flex items-center gap-2">
+                <span
+                  class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-all"
+                  [ngClass]="{
+                    'bg-brand-emerald-solid text-white': state === 'done',
+                    'bg-accent text-white ring-4 ring-accent/20': state === 'active',
+                    'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400': state === 'pending'
+                  }">
+                  @if (state === 'done') {
+                    <fa-icon [icon]="faCheck" class="text-[10px]"></fa-icon>
+                  } @else if (state === 'active') {
+                    <div class="animate-spin rounded-full h-3 w-3 border-t-2 border-b-2 border-white"></div>
+                  } @else {
+                    {{ i + 1 }}
+                  }
+                </span>
+                <span
+                  class="text-sm font-semibold"
+                  [ngClass]="{
+                    'text-slate-900 dark:text-white': state === 'active',
+                    'text-emerald-ink': state === 'done',
+                    'text-slate-400 dark:text-slate-500': state === 'pending'
+                  }">
+                  {{ step.label }}
+                </span>
+                @if (i < generationSteps.length - 1) {
+                  <span class="hidden sm:inline text-slate-300 dark:text-slate-600 mx-1">&rarr;</span>
+                }
+              </li>
+            }
+          </ol>
         </div>
       }
 

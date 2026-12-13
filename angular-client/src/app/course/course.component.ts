@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { CourseService } from '../services/course.service';
+import { CourseService, ContentMode, CONTENT_MODE_OPTIONS } from '../services/course.service';
 import { AuthService } from '../services/auth/auth.service';
 import { 
   faExclamationTriangle, faExclamationCircle, faBook, faMagic, 
@@ -44,6 +44,7 @@ export class CourseComponent implements OnInit {
   mediaRecorder: MediaRecorder | null = null;
   audioBlob: Blob | null = null;
   audioChunks: BlobPart[] = [];
+  contentModeOptions = CONTENT_MODE_OPTIONS;
 
   constructor(
     private courseService: CourseService, 
@@ -52,7 +53,8 @@ export class CourseComponent implements OnInit {
     private formBuilder: FormBuilder
   ) {
     this.courseForm = this.formBuilder.group({
-      courseName: ['', Validators.required]
+      courseName: ['', Validators.required],
+      contentMode: ['auto']
     });
   }
 
@@ -73,7 +75,8 @@ export class CourseComponent implements OnInit {
     this.isApiKeyError = false;
 
     const courseName = this.courseForm.value.courseName;
-    this.courseService.addCourse(courseName).subscribe({
+    const contentMode: ContentMode = this.courseForm.value.contentMode || 'auto';
+    this.courseService.addCourse(courseName, contentMode).subscribe({
       next: () => {
         this.isLoading = false;
         this.router.navigate(['/courses']);
@@ -153,7 +156,8 @@ export class CourseComponent implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.courseService.addCourseFromAudio(this.audioBlob).subscribe({
+    const contentMode: ContentMode = this.courseForm.value.contentMode || 'auto';
+    this.courseService.addCourseFromAudio(this.audioBlob, contentMode).subscribe({
       next: (response) => {
         this.isLoading = false;
         this.router.navigate(['/courses']);

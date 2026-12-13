@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
+import { Component, ElementRef, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -18,6 +18,7 @@ import { ContentService } from '../services/content.service';
 import { MathRendererService } from '../services/math-renderer.service';
 import { MermaidService } from '../services/mermaid.service';
 import { ChartRendererService } from '../services/chart-renderer.service';
+import { InteractiveContentService } from '../services/interactive-content.service';
 import { LoadingSpinnerComponent } from '../shared/loading-spinner/loading-spinner.component';
 
 @Component({
@@ -88,7 +89,9 @@ export class LearningViewComponent implements OnInit, OnDestroy, AfterViewChecke
     private contentService: ContentService,
     public mathRendererService: MathRendererService,
     private mermaidService: MermaidService,
-    private chartRendererService: ChartRendererService
+    private chartRendererService: ChartRendererService,
+    private interactiveContentService: InteractiveContentService,
+    private elementRef: ElementRef<HTMLElement>
   ) {}
 
   ngOnInit(): void {
@@ -120,8 +123,9 @@ export class LearningViewComponent implements OnInit, OnDestroy, AfterViewChecke
       this.routeSubscription.unsubscribe();
     }
 
-    // Cleanup charts
+    // Cleanup charts and interactive modal
     this.chartRendererService.destroyAllCharts();
+    this.interactiveContentService.closeModal();
 
     // Remove resize listener
     window.removeEventListener('resize', this.adjustSidebarForScreenSize.bind(this));
@@ -131,13 +135,24 @@ export class LearningViewComponent implements OnInit, OnDestroy, AfterViewChecke
     if (this.needsMathJaxUpdate) {
       this.mathRendererService.renderMathJax();
       this.chartRendererService.renderCharts();
+      this.enhanceInteractiveContent();
       this.needsMathJaxUpdate = false;
 
-      // Additional render attempt for complex equations
+      // Additional render attempt for complex equations and async Mermaid SVGs
       setTimeout(() => {
         this.mathRendererService.renderMathJax();
+        this.enhanceInteractiveContent();
       }, 500);
+      setTimeout(() => {
+        this.enhanceInteractiveContent();
+      }, 1200);
     }
+  }
+
+  private enhanceInteractiveContent(): void {
+    const host = this.elementRef.nativeElement;
+    this.interactiveContentService.enhanceMermaidDiagrams(host);
+    this.interactiveContentService.enhanceCodeBlocks(host);
   }
 
   loadCourseData(): void {

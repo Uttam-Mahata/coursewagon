@@ -4,16 +4,18 @@ import { CourseService } from '../services/course.service';
 import { SubjectService } from '../services/subject.service';
 import { ChapterService } from '../services/chapter.service';
 import { TopicService } from '../services/topic.service';
-import { ContentService } from '../services/content.service';
+import { ContentService, ExportFormat, GenerationStatus } from '../services/content.service';
 import { MathRendererService } from '../services/math-renderer.service';
 import { MermaidService } from '../services/mermaid.service';
 import { ChartRendererService } from '../services/chart-renderer.service';
+import { InteractiveContentService } from '../services/interactive-content.service';
 import { AuthService } from '../services/auth/auth.service';
 import {
   faBook, faLayerGroup, faEye, faMagic,
   faBookOpen, faChevronRight, faChevronDown, faChevronUp,
   faFileAlt, faSpinner, faInfoCircle, faChevronLeft, faList,
-  faEdit, faTrash, faPlus, faVideo, faUpload, faTrashAlt
+  faEdit, faTrash, faPlus, faVideo, faUpload, faTrashAlt,
+  faDownload, faFilePdf, faCheck
 } from '@fortawesome/free-solid-svg-icons';
 import { Subscription } from 'rxjs';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -101,8 +103,22 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
   faVideo = faVideo;
   faUpload = faUpload;
   faTrashAlt = faTrashAlt;
+  faDownload = faDownload;
+  faFilePdf = faFilePdf;
+  faCheck = faCheck;
+
+  generationStage: string = 'queued';
+  generationLabel: string = '';
+  readonly generationSteps = [
+    { key: 'outlining', label: 'Outlining' },
+    { key: 'writing', label: 'Writing' },
+    { key: 'resolving_diagrams', label: 'Resolving Diagrams' }
+  ];
+  isExportingMarkdown: boolean = false;
+  isExportingPdf: boolean = false;
 
   private subscriptions = new Subscription();
+  private pollTimerId: ReturnType<typeof setTimeout> | null = null;
   private needsMathJaxUpdate = false;
   private editingChapter: any = null;
   private editingTopic: any = null;
@@ -116,6 +132,8 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
     public mathRendererService: MathRendererService,
     private mermaidService: MermaidService,
     private chartRendererService: ChartRendererService,
+    private interactiveContentService: InteractiveContentService,
+    private elementRef: ElementRef<HTMLElement>,
     private route: ActivatedRoute,
     private router: Router,
     private formBuilder: FormBuilder
@@ -178,20 +196,60 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
   }
 
   ngOnDestroy() {
+    this.clearPollTimer();
     this.subscriptions.unsubscribe();
     this.chartRendererService.destroyAllCharts(); // Cleanup charts
+    this.interactiveContentService.closeModal();
   }
   
   ngAfterViewChecked() {
     if (this.needsMathJaxUpdate) {
       this.mathRendererService.renderMathJax();
       this.chartRendererService.renderCharts(); // Render charts after content is displayed
+      this.enhanceInteractiveContent();
       this.needsMathJaxUpdate = false;
       
       setTimeout(() => {
         this.mathRendererService.renderMathJax();
+        this.enhanceInteractiveContent();
       }, 500);
+      setTimeout(() => {
+        this.enhanceInteractiveContent();
+      }, 1200);
     }
+  }
+
+  private enhanceInteractiveContent(): void {
+    const host = this.elementRef.nativeElement;
+    this.interactiveContentService.enhanceMermaidDiagrams(host);
+    this.interactiveContentService.enhanceCodeBlocks(host);
+  }
+
+  private clearPollTimer(): void {
+    if (this.pollTimerId) {
+      clearTimeout(this.pollTimerId);
+      this.pollTimerId = null;
+    }
+  }
+
+  getGenerationStepState(stepKey: string): 'done' | 'active' | 'pending' {
+    const order = ['outlining', 'writing', 'resolving_diagrams'];
+    const currentIdx = order.indexOf(this.generationStage);
+    const stepIdx = order.indexOf(stepKey);
+
+    if (this.generationStage === 'completed') {
+      return 'done';
+    }
+    if (currentIdx === -1) {
+      return stepIdx === 0 ? 'active' : 'pending';
+    }
+    if (stepIdx < currentIdx) {
+      return 'done';
+    }
+    if (stepIdx === currentIdx) {
+      return 'active';
+    }
+    return 'pending';
   }
   
   loadInitialData() {
@@ -441,7 +499,10 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
       return;
     }
 
+    this.clearPollTimer();
     this.isGeneratingContent = true;
+    this.generationStage = 'outlining';
+    this.generationLabel = 'Starting content generation...';
     this.errorMessage = '';
 
     this.subscriptions.add(
@@ -454,6 +515,9 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
         next: (genResp: any) => {
           const chapterId = this.expandedChapterId!;
           const topicId = this.selectedTopicId!;
+          if (genResp?.stage) {
+            this.generationStage = genResp.stage;
+          }
           if (genResp?.status === 'generating') {
             this.pollForGeneratedContent(chapterId, topicId, 0);
           } else {
@@ -471,9 +535,33 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
 
   private pollForGeneratedContent(chapterId: number, topicId: number, attempt: number): void {
     if (this.selectedTopicId !== topicId) {
+      this.clearPollTimer();
       this.isGeneratingContent = false;
       return;
     }
+
+    // Fetch live generation stage in parallel with content polling
+    this.subscriptions.add(
+      this.contentService.getGenerationStatus(this.courseId, this.subjectId, chapterId, topicId).subscribe({
+        next: (status: GenerationStatus) => {
+          if (this.selectedTopicId !== topicId) {
+            return;
+          }
+          if (status?.stage) {
+            this.generationStage = status.stage;
+            this.generationLabel = status.label || status.detail || '';
+          }
+          if (status?.stage === 'failed') {
+            this.clearPollTimer();
+            this.isGeneratingContent = false;
+            this.errorMessage = status.detail || status.label || 'Content generation failed. Please try again.';
+          }
+        },
+        error: () => {
+          // Non-fatal: continue polling content even if stage endpoint is temporarily unavailable
+        }
+      })
+    );
 
     this.subscriptions.add(
       this.contentService.getContent(this.courseId, this.subjectId, chapterId, topicId).subscribe({
@@ -482,16 +570,24 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
             ? response
             : (response && typeof response === 'object' ? (response.content ?? null) : null);
 
+          if (response && typeof response === 'object' && response.generation_status?.stage) {
+            this.generationStage = response.generation_status.stage;
+            this.generationLabel = response.generation_status.label || response.generation_status.detail || '';
+          }
+
           if (!text) {
-            if (attempt < 60) {
-              setTimeout(() => this.pollForGeneratedContent(chapterId, topicId, attempt + 1), 5000);
-            } else {
+            if (attempt < 60 && this.isGeneratingContent) {
+              this.clearPollTimer();
+              this.pollTimerId = setTimeout(() => this.pollForGeneratedContent(chapterId, topicId, attempt + 1), 3000);
+            } else if (this.isGeneratingContent) {
               this.isGeneratingContent = false;
               this.errorMessage = 'Content generation is still running. Please refresh in a moment.';
             }
             return;
           }
 
+          this.clearPollTimer();
+          this.generationStage = 'completed';
           this.content = text;
           this.videoUrl = (response && typeof response === 'object') ? (response.video_url || null) : null;
           this.processedContent = this.formatContent(text);
@@ -502,16 +598,81 @@ export class CourseContentComponent implements OnInit, OnDestroy, AfterViewCheck
           this.isGeneratingContent = false;
         },
         error: (err) => {
-          if (err?.status === 404 && attempt < 60) {
-            setTimeout(() => this.pollForGeneratedContent(chapterId, topicId, attempt + 1), 5000);
+          if (err?.status === 404 && attempt < 60 && this.isGeneratingContent) {
+            this.clearPollTimer();
+            this.pollTimerId = setTimeout(() => this.pollForGeneratedContent(chapterId, topicId, attempt + 1), 3000);
             return;
           }
           console.error('Error loading generated content:', err);
+          this.clearPollTimer();
           this.isGeneratingContent = false;
           this.errorMessage = 'Content generation timed out. Please refresh to check.';
         }
       })
     );
+  }
+
+  exportCurrentScope(format: ExportFormat, scope: 'chapter' | 'course' = 'chapter'): void {
+    const isPdf = format === 'html';
+    if (isPdf) {
+      this.isExportingPdf = true;
+    } else {
+      this.isExportingMarkdown = true;
+    }
+    this.errorMessage = '';
+
+    const useChapter = scope === 'chapter' && !!this.expandedChapterId;
+    const request$ = useChapter
+      ? this.contentService.exportChapter(this.courseId, this.subjectId, this.expandedChapterId!, format)
+      : this.contentService.exportCourse(this.courseId, format);
+
+    const baseName = (useChapter ? this.getChapterNameById(this.expandedChapterId) : this.courseName) || 'course-export';
+    const safeSlug = baseName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'export';
+
+    this.subscriptions.add(
+      request$.subscribe({
+        next: (blob: Blob) => {
+          if (isPdf) {
+            blob.text().then((htmlText) => {
+              const printWin = window.open('', '_blank');
+              if (printWin) {
+                printWin.document.open();
+                printWin.document.write(htmlText);
+                printWin.document.close();
+                printWin.focus();
+                setTimeout(() => printWin.print(), 300);
+              } else {
+                this.triggerBlobDownload(blob, `${safeSlug}.html`);
+              }
+              this.isExportingPdf = false;
+            }).catch(() => {
+              this.isExportingPdf = false;
+              this.errorMessage = 'Failed to prepare PDF preview.';
+            });
+          } else {
+            this.triggerBlobDownload(blob, `${safeSlug}.md`);
+            this.isExportingMarkdown = false;
+          }
+        },
+        error: (err) => {
+          console.error('Error exporting content:', err);
+          this.isExportingMarkdown = false;
+          this.isExportingPdf = false;
+          this.errorMessage = 'Failed to export content. Please try again.';
+        }
+      })
+    );
+  }
+
+  private triggerBlobDownload(blob: Blob, filename: string): void {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   
   updateUrlWithTopicId(topicId: number) {

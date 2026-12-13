@@ -6,6 +6,42 @@ import { tap, catchError, shareReplay } from 'rxjs/operators';
 import { AuthService } from './auth/auth.service';
 import { CacheService } from './cache.service';
 
+export type ContentMode = 'auto' | 'stem' | 'humanities' | 'exam_prep' | 'coding';
+
+export interface ContentModeOption {
+  value: ContentMode;
+  label: string;
+  description: string;
+}
+
+export const CONTENT_MODE_OPTIONS: ContentModeOption[] = [
+  {
+    value: 'auto',
+    label: 'Auto',
+    description: 'Automatically adapts teaching style to the course topic'
+  },
+  {
+    value: 'stem',
+    label: 'STEM / Quantitative',
+    description: 'Formulas, derivations, worked numerical problems & diagrams'
+  },
+  {
+    value: 'humanities',
+    label: 'Humanities / Literature',
+    description: 'Primary texts, critical frameworks & historical context'
+  },
+  {
+    value: 'exam_prep',
+    label: 'Exam Prep',
+    description: 'High-yield summaries, mnemonics & practice checkpoints'
+  },
+  {
+    value: 'coding',
+    label: 'Hands-On Coding',
+    description: 'Runnable code labs, step-by-step walkthroughs & debugging tips'
+  }
+];
+
 @Injectable({
   providedIn: 'root'
 })
@@ -72,8 +108,8 @@ export class CourseService {
     });
   }
   
-  addCourse(name: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/add_course`, { name }).pipe(
+  addCourse(name: string, contentMode: ContentMode = 'auto'): Observable<any> {
+    return this.http.post(`${this.apiUrl}/add_course`, { name, content_mode: contentMode }).pipe(
       tap(() => {
         this.refreshMyCourses();
         // Invalidate cache
@@ -82,9 +118,10 @@ export class CourseService {
     );
   }
   
-  addCourseFromAudio(audioBlob: Blob): Observable<any> {
+  addCourseFromAudio(audioBlob: Blob, contentMode: ContentMode = 'auto'): Observable<any> {
     const formData = new FormData();
     formData.append('audio', audioBlob, 'course_audio.wav');
+    formData.append('content_mode', contentMode);
     
     return this.http.post(`${this.apiUrl}/add_course_audio`, formData).pipe(
       tap(() => this.refreshMyCourses()) // Refresh the courses after adding one
@@ -145,8 +182,8 @@ export class CourseService {
   }
   
   // New CRUD operations
-  createCourseManual(name: string, description: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/create-manual`, { name, description }).pipe(
+  createCourseManual(name: string, description: string, contentMode: ContentMode = 'auto'): Observable<any> {
+    return this.http.post(`${this.apiUrl}/create-manual`, { name, description, content_mode: contentMode }).pipe(
       tap(() => {
         this.refreshMyCourses();
         this.cacheService.invalidate('courses:');
@@ -154,8 +191,12 @@ export class CourseService {
     );
   }
   
-  updateCourse(courseId: number, name: string, description?: string): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${courseId}`, { name, description }).pipe(
+  updateCourse(courseId: number, name: string, description?: string, contentMode?: ContentMode): Observable<any> {
+    const payload: Record<string, any> = { name, description };
+    if (contentMode) {
+      payload['content_mode'] = contentMode;
+    }
+    return this.http.put(`${this.apiUrl}/${courseId}`, payload).pipe(
       tap(() => {
         this.refreshMyCourses();
         this.cacheService.invalidate('courses:');

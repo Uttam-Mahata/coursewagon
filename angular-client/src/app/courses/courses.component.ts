@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CourseService } from '../services/course.service';
+import { CourseService, ContentMode, CONTENT_MODE_OPTIONS } from '../services/course.service';
 import { SubjectService } from '../services/subject.service';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../services/auth/auth.service';
@@ -36,6 +36,7 @@ export class CoursesComponent implements OnInit, OnDestroy {
   faTrash = faTrash;
   faImage = faImage;
   faSpinner = faSpinner;
+  contentModeOptions = CONTENT_MODE_OPTIONS;
 
   private subscriptions: Subscription[] = [];
   private editingCourseId: number | null = null;
@@ -49,7 +50,8 @@ export class CoursesComponent implements OnInit, OnDestroy {
   ) {
     this.editCourseForm = this.formBuilder.group({
       name: ['', Validators.required],
-      description: ['']
+      description: [''],
+      content_mode: ['auto']
     });
   }
 
@@ -137,9 +139,15 @@ export class CoursesComponent implements OnInit, OnDestroy {
     this.editingCourseId = course.id;
     this.editCourseForm.setValue({
       name: course.name,
-      description: course.description
+      description: course.description || '',
+      content_mode: course.content_mode || 'auto'
     });
     this.showEditModal = true;
+  }
+
+  getContentModeLabel(mode?: string): string {
+    const match = this.contentModeOptions.find(opt => opt.value === mode);
+    return match ? match.label : 'Auto';
   }
 
   closeEditModal() {
@@ -158,8 +166,8 @@ export class CoursesComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const { name, description } = this.editCourseForm.value;
-    this.courseService.updateCourse(this.editingCourseId, name, description).subscribe({
+    const { name, description, content_mode } = this.editCourseForm.value;
+    this.courseService.updateCourse(this.editingCourseId, name, description, (content_mode || 'auto') as ContentMode).subscribe({
       next: () => {
         this.closeEditModal();
         this.loadCourses();

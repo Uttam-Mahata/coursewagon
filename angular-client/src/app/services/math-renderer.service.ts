@@ -28,56 +28,63 @@ export class MathRendererService {
   processContent(content: string): string {
     if (!content) return '';
 
-    // First, preserve any escaped dollar signs
-    let processed = content.replace(/\\\$/g, '___ESCAPED_DOLLAR___');
+    // 1. Protect fenced code blocks, <pre class="mermaid"> blocks, and inline code
+    const protectedBlocks: string[] = [];
+    const protect = (segment: string): string => {
+      const token = `___PROTECTED_BLOCK_${protectedBlocks.length}___`;
+      protectedBlocks.push(segment);
+      return token;
+    };
 
-    // Special handling for cases/piecewise functions which are common in fuzzy logic
+    let processed = content
+      .replace(/```[\s\S]*?```/g, (m) => protect(m))
+      .replace(/<pre class="mermaid">[\s\S]*?<\/pre>/g, (m) => protect(m))
+      .replace(/`[^`\n]+`/g, (m) => protect(m));
+
+    // 2. Preserve escaped dollar signs
+    processed = processed.replace(/\\\$/g, '___ESCAPED_DOLLAR___');
+
+    // 3. Special handling for cases/piecewise functions (use callback to keep $$ intact)
     processed = this.processCasesEquations(processed);
 
-    // Process multiline equations
+    // 4. Wrap multiline $$...$$ equations for MathJax (avoiding double-wrapping cases)
     processed = processed.replace(/\$\$([\s\S]*?)\$\$/g, (match, equation) => {
-      // If equation contains multiple lines, use MathJax
-      if (equation.includes('\n') || equation.includes('\\begin{cases}')) {
-        // Ensure equation has proper spacing and formatting
+      if (equation.includes('\\begin{cases}')) {
+        return match;
+      }
+      if (equation.includes('\n')) {
         return `<div class="mathjax-block tex2jax_process">\n$$${equation}$$\n</div>`;
       }
-      return match; // Keep the original $$ delimiters for KaTeX to handle
+      return match;
     });
 
-    // Fix table content and ensure LaTeX delimiters are preserved
-    processed = processed.replace(/\|\s*\$(.*?)\$\s*\|/g, '| \\$$1\\$ |');
-
-    // Add proper spacing around equations for better rendering
+    // 5. Ensure display $$...$$ blocks sit on their own lines (using callbacks so $$ stays $$)
     processed = processed
-      // Add spacing around block equations if not already present
-      .replace(/([^\n])\$\$/g, '$1\n$$')
-      .replace(/\$\$([^\n])/g, '$$\n$1')
-      // Clean up excessive newlines
+      .replace(/([^\n])\$\$/g, (_m, prev) => `${prev}\n$$`)
+      .replace(/\$\$([^\n])/g, (_m, next) => `$$\n${next}`)
       .replace(/\n{3,}/g, '\n\n');
 
-    // Check for cases where delimiters might have been incorrectly processed
-    processed = processed.replace(/\$([\s\S]*?)\$/g, (match, equation) => {
-      // If any equation has lost its delimiters, fix it
-      return `$${equation}$`;
-    });
-    
-    // Restore escaped dollar signs
+    // 6. Restore escaped dollar signs and protected code/mermaid blocks
     processed = processed.replace(/___ESCAPED_DOLLAR___/g, '\\$');
+    processed = processed.replace(
+      /___PROTECTED_BLOCK_(\d+)___/g,
+      (_m, idx) => protectedBlocks[Number(idx)] ?? ''
+    );
 
     return processed;
   }
-  
+
   /**
    * Special processing for cases/piecewise functions which are common in fuzzy logic
    * @param content Content to process
    * @returns Processed content with properly formatted cases
    */
   private processCasesEquations(content: string): string {
-    // Find all equations with \begin{cases} ... \end{cases}
-    return content.replace(/\$\$([\s\S]*?\\begin\{cases\}[\s\S]*?\\end\{cases\}[\s\S]*?)\$\$/g, (match, equation) => {
-      // Always use MathJax for cases equations
-      return `<div class="mathjax-block cases-equation tex2jax_process">\n$$${equation}$$\n</div>`;
-    });
+    return content.replace(
+      /\$\$([\s\S]*?\\begin\{cases\}[\s\S]*?\\end\{cases\}[\s\S]*?)\$\$/g,
+      (_match, equation) =>
+        `<div class="mathjax-block cases-equation tex2jax_process">\n$$${equation}$$\n</div>`
+    );
   }
   
   /**

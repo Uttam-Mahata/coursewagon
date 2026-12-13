@@ -1,9 +1,21 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { CacheService } from './cache.service';
+
+export type GenerationStage = 'queued' | 'outlining' | 'writing' | 'resolving_diagrams' | 'completed' | 'failed';
+
+export interface GenerationStatus {
+  topic_id?: number;
+  stage: GenerationStage | string;
+  label?: string;
+  detail?: string;
+  updated_at?: string;
+}
+
+export type ExportFormat = 'markdown' | 'html';
 
 @Injectable({
   providedIn: 'root'
@@ -28,6 +40,30 @@ export class ContentService {
 
   getContent(courseId: number, subjectId: number, chapterId: number, topicId: number): Observable<any> {
     return this.http.get(`${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters/${chapterId}/topics/${topicId}/content`);
+  }
+
+  getGenerationStatus(courseId: number, subjectId: number, chapterId: number, topicId: number): Observable<GenerationStatus> {
+    const headers = new HttpHeaders({ 'X-Skip-Cache': 'true' });
+    return this.http.get<GenerationStatus>(
+      `${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters/${chapterId}/topics/${topicId}/generation_status`,
+      { headers }
+    );
+  }
+
+  exportCourse(courseId: number, format: ExportFormat = 'markdown'): Observable<Blob> {
+    const headers = new HttpHeaders({ 'X-Skip-Cache': 'true' });
+    return this.http.get(`${this.apiUrl}/${courseId}/export?format=${format}`, {
+      headers,
+      responseType: 'blob'
+    });
+  }
+
+  exportChapter(courseId: number, subjectId: number, chapterId: number, format: ExportFormat = 'markdown'): Observable<Blob> {
+    const headers = new HttpHeaders({ 'X-Skip-Cache': 'true' });
+    return this.http.get(
+      `${this.apiUrl}/${courseId}/subjects/${subjectId}/chapters/${chapterId}/export?format=${format}`,
+      { headers, responseType: 'blob' }
+    );
   }
 
   // New CRUD operations

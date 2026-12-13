@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
+import { Component, ElementRef, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -16,13 +16,17 @@ import { ChapterService } from '../services/chapter.service';
 import { TopicService } from '../services/topic.service';
 import { ContentService } from '../services/content.service';
 import { MathRendererService } from '../services/math-renderer.service';
+import { MermaidService } from '../services/mermaid.service';
 import { ChartRendererService } from '../services/chart-renderer.service';
+import { InteractiveContentService } from '../services/interactive-content.service';
 import { LoadingSpinnerComponent } from '../shared/loading-spinner/loading-spinner.component';
+import { TopicQuizComponent } from '../shared/topic-quiz/topic-quiz.component';
+import { FlashcardDeckComponent } from '../shared/flashcard-deck/flashcard-deck.component';
 
 @Component({
   selector: 'app-learning-view',
   standalone: true,
-  imports: [CommonModule, RouterModule, FontAwesomeModule, MarkdownModule, LoadingSpinnerComponent],
+  imports: [CommonModule, RouterModule, FontAwesomeModule, MarkdownModule, LoadingSpinnerComponent, TopicQuizComponent, FlashcardDeckComponent],
   templateUrl: './learning-view.component.html',
   styleUrl: './learning-view.component.css'
 })
@@ -86,7 +90,10 @@ export class LearningViewComponent implements OnInit, OnDestroy, AfterViewChecke
     private topicService: TopicService,
     private contentService: ContentService,
     public mathRendererService: MathRendererService,
-    private chartRendererService: ChartRendererService
+    private mermaidService: MermaidService,
+    private chartRendererService: ChartRendererService,
+    private interactiveContentService: InteractiveContentService,
+    private elementRef: ElementRef<HTMLElement>
   ) {}
 
   ngOnInit(): void {
@@ -118,8 +125,9 @@ export class LearningViewComponent implements OnInit, OnDestroy, AfterViewChecke
       this.routeSubscription.unsubscribe();
     }
 
-    // Cleanup charts
+    // Cleanup charts and interactive modal
     this.chartRendererService.destroyAllCharts();
+    this.interactiveContentService.closeModal();
 
     // Remove resize listener
     window.removeEventListener('resize', this.adjustSidebarForScreenSize.bind(this));
@@ -129,13 +137,24 @@ export class LearningViewComponent implements OnInit, OnDestroy, AfterViewChecke
     if (this.needsMathJaxUpdate) {
       this.mathRendererService.renderMathJax();
       this.chartRendererService.renderCharts();
+      this.enhanceInteractiveContent();
       this.needsMathJaxUpdate = false;
 
-      // Additional render attempt for complex equations
+      // Additional render attempt for complex equations and async Mermaid SVGs
       setTimeout(() => {
         this.mathRendererService.renderMathJax();
+        this.enhanceInteractiveContent();
       }, 500);
+      setTimeout(() => {
+        this.enhanceInteractiveContent();
+      }, 1200);
     }
+  }
+
+  private enhanceInteractiveContent(): void {
+    const host = this.elementRef.nativeElement;
+    this.interactiveContentService.enhanceMermaidDiagrams(host);
+    this.interactiveContentService.enhanceCodeBlocks(host);
   }
 
   loadCourseData(): void {
@@ -322,9 +341,11 @@ export class LearningViewComponent implements OnInit, OnDestroy, AfterViewChecke
           this.videoUrl = null;
         }
 
-        // Process content for math and charts
+        // Process content for math, mermaid, and charts
         if (this.content) {
-          this.processedContent = this.mathRendererService.processContent(this.content);
+          this.processedContent = this.mermaidService.processMermaidInMarkdown(
+            this.mathRendererService.processContent(this.content)
+          );
           this.needsMathJaxUpdate = true;
         } else {
           this.processedContent = null;

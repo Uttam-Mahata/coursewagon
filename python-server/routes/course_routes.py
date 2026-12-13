@@ -24,14 +24,17 @@ course_router = APIRouter(prefix="/courses", tags=["courses"])
 # Pydantic models for request/response
 class CourseCreate(BaseModel):
     name: str
+    content_mode: Optional[str] = 'auto'
 
 class CourseCreateManual(BaseModel):
     name: str
     description: Optional[str] = ''
+    content_mode: Optional[str] = 'auto'
 
 class CourseUpdate(BaseModel):
     name: str
     description: Optional[str] = None
+    content_mode: Optional[str] = None
 
 @course_router.post('/add_course')
 @limiter.limit(get_content_rate_limit("create_course"))
@@ -48,9 +51,16 @@ def add_course(
 
     try:
         course_service = CourseService(db)
-        result = course_service.add_course(course_data.name, current_user_id, api_key=api_key)
+        result = course_service.add_course(
+            course_data.name,
+            current_user_id,
+            api_key=api_key,
+            content_mode=course_data.content_mode,
+        )
         invalidate_cache("admin:*")
         return result
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
     except HTTPException as he:
         raise he
     except Exception as e:
@@ -134,11 +144,16 @@ def create_course_manual(
         result = course_service.create_course_manual(
             course_data.name,
             course_data.description,
-            current_user_id
+            current_user_id,
+            content_mode=course_data.content_mode,
         )
         # Invalidate admin dashboard cache
         invalidate_cache("admin:*")
         return result
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -162,10 +177,19 @@ def update_course(
         if not course_data.name:
             raise HTTPException(status_code=400, detail="Course name is required")
 
-        result = course_service.update_course(course_id, course_data.name, course_data.description)
+        result = course_service.update_course(
+            course_id,
+            course_data.name,
+            course_data.description,
+            content_mode=course_data.content_mode,
+        )
         # Invalidate admin dashboard cache
         invalidate_cache("admin:*")
         return result
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

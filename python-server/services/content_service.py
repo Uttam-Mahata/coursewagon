@@ -12,11 +12,40 @@ from utils.llm_provider import get_current_llm_provider, set_current_llm_provide
 from utils.unified_storage_helper import storage_helper
 from utils.cache_helper import cache_helper, invalidate_cache
 from sqlalchemy.orm import Session
+from datetime import datetime, timezone
+from typing import Optional
 import logging
 import time
 from services.adk_content_service import ADKContentService
 
 logger = logging.getLogger(__name__)
+
+GENERATION_STATUS_TTL = 600
+GENERATION_STAGE_LABELS = {
+    "queued": "Queued for generation",
+    "outlining": "Outlining lesson structure",
+    "writing": "Writing detailed content",
+    "resolving_diagrams": "Resolving visual diagrams",
+    "completed": "Content ready",
+    "failed": "Generation failed",
+}
+
+
+def set_generation_stage(topic_id: int, stage: str, detail: Optional[str] = None) -> dict:
+    """Persist live generation stage for a topic in cache (TTL 600s)."""
+    payload = {
+        "topic_id": topic_id,
+        "stage": stage,
+        "label": detail or GENERATION_STAGE_LABELS.get(stage, stage.replace("_", " ").title()),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    cache_helper.set(f"gen_status:topic:{topic_id}", payload, ttl=GENERATION_STATUS_TTL)
+    return payload
+
+
+def get_generation_stage(topic_id: int) -> Optional[dict]:
+    """Fetch live generation stage for a topic from cache, or None if not tracked."""
+    return cache_helper.get(f"gen_status:topic:{topic_id}")
 
 class ContentService:
     def __init__(self, db: Session):
@@ -32,63 +61,78 @@ class ContentService:
                 self.content_repo.db.expire_all()
             if not force and self.content_repo.get_content_by_topic_id(topic_id):
                 logger.info(f"Content already exists for topic_id={topic_id}; skipping duplicate generation")
+                set_generation_stage(topic_id, "completed")
                 return {"message": "Content already generated", "already_exists": True}
 
-            topic = self.topic_repo.get_topic_by_id(topic_id)
-            if not topic:
-                raise Exception("Topic Not Found")
-            topic_name = topic.name
+            try:
+                topic = self.topic_repo.get_topic_by_id(topic_id)
+                if not topic:
+                    raise Exception("Topic Not Found")
+                topic_name = topic.name
 
-            chapter = self.chapter_repo.get_chapter_by_id(chapter_id)
-            if not chapter:
-                raise Exception("Chapter Not Found")
-            chapter_name = chapter.name
+                chapter = self.chapter_repo.get_chapter_by_id(chapter_id)
+                if not chapter:
+                    raise Exception("Chapter Not Found")
+                chapter_name = chapter.name
 
-            subject = self.subject_repo.get_subjects_by_course_id(course_id)
-            if not subject:
-                raise Exception("Subject not Found")
-            subject_name = [item for item in subject if item.id == subject_id][0].name
+                subject = self.subject_repo.get_subjects_by_course_id(course_id)
+                if not subject:
+                    raise Exception("Subject not Found")
+                subject_name = [item for item in subject if item.id == subject_id][0].name
 
-            course = self.course_repo.get_course_by_id(course_id)
-            if not course:
-                raise Exception("Course Not Found")
-            course_name = course.name
+                course = self.course_repo.get_course_by_id(course_id)
+                if not course:
+                    raise Exception("Course Not Found")
+                course_name = course.name
+                content_mode = getattr(course, "content_mode", "auto") or "auto"
 
-            adk_service = ADKContentService()
+                set_generation_stage(topic_id, "outlining")
+                adk_service = ADKContentService()
 
-            context_data = {
-                "course_name": course_name,
-                "subject_name": subject_name,
-                "chapter_name": chapter_name,
-                "topic_name": topic_name,
-                "topic_id": topic_id
-            }
+                context_data = {
+                    "course_name": course_name,
+                    "subject_name": subject_name,
+                    "chapter_name": chapter_name,
+                    "topic_name": topic_name,
+                    "topic_id": topic_id,
+                    "content_mode": content_mode,
+                }
 
-            generated_text = adk_service.generate_content(context_data, api_key=api_key)
+                set_generation_stage(topic_id, "writing")
+                generated_text = adk_service.generate_content(context_data, api_key=api_key)
 
-            content = Content(topic_id=topic_id, content=generated_text)
-            content.content = extract_markdown(content.content)
-            saved_content = self.content_repo.add_content(content)
+                content = Content(topic_id=topic_id, content=generated_text)
+                content.content = extract_markdown(content.content)
+                saved_content = self.content_repo.add_content(content)
 
-            invalidate_cache(f"content:topic:{topic_id}")
+                invalidate_cache(f"content:topic:{topic_id}")
 
-            queue_topic_diagrams(
-                course_id=course_id,
-                topic_id=topic_id,
-                content_id=saved_content.id,
-                markdown_text=content.content,
-                api_key=api_key,
-            )
+                if content.content and "diagram://" in content.content:
+                    set_generation_stage(topic_id, "resolving_diagrams")
+                    queue_topic_diagrams(
+                        course_id=course_id,
+                        topic_id=topic_id,
+                        content_id=saved_content.id,
+                        markdown_text=content.content,
+                        api_key=api_key,
+                    )
+                else:
+                    set_generation_stage(topic_id, "completed")
 
-            return {"message": "Content generated successfully"}
+                return {"message": "Content generated successfully"}
+            except Exception as e:
+                set_generation_stage(topic_id, "failed", str(e))
+                raise
 
     def queue_generate_content(self, course_id, subject_id, chapter_id, topic_id, api_key: str = None):
         """Queue topic content generation in the background to avoid HTTP gateway timeouts."""
         if self.content_repo.get_content_by_topic_id(topic_id):
+            set_generation_stage(topic_id, "completed")
             return {"status": "completed", "already_exists": True, "message": "Content already generated"}
 
         from services.background_task_service import background_task_service
 
+        set_generation_stage(topic_id, "queued")
         resolved_provider = get_current_llm_provider()
 
         def _task():
@@ -103,6 +147,7 @@ class ContentService:
                 db.commit()
             except Exception as e:
                 db.rollback()
+                set_generation_stage(topic_id, "failed", str(e))
                 logger.error(f"Background content generation failed for topic {topic_id}: {e}", exc_info=True)
             finally:
                 set_current_llm_provider(None)

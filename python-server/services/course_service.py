@@ -1,6 +1,6 @@
 # services/course_service.py
 from repositories.course_repo import CourseRepository
-from models.course import Course
+from models.course import Course, VALID_CONTENT_MODES
 from models.schemas import CourseContent
 from utils.gemini_helper import GeminiHelper
 from utils.unified_storage_helper import storage_helper
@@ -15,12 +15,25 @@ from services.image_service import queue_course_cover_image
 
 logger = logging.getLogger(__name__)
 
+
+def validate_content_mode(content_mode: str = None, *, default: str = "auto") -> str:
+    """Validate and normalize a course content_mode value."""
+    if content_mode is None or (isinstance(content_mode, str) and not content_mode.strip()):
+        return default
+    normalized = str(content_mode).strip().lower()
+    if normalized not in VALID_CONTENT_MODES:
+        allowed = ", ".join(VALID_CONTENT_MODES)
+        raise ValueError(f"Invalid content_mode '{content_mode}'. Must be one of: {allowed}")
+    return normalized
+
+
 class CourseService:
     def __init__(self, db: Session):
         self.course_repo = CourseRepository(db)
         self.storage_helper = storage_helper
 
-    def add_course(self, course_name, user_id, api_key: str = None):
+    def add_course(self, course_name, user_id, api_key: str = None, content_mode: str = "auto"):
+        normalized_mode = validate_content_mode(content_mode, default="auto")
         try:
             provider = LLMProviderFactory.get_provider(api_key=api_key)
             prompt = f"Create a course based on this input: '{course_name}'"
@@ -36,7 +49,8 @@ class CourseService:
             course = Course(
                 name=response_data['name'],
                 description=response_data['description'],
-                user_id=user_id
+                user_id=user_id,
+                content_mode=normalized_mode,
             )
             created_course = self.course_repo.add_course(course)
 
@@ -51,7 +65,11 @@ class CourseService:
             invalidate_cache(f"courses:user:{user_id}")
             invalidate_cache("courses:all")
 
-            return {"message": "Course created successfully", "course_id": created_course.id}
+            return {
+                "message": "Course created successfully",
+                "course_id": created_course.id,
+                "content_mode": created_course.content_mode,
+            }
 
         except Exception as e:
             logger.error(f"Error creating course: {str(e)}")
@@ -100,35 +118,43 @@ class CourseService:
             return None
 
     # New CRUD methods
-    def create_course_manual(self, name, description, user_id):
+    def create_course_manual(self, name, description, user_id, content_mode: str = "auto"):
         logger.info(f"Manually creating course for user_id: {user_id}")
-        
+        normalized_mode = validate_content_mode(content_mode, default="auto")
+
         try:
             # Create the course
-            course = self.course_repo.create_course(name, description, user_id)
-            
+            course = self.course_repo.create_course(
+                name, description, user_id, content_mode=normalized_mode
+            )
+
             queue_course_cover_image(
                 course_id=course.id,
                 course_name=course.name,
                 course_description=course.description,
                 user_id=user_id,
             )
-            
+
             # Invalidate course caches
             invalidate_cache(f"courses:user:{user_id}")
             invalidate_cache("courses:all")
             invalidate_cache(f"course:{course.id}")
-            
+
             return course.to_dict()
         except Exception as e:
             logger.error(f"Error creating course: {str(e)}")
             raise Exception(f"Error creating course: {str(e)}")
 
-    def update_course(self, course_id, name, description=None):
+    def update_course(self, course_id, name, description=None, content_mode: str = None):
         logger.info(f"Updating course id: {course_id}")
-        
+        normalized_mode = (
+            validate_content_mode(content_mode) if content_mode is not None else None
+        )
+
         try:
-            course = self.course_repo.update_course(course_id, name, description)
+            course = self.course_repo.update_course(
+                course_id, name, description, content_mode=normalized_mode
+            )
             if course:
                 # Invalidate course caches
                 invalidate_cache(f"course:{course_id}")

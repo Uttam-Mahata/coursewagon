@@ -1,6 +1,9 @@
 # models/course.py
 from extensions import db, Base
 
+VALID_CONTENT_MODES = ("auto", "stem", "humanities", "exam_prep", "coding")
+
+
 class Course(Base):
     __tablename__ = 'courses'
 
@@ -13,6 +16,7 @@ class Course(Base):
     updated_at = db.Column(db.DateTime, server_default=db.func.now(), onupdate=db.func.now())
     has_subjects = db.Column(db.Boolean, default=False)  # Track if subjects were generated
     image_url = db.Column(db.String(512), nullable=True)  # Store the cover image URL
+    content_mode = db.Column(db.String(32), nullable=False, default='auto')
 
     # Publishing and discovery fields
     is_published = db.Column(db.Boolean, default=False, nullable=False)  # Whether course is published for learners
@@ -35,6 +39,7 @@ class Course(Base):
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'has_subjects': self.has_subjects,
             'image_url': self.image_url,
+            'content_mode': self.content_mode or 'auto',
             'is_published': self.is_published,
             'published_at': self.published_at.isoformat() if self.published_at else None,
             'category': self.category,

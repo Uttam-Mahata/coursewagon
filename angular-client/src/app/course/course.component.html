@@ -52,6 +52,32 @@
               </textarea>
             </div>
 
+            <!-- Discipline Content Style Selector -->
+            <div class="mb-5">
+              <label for="contentMode" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                Content Style
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup" aria-label="Content Style">
+                @for (option of contentModeOptions; track option.value) {
+                  <label
+                    class="flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition-all"
+                    [ngClass]="courseForm.value.contentMode === option.value
+                      ? 'border-accent bg-accent/5 dark:bg-accent/10 ring-1 ring-accent'
+                      : 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-600'">
+                    <input
+                      type="radio"
+                      formControlName="contentMode"
+                      [value]="option.value"
+                      class="mt-1 accent-accent shrink-0">
+                    <span class="min-w-0">
+                      <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">{{ option.label }}</span>
+                      <span class="block text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">{{ option.description }}</span>
+                    </span>
+                  </label>
+                }
+              </div>
+            </div>
+
             <!-- Text Generate Button -->
             @if (!audioBlob) {
               <button

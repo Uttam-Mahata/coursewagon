@@ -329,32 +329,38 @@ def _resolve_and_update_topic_diagrams(
     from models.content import Content
     from utils.cache_helper import invalidate_cache
 
-    updated_markdown = resolve_diagram_placeholders(
-        markdown_text,
-        course_id=course_id,
-        topic_id=topic_id,
-        api_key=api_key,
-        provider_name=provider_name,
-        enqueue_on_failure=True,
-    )
-    if updated_markdown == markdown_text:
-        return
-
-    db = SessionLocal()
     try:
-        row = db.query(Content).filter(Content.id == content_id).first()
-        if not row:
-            row = db.query(Content).filter(Content.topic_id == topic_id).first()
-        if row:
-            row.content = updated_markdown
-            db.commit()
-            invalidate_cache(f"content:topic:{topic_id}")
-            logger.info(f"Updated topic {topic_id} content with resolved diagrams")
-    except Exception as e:
-        db.rollback()
-        logger.error(f"Failed saving background diagrams for topic {topic_id}: {e}")
+        updated_markdown = resolve_diagram_placeholders(
+            markdown_text,
+            course_id=course_id,
+            topic_id=topic_id,
+            api_key=api_key,
+            provider_name=provider_name,
+            enqueue_on_failure=True,
+        )
+        if updated_markdown != markdown_text:
+            db = SessionLocal()
+            try:
+                row = db.query(Content).filter(Content.id == content_id).first()
+                if not row:
+                    row = db.query(Content).filter(Content.topic_id == topic_id).first()
+                if row:
+                    row.content = updated_markdown
+                    db.commit()
+                    invalidate_cache(f"content:topic:{topic_id}")
+                    logger.info(f"Updated topic {topic_id} content with resolved diagrams")
+            except Exception as e:
+                db.rollback()
+                logger.error(f"Failed saving background diagrams for topic {topic_id}: {e}")
+            finally:
+                db.close()
     finally:
-        db.close()
+        try:
+            from services.content_service import set_generation_stage
+
+            set_generation_stage(topic_id, "completed")
+        except Exception:
+            pass
 
 
 def queue_topic_diagrams(

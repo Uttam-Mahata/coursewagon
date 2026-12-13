@@ -253,6 +253,14 @@
             }
           </div>
 
+          <!-- Interactive Study Tools: Topic Quiz & SM-2 Flashcards -->
+          @if (topicId) {
+            <div class="mt-8 space-y-6">
+              <app-topic-quiz [topicId]="topicId"></app-topic-quiz>
+              <app-flashcard-deck [topicId]="topicId"></app-flashcard-deck>
+            </div>
+          }
+
           <!-- Mark Complete / Completed Badge -->
           <div class="mt-8 flex justify-center">
             @if (!isTopicCompleted(topicId!)) {

@@ -63,13 +63,18 @@ def get_current_llm_provider() -> Optional[str]:
 
 def _build_content_prompt(context_data: dict) -> str:
     """Build the topic content generation prompt from context metadata."""
+    from agents.content_agents import get_content_mode_guidance
+
+    mode, guidance = get_content_mode_guidance(context_data.get("content_mode"))
     return (
         "Please generate content for the following context:\n"
         f"Course: {context_data.get('course_name')}\n"
         f"Subject: {context_data.get('subject_name')}\n"
         f"Chapter: {context_data.get('chapter_name')}\n"
         f"Topic: {context_data.get('topic_name')}\n"
-        f"Topic ID: {context_data.get('topic_id')}\n\n"
+        f"Topic ID: {context_data.get('topic_id')}\n"
+        f"Content Mode: {mode}\n\n"
+        f"Mode Guidance:\n{guidance}\n\n"
         "Produce a comprehensive tutorial and detailed content."
     )
 
@@ -159,7 +164,11 @@ class GeminiADKProvider(LLMProvider):
         from agents.content_agents import get_content_pipeline
         from utils.async_helper import run_agent_with_prompt
 
-        pipeline = get_content_pipeline(model_name=self.model_name, api_key=self.api_key)
+        pipeline = get_content_pipeline(
+            model_name=self.model_name,
+            api_key=self.api_key,
+            content_mode=context_data.get("content_mode", "auto"),
+        )
         result = run_agent_with_prompt(pipeline, _build_content_prompt(context_data))
         return str(result) if result else ""
 
@@ -298,10 +307,16 @@ class AgyCLIProvider(LLMProvider):
         return self._run_agy(combined_prompt, output_schema=output_schema)
 
     def generate_content(self, context_data: dict) -> str:
-        from agents.content_agents import WRITER_INSTRUCTION, REVIEWER_INSTRUCTION
+        from agents.content_agents import (
+            WRITER_INSTRUCTION,
+            REVIEWER_INSTRUCTION,
+            get_content_mode_guidance,
+        )
 
+        _, mode_guidance = get_content_mode_guidance(context_data.get("content_mode"))
         combined_prompt = (
             f"{WRITER_INSTRUCTION.strip()}\n\n"
+            f"Discipline-Specific Mode Guidance:\n{mode_guidance}\n\n"
             f"Review checklist:\n{REVIEWER_INSTRUCTION.strip()}\n\n"
             f"{_build_content_prompt(context_data)}\n\n"
             "Return only the final polished Markdown content."
